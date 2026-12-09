@@ -1,0 +1,102 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(uid()));
+    }
+    function me() {
+      return get(/databases/$(database)/documents/users/$(uid())).data;
+    }
+    function isOrganizer() {
+      return signedIn()
+        && me().get('role', 'volunteer') == 'organizer'
+        && me().get('organizerStatus', 'none') == 'approved'
+        && me().get('banned', false) != true;
+    }
+
+    // Адміни створюються ТІЛЬКИ вручну в Firebase Console
+    match /admins/{id} {
+      allow read: if signedIn() && uid() == id;
+      allow write: if false;
+    }
+
+    match /users/{id} {
+      allow read: if signedIn() && (uid() == id || isAdmin());
+
+      allow create: if signedIn() && uid() == id
+        && request.resource.data.role == 'volunteer'
+        && request.resource.data.bonus == 0
+        && request.resource.data.lifetimeEarned == 0
+        && request.resource.data.hours == 0
+        && request.resource.data.banned == false
+        && request.resource.data.organizerStatus in ['none', 'pending'];
+
+      // користувач може змінити ТІЛЬКИ ці поля; бонуси/роль — лише адмін
+      allow update: if isAdmin()
+        || (signedIn() && uid() == id
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['name', 'surname', 'phone', 'city', 'bio', 'updatedAt']));
+
+      allow delete: if isAdmin();
+    }
+
+    match /initiatives/{id} {
+      allow read: if true;
+      allow create: if isAdmin()
+        || (isOrganizer()
+            && request.resource.data.ownerId == uid()
+            && request.resource.data.status == 'active');
+      allow update: if isAdmin()
+        || (isOrganizer()
+            && resource.data.ownerId == uid()
+            && request.resource.data.ownerId == uid());
+      allow delete: if isAdmin()
+        || (isOrganizer() && resource.data.ownerId == uid());
+    }
+
+    match /applications/{id} {
+      allow read: if signedIn()
+        && (resource.data.userId == uid()
+            || resource.data.organizerId == uid()
+            || isAdmin());
+
+      // id заявки = uid_idІніціативи → одна заявка на ініціативу
+      allow create: if signedIn()
+        && me().get('banned', false) != true
+        && request.resource.data.userId == uid()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.bonusAwarded == false
+        && request.resource.data.hours == 0
+        && request.resource.data.bonusAmount == 0
+        && request.resource.data.organizerId != uid()
+        && request.resource.data.organizerId ==
+             get(/databases/$(database)/documents/initiatives/$(string(request.resource.data.initiativeId))).data.ownerId
+        && id == uid() + '_' + string(request.resource.data.initiativeId);
+
+      // організатор міняє лише status і hours своїх заявок
+      allow update: if isAdmin()
+        || (isOrganizer()
+            && resource.data.organizerId == uid()
+            && resource.data.status != 'completed'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'hours'])
+            && request.resource.data.status in ['confirmed', 'rejected', 'completed']
+            && (request.resource.data.status != 'completed' || resource.data.status == 'confirmed')
+            && request.resource.data.hours is number
+            && request.resource.data.hours >= 0
+            && request.resource.data.hours <= 8);
+
+      allow delete: if isAdmin()
+        || (resource.data.userId == uid() && resource.data.status == 'pending');
+    }
+
+    match /bonusTransactions/{id} {
+      allow read: if signedIn() && (resource.data.userId == uid() || isAdmin());
+      allow create: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}

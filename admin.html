@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>VOLOMAP — Адмін-панель</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container" style="padding-top: 32px;">
+
+    <!-- ВХІД -->
+    <div id="admin-login" class="login-container-center">
+      <h1>Вхід для адміністраторів</h1>
+      <p style="font-size: 13px; color: var(--gray-muted); margin: 8px 0 24px;">Лише для команди VOLOMAP</p>
+      <form id="admin-login-form">
+        <div class="form-group-item" style="text-align: left;">
+          <label for="a-email">Email</label>
+          <input type="email" id="a-email" class="input-volo" autocomplete="email" required>
+        </div>
+        <div class="form-group-item" style="text-align: left;">
+          <label for="a-pass">Пароль</label>
+          <input type="password" id="a-pass" class="input-volo" autocomplete="current-password" required>
+        </div>
+        <div id="a-msg" style="display: none; margin-bottom: 12px; padding: 10px; border-radius: 8px; background: #fef2f2; color: #b91c1c; font-size: 13px; text-align: left;"></div>
+        <button type="submit" class="btn-coral" style="width: 100%; justify-content: center;">Увійти →</button>
+      </form>
+    </div>
+
+    <!-- ПАНЕЛЬ -->
+    <div id="admin-panel" style="display: none;">
+      <div class="admin-top">
+        <h1 style="font-size: 36px;">Адмін-панель</h1>
+        <button class="btn-outline" id="a-logout">Вийти</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="toggle-cap-btn active" id="tab-users" data-tab="users">Користувачі</button>
+        <button class="toggle-cap-btn" id="tab-apps" data-tab="apps">Заявки та бонуси</button>
+        <button class="toggle-cap-btn" id="tab-tools" data-tab="tools">Інструменти</button>
+      </div>
+
+      <!-- КОРИСТУВАЧІ -->
+      <section id="pane-users">
+        <div class="admin-tools">
+          <input id="a-search" class="input-volo" placeholder="🔍 Пошук за ім'ям або email" style="max-width: 360px;">
+          <select id="a-filter" class="input-volo" style="max-width: 260px;">
+            <option value="all">Усі</option>
+            <option value="pending">Чекають схвалення організатора</option>
+            <option value="organizer">Організатори</option>
+            <option value="volunteer">Волонтери</option>
+            <option value="banned">Заблоковані</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Користувач</th><th>Роль</th><th>Бонуси</th><th>Годин</th><th>Дії</th></tr></thead>
+            <tbody id="users-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ЗАЯВКИ -->
+      <section id="pane-apps" style="display: none;">
+        <div class="admin-tools">
+          <select id="apps-filter" class="input-volo" style="max-width: 280px;">
+            <option value="all">Усі заявки</option>
+            <option value="pending">Очікують</option>
+            <option value="confirmed">Підтверджені</option>
+            <option value="completed">Завершені</option>
+            <option value="unawarded">Завершені, бонус не нараховано</option>
+            <option value="rejected">Відхилені</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Волонтер</th><th>Ініціатива</th><th>Статус</th><th>Годин</th><th>Бонус</th><th>Дії</th></tr></thead>
+            <tbody id="apps-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ІНСТРУМЕНТИ -->
+      <section id="pane-tools" style="display: none;">
+        <div class="admin-card" style="max-width: 760px; margin-bottom: 24px;">
+          <h3 style="font-size: 20px; margin-bottom: 4px;">Додати ініціативу</h3>
+          <p style="font-size: 13px; color: var(--gray-muted); margin-bottom: 20px;">Ініціатива одразу з'явиться на мапі й на головній сторінці.</p>
+          <form id="admin-init-form">
+              <div class="form-group-item">
+                <label for="ai-owner">Організатор (назва, що побачать люди)</label>
+                <input type="text" id="ai-owner" class="input-volo" value="VOLOMAP" placeholder="Наприклад: БФ «Разом»">
+              </div>
+              <div class="form-group-item">
+                <label for="ai-title">Назва ініціативи *</label>
+                <input type="text" id="ai-title" class="input-volo" maxlength="120" required placeholder="Наприклад: Збір теплих речей для ВПО">
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group-item">
+                  <label for="ai-cat">Вид допомоги *</label>
+                  <select id="ai-cat" class="input-volo" required>
+                    <option>Збір речей</option>
+                    <option>Психологічна підтримка</option>
+                    <option>Продукти</option>
+                    <option>Допомога людям</option>
+                    <option>Екологія</option>
+                  </select>
+                </div>
+                <div class="form-group-item">
+                  <label for="ai-diff">Складність *</label>
+                  <select id="ai-diff" class="input-volo" required>
+                    <option>Легко</option>
+                    <option>Середньо</option>
+                    <option>Складно</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group-item">
+                  <label for="ai-format">Формат</label>
+                  <select id="ai-format" class="input-volo">
+                    <option>Офлайн</option>
+                    <option>Онлайн</option>
+                  </select>
+                </div>
+                <div class="form-group-item">
+                  <label for="ai-date">Дедлайн / дата проведення *</label>
+                  <input type="date" id="ai-date" class="input-volo" required>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group-item">
+                  <label for="ai-city">Місто</label>
+                  <input type="text" id="ai-city" class="input-volo" value="Вінниця" placeholder="Вінниця">
+                </div>
+                <div class="form-group-item">
+                  <label for="ai-address">Точна адреса або посилання *</label>
+                  <input type="text" id="ai-address" class="input-volo" required placeholder="Вул. Соборна, 25">
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group-item">
+                  <label for="ai-time-start">Початок (необов'язково)</label>
+                  <input type="time" id="ai-time-start" class="input-volo">
+                </div>
+                <div class="form-group-item">
+                  <label for="ai-time-end">Завершення (необов'язково)</label>
+                  <input type="time" id="ai-time-end" class="input-volo">
+                </div>
+              </div>
+
+              <div class="form-group-item">
+                <label for="ai-desc">Детальний опис</label>
+                <textarea id="ai-desc" class="input-volo" rows="5" maxlength="4000" placeholder="Опишіть, яка саме допомога потрібна..."></textarea>
+              </div>
+
+              <div class="form-group-item">
+                <label for="ai-needed">Що потрібно (кожен пункт з нового рядка)</label>
+                <textarea id="ai-needed" class="input-volo" rows="4" placeholder="Теплий дитячий одяг&#10;Засоби гігієни&#10;Волонтери для сортування"></textarea>
+              </div>
+
+              <div class="form-group-item">
+                <label for="ai-skills">Необхідні навички (необов'язково)</label>
+                <input type="text" id="ai-skills" class="input-volo" maxlength="200" placeholder="Бажання допомагати, відповідальність">
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group-item">
+                  <label for="ai-phone">Телефон для зв'язку (необов'язково)</label>
+                  <input type="text" id="ai-phone" class="input-volo" maxlength="40" placeholder="+380 ...">
+                </div>
+                <div class="form-group-item">
+                  <label for="ai-email">Email для зв'язку (необов'язково)</label>
+                  <input type="email" id="ai-email" class="input-volo" maxlength="80" placeholder="help@example.org">
+                </div>
+              </div>
+              <p class="form-hint" style="margin: -8px 0 16px;">Контакти, якщо ви їх вказали, будуть видні всім на сторінці ініціативи.</p>
+
+              <div class="form-group-item">
+                <label for="ai-coords">Координати на мапі (необов'язково)</label>
+                <input type="text" id="ai-coords" class="input-volo" placeholder="49.2331, 28.4682">
+                <p class="form-hint">У Google Maps натисніть правою кнопкою на потрібне місце й скопіюйте координати. Якщо залишити порожнім, для Вінниці буде орієнтовна точка.</p>
+              </div>
+
+              <div class="form-group-item">
+                <label for="ai-photo">Фото ініціативи</label>
+                <input type="file" id="ai-photo" class="input-volo" accept="image/*">
+                <p class="form-hint">Фото автоматично стискається. Або вставте посилання на зображення:</p>
+                <input type="text" id="ai-photo-url" class="input-volo" style="margin-top: 6px;" placeholder="https://...">
+                <img id="ai-photo-preview" class="photo-preview" alt="Попередній перегляд фото">
+              </div>
+
+            <div id="ai-msg" style="display: none; margin: 8px 0 12px; padding: 12px; border-radius: 8px; font-size: 13px; font-weight: 700;"></div>
+            <button type="submit" class="btn-coral" style="width: 100%; justify-content: center; padding: 14px;">Опублікувати ініціативу →</button>
+          </form>
+        </div>
+
+        <h3 style="font-size: 20px; margin-bottom: 12px;">Усі ініціативи</h3>
+        <div class="table-wrap" style="margin-bottom: 24px;">
+          <table>
+            <thead><tr><th>Назва</th><th>Вид</th><th>Місто</th><th>Дедлайн</th><th>Статус</th><th>Організатор</th><th>Дії</th></tr></thead>
+            <tbody id="inits-body"></tbody>
+          </table>
+        </div>
+
+        <div class="admin-card">
+          <h3 style="font-size: 18px; margin-bottom: 8px;">Демо-ініціативи</h3>
+          <p style="font-size: 13px; color: var(--gray-muted); margin-bottom: 16px;">
+            Завантажує в базу 6 стартових ініціатив. Натискайте один раз: повторне натискання перезапише їх.
+          </p>
+          <button class="btn-coral" id="seed-btn">Завантажити демо-ініціативи</button>
+          <div id="seed-msg" style="margin-top: 12px; font-size: 13px; font-weight: 700;"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="initiative-tools.js"></script>
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

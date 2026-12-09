@@ -1,0 +1,465 @@
+// admin.js — логіка адмін-панелі VOLOMAP
+import { auth, db } from "./firebase-config.js";
+import {
+  signInWithEmailAndPassword, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js";
+import {
+  collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch,
+  increment, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g,
+  c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const MULT = { 'Легко': 1, 'Середньо': 1.5, 'Складно': 2 };
+const STATUS_UA = { pending: 'Очікує', confirmed: 'Підтверджено', completed: 'Завершено', rejected: 'Відхилено' };
+
+let users = [];
+let apps = [];
+
+// ------------------------------------------------------------------
+// Вхід / вихід
+// ------------------------------------------------------------------
+async function checkAdmin(user) {
+  try {
+    const snap = await getDoc(doc(db, "admins", user.uid));
+    if (snap.exists()) return { ok: true };
+    return {
+      ok: false,
+      reason: `Ви увійшли як ${user.email}. Документ admins/${user.uid} не знайдено. ` +
+              `Перевірте, що ID документа в колекції admins збігається з вашим UID: ${user.uid}`
+    };
+  } catch (e) {
+    return {
+      ok: false,
+      reason: `Не вдалося прочитати колекцію admins (${e.code || e.message}). ` +
+              `Ваш UID: ${user.uid}. Найімовірніше, правила Firestore не опубліковані або блокують читання.`
+    };
+  }
+}
+
+function showMsg(text) {
+  const b = $('a-msg');
+  b.textContent = text;
+  b.style.display = 'block';
+}
+
+$('admin-login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('a-msg').style.display = 'none';
+  let cred;
+  try {
+    cred = await signInWithEmailAndPassword(auth, $('a-email').value.trim(), $('a-pass').value);
+  } catch (err) {
+    console.error(err);
+    showMsg('Неправильний email або пароль (' + (err.code || err.message) + ').');
+    return;
+  }
+  const res = await checkAdmin(cred.user);
+  if (!res.ok) {
+    showMsg(res.reason);
+    console.warn(res.reason);
+  }
+});
+
+$('a-logout').onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    $('admin-login').style.display = 'block';
+    $('admin-panel').style.display = 'none';
+    return;
+  }
+  const res = await checkAdmin(user);
+  if (res.ok) {
+    $('admin-login').style.display = 'none';
+    $('admin-panel').style.display = 'block';
+    setupPhotoPreview('ai-');
+    await Promise.all([loadUsers(), loadApps(), loadInitiatives()]);
+  } else {
+    $('admin-login').style.display = 'block';
+    $('admin-panel').style.display = 'none';
+    showMsg(res.reason);
+  }
+});
+
+// ------------------------------------------------------------------
+// Вкладки
+// ------------------------------------------------------------------
+document.querySelectorAll('.admin-tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.admin-tabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['users', 'apps', 'tools'].forEach(t => {
+      $('pane-' + t).style.display = (t === btn.dataset.tab) ? 'block' : 'none';
+    });
+  });
+});
+
+// ------------------------------------------------------------------
+// Користувачі
+// ------------------------------------------------------------------
+async function loadUsers() {
+  try {
+    const snap = await getDocs(collection(db, "users"));
+    users = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+    renderUsers();
+  } catch (e) {
+    console.error(e);
+    $('users-body').innerHTML = `<tr><td colspan="5" style="padding:24px; color:#b91c1c;">Не вдалося завантажити користувачів: ${esc(e.code || e.message)}. Перевірте правила Firestore.</td></tr>`;
+  }
+}
+
+function isPendingOrg(u) {
+  // враховуємо й старі акаунти, де role='organizer' без схвалення
+  return u.organizerStatus === 'pending' || (u.role === 'organizer' && u.organizerStatus !== 'approved');
+}
+function isRealOrg(u) {
+  return u.role === 'organizer' && u.organizerStatus === 'approved';
+}
+
+function renderUsers() {
+  const q = $('a-search').value.toLowerCase().trim();
+  const f = $('a-filter').value;
+
+  const list = users.filter(u => {
+    const text = `${u.name || ''} ${u.surname || ''} ${u.email || ''}`.toLowerCase();
+    if (q && !text.includes(q)) return false;
+    if (f === 'pending') return isPendingOrg(u);
+    if (f === 'organizer') return isRealOrg(u);
+    if (f === 'volunteer') return !isRealOrg(u);
+    if (f === 'banned') return u.banned === true;
+    return true;
+  });
+
+  $('users-body').innerHTML = list.map(u => `
+    <tr class="${u.banned ? 'banned' : ''}">
+      <td><b>${esc(u.name)} ${esc(u.surname)}</b><br><small>${esc(u.email)}</small></td>
+      <td>${isRealOrg(u) ? 'Організатор' : 'Волонтер'}${isPendingOrg(u) ? ' <span class="app-status-badge status-wait">чекає схвалення</span>' : ''}${u.banned ? ' <span class="app-status-badge status-done">заблокований</span>' : ''}</td>
+      <td><b>${u.bonus ?? 0}</b><br><small>всього: ${u.lifetimeEarned ?? 0}</small></td>
+      <td>${u.hours ?? 0}</td>
+      <td>
+        <button class="btn-outline" data-a="bonus" data-id="${esc(u.uid)}">± Бонуси</button>
+        ${isPendingOrg(u) ? `<button class="btn-coral" data-a="approve" data-id="${esc(u.uid)}">Схвалити організатора</button>` : ''}
+        ${isRealOrg(u)
+          ? `<button class="btn-outline" data-a="tovol" data-id="${esc(u.uid)}">→ Волонтер</button>`
+          : (isPendingOrg(u) ? '' : `<button class="btn-outline" data-a="toorg" data-id="${esc(u.uid)}">→ Організатор</button>`)}
+        <button class="btn-outline" data-a="ban" data-id="${esc(u.uid)}">${u.banned ? 'Розблокувати' : 'Заблокувати'}</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="5" style="text-align:center; padding:24px;">Нікого не знайдено</td></tr>';
+}
+
+$('a-search').oninput = renderUsers;
+$('a-filter').onchange = renderUsers;
+
+$('users-body').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-a]');
+  if (!btn) return;
+  const u = users.find(x => x.uid === btn.dataset.id);
+  if (!u) return;
+  const ref = doc(db, "users", u.uid);
+  const stamp = { updatedAt: serverTimestamp() };
+
+  try {
+    switch (btn.dataset.a) {
+      case 'bonus':
+        await adjustBonus(u);
+        return;
+      case 'approve':
+      case 'toorg':
+        await updateDoc(ref, { role: 'organizer', organizerStatus: 'approved', ...stamp });
+        break;
+      case 'tovol':
+        await updateDoc(ref, { role: 'volunteer', organizerStatus: 'none', ...stamp });
+        break;
+      case 'ban':
+        if (!confirm(`${u.banned ? 'Розблокувати' : 'Заблокувати'} ${u.email}?`)) return;
+        await updateDoc(ref, { banned: !u.banned, ...stamp });
+        break;
+    }
+    await loadUsers();
+  } catch (err) {
+    console.error(err);
+    alert('Помилка: ' + err.message);
+  }
+});
+
+async function adjustBonus(u) {
+  const raw = prompt(`Скільки бонусів додати (+) або забрати (−) у ${u.name} ${u.surname}?\nПоточний баланс: ${u.bonus ?? 0}\n\nПриклад: 50 або -30`);
+  if (raw === null) return;
+  const delta = parseInt(raw, 10);
+  if (!Number.isFinite(delta) || delta === 0) { alert('Введіть ціле число, наприклад 50 або -30'); return; }
+  if ((u.bonus ?? 0) + delta < 0) { alert("Баланс не може бути від'ємним."); return; }
+
+  const reason = (prompt("Причина (обов'язково):") || '').trim();
+  if (!reason) { alert("Причина обов'язкова."); return; }
+
+  const b = writeBatch(db);
+  b.update(doc(db, "users", u.uid), {
+    bonus: increment(delta),
+    ...(delta > 0 ? { lifetimeEarned: increment(delta) } : {}),
+    updatedAt: serverTimestamp()
+  });
+  b.set(doc(collection(db, "bonusTransactions")), {
+    userId: u.uid, amount: delta, type: 'admin_adjust', reason,
+    by: auth.currentUser.uid, createdAt: serverTimestamp()
+  });
+  await b.commit();
+  await loadUsers();
+}
+
+// ------------------------------------------------------------------
+// Заявки та бонуси
+// ------------------------------------------------------------------
+async function loadApps() {
+  try {
+    const snap = await getDocs(collection(db, "applications"));
+    apps = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => ((b.appliedAt && b.appliedAt.seconds) || 0) - ((a.appliedAt && a.appliedAt.seconds) || 0));
+    renderApps();
+  } catch (e) {
+    console.error(e);
+    $('apps-body').innerHTML = `<tr><td colspan="6" style="padding:24px; color:#b91c1c;">Не вдалося завантажити заявки: ${esc(e.code || e.message)}. Перевірте правила Firestore.</td></tr>`;
+  }
+}
+
+function renderApps() {
+  const f = $('apps-filter').value;
+  const list = apps.filter(a => {
+    if (f === 'all') return true;
+    if (f === 'unawarded') return a.status === 'completed' && !a.bonusAwarded;
+    return a.status === f;
+  });
+
+  $('apps-body').innerHTML = list.map(a => {
+    const id = esc(a.id);
+    let actions = '';
+    if (a.status === 'pending') {
+      actions = `<button class="btn-coral" data-a="confirm" data-id="${id}">Підтвердити</button>
+                 <button class="btn-outline" data-a="reject" data-id="${id}">Відхилити</button>`;
+    } else if (a.status === 'confirmed') {
+      actions = `<button class="btn-coral" data-a="complete" data-id="${id}">Завершити</button>`;
+    } else if (a.status === 'completed' && !a.bonusAwarded) {
+      actions = `<button class="btn-coral" data-a="award" data-id="${id}">Нарахувати бонус</button>`;
+    }
+    return `<tr>
+      <td><b>${esc(a.volunteerName)}</b><br><small>${esc(a.volunteerPhone)}</small></td>
+      <td>${esc(a.initiativeTitle)}</td>
+      <td>${STATUS_UA[a.status] || esc(a.status)}</td>
+      <td>${Number(a.hours) || 0}</td>
+      <td>${a.bonusAwarded ? '+' + (a.bonusAmount || 0) : '—'}</td>
+      <td>${actions}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center; padding:24px;">Заявок немає</td></tr>';
+}
+
+$('apps-filter').onchange = renderApps;
+
+function calcBonus(initiative, hours) {
+  if (initiative && initiative.format === 'Онлайн') return 30;
+  return Math.round(hours * 10 * (MULT[initiative && initiative.difficulty] || 1));
+}
+
+async function awardApplication(a) {
+  if (a.bonusAwarded) { alert('Бонус уже нараховано.'); return; }
+
+  // складність і формат беремо з ініціативи, а не із заявки (заявку міг підробити користувач)
+  const initSnap = await getDoc(doc(db, "initiatives", String(a.initiativeId)));
+  const init = initSnap.exists() ? initSnap.data() : null;
+  const hours = Math.min(Number(a.hours) || 0, 8);
+  const amount = calcBonus(init, hours);
+
+  if (amount <= 0) { alert('Нуль бонусів. Перевірте, що вказано години.'); return; }
+  if (!confirm(`Нарахувати ${amount} бонусів користувачу ${a.volunteerName} за ${hours} год?`)) return;
+
+  const b = writeBatch(db);
+  b.update(doc(db, "applications", a.id), { bonusAwarded: true, bonusAmount: amount });
+  b.update(doc(db, "users", a.userId), {
+    bonus: increment(amount),
+    lifetimeEarned: increment(amount),
+    hours: increment(hours),
+    updatedAt: serverTimestamp()
+  });
+  b.set(doc(collection(db, "bonusTransactions")), {
+    userId: a.userId, amount, type: 'participation',
+    reason: `Участь: ${a.initiativeTitle} (${hours} год)`,
+    by: auth.currentUser.uid, createdAt: serverTimestamp()
+  });
+  await b.commit();
+}
+
+$('apps-body').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-a]');
+  if (!btn) return;
+  const a = apps.find(x => x.id === btn.dataset.id);
+  if (!a) return;
+  const ref = doc(db, "applications", a.id);
+
+  try {
+    switch (btn.dataset.a) {
+      case 'confirm': await updateDoc(ref, { status: 'confirmed' }); break;
+      case 'reject': await updateDoc(ref, { status: 'rejected' }); break;
+      case 'complete': {
+        const raw = prompt('Скільки годин відпрацював волонтер? (від 0.5 до 8)');
+        if (raw === null) return;
+        const hours = Number(String(raw).replace(',', '.'));
+        if (!Number.isFinite(hours) || hours <= 0 || hours > 8) { alert('Введіть число від 0.5 до 8.'); return; }
+        await updateDoc(ref, { status: 'completed', hours });
+        break;
+      }
+      case 'award': await awardApplication(a); break;
+    }
+    await loadApps();
+    await loadUsers();
+  } catch (err) {
+    console.error(err);
+    alert('Помилка: ' + err.message);
+  }
+});
+
+// ------------------------------------------------------------------
+// Демо-ініціативи (разовий запуск)
+// ------------------------------------------------------------------
+function isoInDays(n) {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+const DEMO = [
+  { id: 1, title: "Допомога сім'ям з дітьми у Вінниці", category: "Збір речей", city: "Вінниця", format: "Офлайн", days: 3, difficulty: "Легко", image: "photo_2026-11-05_21-09-44.jpg", address: "м. Вінниця, вул. Соборна, 25", coords: [49.232, 28.468] },
+  { id: 2, title: "Психологічна підтримка для постраждалих", category: "Психологічна підтримка", city: "Онлайн", format: "Онлайн", days: 5, difficulty: "Середньо", image: "photo_2026-11-05_21-09-47.jpg", address: "Дистанційно (Zoom / Meet)", coords: null },
+  { id: 3, title: "Збір продуктів для ВПО", category: "Продукти", city: "Вінниця", format: "Офлайн", days: 7, difficulty: "Легко", image: "photo_2026-11-05_21-09-52.jpg", address: "м. Вінниця, Хмельницьке шосе, 14", coords: [49.238, 28.455] },
+  { id: 4, title: "Підтримка літніх людей у Вінниці", category: "Допомога людям", city: "Вінниця", format: "Офлайн", days: 12, difficulty: "Складно", image: "photo_2026-11-05_21-09-49.jpg", address: "м. Вінниця, вул. Келецька, 82", coords: [49.225, 28.420] },
+  { id: 5, title: "Прибирання територій після обстрілів", category: "Екологія", city: "Вінниця", format: "Офлайн", days: 15, difficulty: "Середньо", image: "https://images.unsplash.com/photo-1582213782179-e0d53f98f2ca?w=500", address: "м. Вінниця, Замостянський район", coords: [49.245, 28.489] },
+  { id: 6, title: "Теплі речі для ВПО", category: "Збір речей", city: "Вінниця", format: "Офлайн", days: 20, difficulty: "Легко", image: "photo_2026-11-05_21-09-54.jpg", address: "м. Вінниця, вул. Пирогова, 47", coords: [49.229, 28.450] }
+];
+
+$('seed-btn').addEventListener('click', async () => {
+  const msg = $('seed-msg');
+  if (!confirm('Завантажити 6 демо-ініціатив?')) return;
+  msg.style.color = 'inherit';
+  msg.textContent = 'Завантаження...';
+  try {
+    for (const d of DEMO) {
+      const { id, days, ...rest } = d;
+      await setDoc(doc(db, "initiatives", String(id)), {
+        ...rest,
+        deadline: isoInDays(days),
+        description: 'Демонстраційна ініціатива. Опис буде додано організатором.',
+        ownerId: auth.currentUser.uid,
+        ownerName: 'VOLOMAP',
+        status: 'active',
+        createdAt: serverTimestamp()
+      });
+    }
+    msg.style.color = '#15803d';
+    msg.textContent = 'Готово: 6 ініціатив додано.';
+  } catch (err) {
+    console.error(err);
+    msg.style.color = '#b91c1c';
+    msg.textContent = 'Помилка: ' + err.message;
+  }
+});
+
+
+// ------------------------------------------------------------------
+// Додавання ініціативи вручну + список усіх ініціатив
+// ------------------------------------------------------------------
+let allInits = [];
+
+function showInitMsg(text, ok) {
+  const b = $('ai-msg');
+  b.textContent = text;
+  b.style.display = 'block';
+  b.style.color = ok ? '#15803d' : '#b91c1c';
+  b.style.background = ok ? '#f0fdf4' : '#fef2f2';
+}
+
+$('admin-init-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.currentTarget;
+  const btn = form.querySelector('button[type="submit"]');
+  $('ai-msg').style.display = 'none';
+
+  let payload;
+  try {
+    payload = buildInitiativePayload('ai-');          // initiative-tools.js
+  } catch (err) {
+    showInitMsg(err.message, false);
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Публікація...';
+  try {
+    const id = Date.now();                             // числовий id, як і на сайті
+    await setDoc(doc(db, "initiatives", String(id)), {
+      ...payload,
+      ownerId: auth.currentUser.uid,
+      ownerName: $('ai-owner').value.trim() || 'VOLOMAP',
+      status: 'active',
+      createdAt: serverTimestamp()
+    });
+    resetInitiativeForm('ai-', form);
+    $('ai-owner').value = 'VOLOMAP';
+    showInitMsg('Ініціативу опубліковано. Вона вже на мапі.', true);
+    await loadInitiatives();
+  } catch (err) {
+    console.error(err);
+    showInitMsg('Помилка: ' + (err.code || err.message), false);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Опублікувати ініціативу →';
+  }
+});
+
+async function loadInitiatives() {
+  try {
+    const snap = await getDocs(collection(db, "initiatives"));
+    allInits = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => String(b.deadline || '').localeCompare(String(a.deadline || '')));
+    renderInitiatives();
+  } catch (e) {
+    console.error(e);
+    $('inits-body').innerHTML = `<tr><td colspan="7" style="padding:24px; color:#b91c1c;">Не вдалося завантажити ініціативи: ${esc(e.code || e.message)}</td></tr>`;
+  }
+}
+
+function renderInitiatives() {
+  $('inits-body').innerHTML = allInits.map(i => {
+    const active = i.status === 'active';
+    return `<tr>
+      <td><b>${esc(i.title)}</b></td>
+      <td>${esc(i.category)}</td>
+      <td>${esc(i.city)}</td>
+      <td>${esc(i.deadline)}</td>
+      <td><span class="app-status-badge ${active ? 'status-confirmed' : 'status-done'}">${active ? 'Активна' : 'Закрита'}</span></td>
+      <td>${esc(i.ownerName)}</td>
+      <td>
+        <button class="btn-outline" data-a="toggle" data-id="${esc(i.id)}">${active ? 'Закрити' : 'Відкрити'}</button>
+        <button class="btn-outline" data-a="delete" data-id="${esc(i.id)}">Видалити</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center; padding:24px;">Ініціатив ще немає</td></tr>';
+}
+
+$('inits-body').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-a]');
+  if (!btn) return;
+  const i = allInits.find(x => x.id === btn.dataset.id);
+  if (!i) return;
+  try {
+    if (btn.dataset.a === 'toggle') {
+      await updateDoc(doc(db, "initiatives", i.id), { status: i.status === 'active' ? 'closed' : 'active' });
+    } else if (btn.dataset.a === 'delete') {
+      if (!confirm(`Видалити ініціативу «${i.title}» назавжди?`)) return;
+      await deleteDoc(doc(db, "initiatives", i.id));
+    }
+    await loadInitiatives();
+  } catch (err) {
+    console.error(err);
+    alert('Помилка: ' + (err.code || err.message));
+  }
+});
