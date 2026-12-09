@@ -5,7 +5,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js";
 import {
   collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch,
-  increment, serverTimestamp
+  increment, serverTimestamp, onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
 
 const $ = (id) => document.getElementById(id);
@@ -67,6 +67,7 @@ $('a-logout').onclick = () => signOut(auth);
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
+    stopWatching();
     $('admin-login').style.display = 'block';
     $('admin-panel').style.display = 'none';
     return;
@@ -76,13 +77,49 @@ onAuthStateChanged(auth, async (user) => {
     $('admin-login').style.display = 'none';
     $('admin-panel').style.display = 'block';
     setupPhotoPreview('ai-');
-    await Promise.all([loadUsers(), loadApps(), loadInitiatives()]);
+    startWatching();                         // живі оновлення: users, applications, initiatives
   } else {
+    stopWatching();
     $('admin-login').style.display = 'block';
     $('admin-panel').style.display = 'none';
     showMsg(res.reason);
   }
 });
+
+// ------------------------------------------------------------------
+// Живі оновлення (без перезавантаження сторінки)
+// ------------------------------------------------------------------
+let unsubs = [];
+
+function watchError(bodyId, cols, what, err) {
+  console.error(what, err);
+  $(bodyId).innerHTML = `<tr><td colspan="${cols}" style="padding:24px; color:#b91c1c;">Не вдалося завантажити ${what}: ${esc(err.code || err.message)}. Перевірте правила Firestore.</td></tr>`;
+}
+
+function startWatching() {
+  stopWatching();
+  unsubs.push(onSnapshot(collection(db, "users"), (snap) => {
+    users = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+    renderUsers();
+  }, (err) => watchError('users-body', 5, 'користувачів', err)));
+
+  unsubs.push(onSnapshot(collection(db, "applications"), (snap) => {
+    apps = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => ((b.appliedAt && b.appliedAt.seconds) || 0) - ((a.appliedAt && a.appliedAt.seconds) || 0));
+    renderApps();
+  }, (err) => watchError('apps-body', 6, 'заявки', err)));
+
+  unsubs.push(onSnapshot(collection(db, "initiatives"), (snap) => {
+    allInits = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => String(b.deadline || '').localeCompare(String(a.deadline || '')));
+    renderInitiatives();
+  }, (err) => watchError('inits-body', 7, 'ініціативи', err)));
+}
+
+function stopWatching() {
+  unsubs.forEach(u => u());
+  unsubs = [];
+}
 
 // ------------------------------------------------------------------
 // Вкладки
@@ -119,35 +156,55 @@ function isRealOrg(u) {
   return u.role === 'organizer' && u.organizerStatus === 'approved';
 }
 
+function hasData(u) { return !!(u.email || u.name || u.surname); }
+
 function renderUsers() {
   const q = $('a-search').value.toLowerCase().trim();
   const f = $('a-filter').value;
+  const me = auth.currentUser ? auth.currentUser.uid : '';
+
+  const emptyCount = users.filter(u => !hasData(u) && u.uid !== me).length;
+  const cleanBtn = $('a-clean');
+  cleanBtn.textContent = `🧹 Видалити порожні профілі (${emptyCount})`;
+  cleanBtn.disabled = emptyCount === 0;
 
   const list = users.filter(u => {
-    const text = `${u.name || ''} ${u.surname || ''} ${u.email || ''}`.toLowerCase();
+    const text = `${u.name || ''} ${u.surname || ''} ${u.email || ''} ${u.uid}`.toLowerCase();
     if (q && !text.includes(q)) return false;
     if (f === 'pending') return isPendingOrg(u);
     if (f === 'organizer') return isRealOrg(u);
     if (f === 'volunteer') return !isRealOrg(u);
     if (f === 'banned') return u.banned === true;
+    if (f === 'empty') return !hasData(u);
     return true;
+  }).sort((a, b) => {
+    // спочатку профілі з даними (за іменем), порожні — в кінець
+    if (hasData(a) !== hasData(b)) return hasData(a) ? -1 : 1;
+    return `${a.name || ''} ${a.surname || ''}`.localeCompare(`${b.name || ''} ${b.surname || ''}`, 'uk');
   });
 
-  $('users-body').innerHTML = list.map(u => `
+  $('users-body').innerHTML = list.map(u => {
+    const empty = !hasData(u);
+    const nameCell = empty
+      ? `<b style="color: var(--gray-muted);">Профіль без даних</b><br><small>UID: ${esc(u.uid)}</small>`
+      : `<b>${esc(u.name)} ${esc(u.surname)}</b><br><small>${esc(u.email)}</small>`;
+    return `
     <tr class="${u.banned ? 'banned' : ''}">
-      <td><b>${esc(u.name)} ${esc(u.surname)}</b><br><small>${esc(u.email)}</small></td>
+      <td>${nameCell}</td>
       <td>${isRealOrg(u) ? 'Організатор' : 'Волонтер'}${isPendingOrg(u) ? ' <span class="app-status-badge status-wait">чекає схвалення</span>' : ''}${u.banned ? ' <span class="app-status-badge status-done">заблокований</span>' : ''}</td>
-      <td><b>${u.bonus ?? 0}</b><br><small>всього: ${u.lifetimeEarned ?? 0}</small></td>
-      <td>${u.hours ?? 0}</td>
+      <td><b>${Number(u.bonus) || 0}</b><br><small>всього: ${Number(u.lifetimeEarned) || 0}</small></td>
+      <td>${Number(u.hours) || 0}</td>
       <td>
-        <button class="btn-outline" data-a="bonus" data-id="${esc(u.uid)}">± Бонуси</button>
+        ${empty ? '' : `<button class="btn-outline" data-a="bonus" data-id="${esc(u.uid)}">± Бонуси</button>`}
         ${isPendingOrg(u) ? `<button class="btn-coral" data-a="approve" data-id="${esc(u.uid)}">Схвалити організатора</button>` : ''}
-        ${isRealOrg(u)
+        ${empty ? '' : (isRealOrg(u)
           ? `<button class="btn-outline" data-a="tovol" data-id="${esc(u.uid)}">→ Волонтер</button>`
-          : (isPendingOrg(u) ? '' : `<button class="btn-outline" data-a="toorg" data-id="${esc(u.uid)}">→ Організатор</button>`)}
-        <button class="btn-outline" data-a="ban" data-id="${esc(u.uid)}">${u.banned ? 'Розблокувати' : 'Заблокувати'}</button>
+          : (isPendingOrg(u) ? '' : `<button class="btn-outline" data-a="toorg" data-id="${esc(u.uid)}">→ Організатор</button>`))}
+        ${empty ? '' : `<button class="btn-outline" data-a="ban" data-id="${esc(u.uid)}">${u.banned ? 'Розблокувати' : 'Заблокувати'}</button>`}
+        ${u.uid === me ? '' : `<button class="btn-outline" data-a="delete" data-id="${esc(u.uid)}">Видалити профіль</button>`}
       </td>
-    </tr>`).join('') || '<tr><td colspan="5" style="text-align:center; padding:24px;">Нікого не знайдено</td></tr>';
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" style="text-align:center; padding:24px;">Нікого не знайдено</td></tr>';
 }
 
 $('a-search').oninput = renderUsers;
@@ -166,6 +223,12 @@ $('users-body').addEventListener('click', async (e) => {
       case 'bonus':
         await adjustBonus(u);
         return;
+      case 'delete': {
+        const label = hasData(u) ? `${u.name || ''} ${u.surname || ''} (${u.email || ''})`.trim() : `UID ${u.uid}`;
+        if (!confirm(`Видалити профіль ${label} із бази?\n\nУвага: обліковий запис для входу (Authentication) цим НЕ видаляється. Видаліть його окремо у Firebase Console → Authentication, інакше при вході профіль створиться знову.`)) return;
+        await deleteDoc(doc(db, "users", u.uid));
+        return;
+      }
       case 'approve':
       case 'toorg':
         await updateDoc(ref, { role: 'organizer', organizerStatus: 'approved', ...stamp });
@@ -504,6 +567,28 @@ $('inits-body').addEventListener('click', async (e) => {
       if (editingId === i.id) cancelEdit();
     }
     await loadInitiatives();
+  } catch (err) {
+    console.error(err);
+    alert('Помилка: ' + (err.code || err.message));
+  }
+});
+
+
+// ------------------------------------------------------------------
+// Масове очищення порожніх профілів
+// ------------------------------------------------------------------
+$('a-clean').addEventListener('click', async () => {
+  const me = auth.currentUser ? auth.currentUser.uid : '';
+  const empties = users.filter(u => !hasData(u) && u.uid !== me);
+  if (empties.length === 0) { alert('Порожніх профілів немає.'); return; }
+  if (!confirm(`Видалити ${empties.length} порожніх профілів (без імені та email)?`)) return;
+
+  try {
+    for (let i = 0; i < empties.length; i += 400) {
+      const b = writeBatch(db);
+      empties.slice(i, i + 400).forEach(u => b.delete(doc(db, "users", u.uid)));
+      await b.commit();
+    }
   } catch (err) {
     console.error(err);
     alert('Помилка: ' + (err.code || err.message));
