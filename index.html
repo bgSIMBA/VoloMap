@@ -594,37 +594,7 @@
             </div>
 
             <h3 style="font-size: 20px; font-weight: 900; margin-bottom: 16px;">Доступні знижки</h3>
-            <div class="discounts-grid">
-              <div class="discount-card">
-                <div>
-                  <h3 style="font-size: 18px; font-weight: 900; margin-bottom: 6px;">Знижка 10%</h3>
-                  <p style="font-size: 12px; color: var(--gray-muted);">на товари для дітей у мережі «Дитячий світ»</p>
-                  <div style="font-size: 12px; font-weight: 700; color: var(--dark); margin-top: 10px;">Від 200 бонусів</div>
-                </div>
-                <button class="btn-coral" style="margin-top: 20px; justify-content: center; width: 100%;" onclick="redeemDiscount(this, 200, 'Знижка 10% Дитячий світ')">Отримати</button>
-              </div>
-              <div class="discount-card">
-                <div>
-                  <h3 style="font-size: 18px; font-weight: 900; margin-bottom: 6px;">Знижка 15%</h3>
-                  <p style="font-size: 12px; color: var(--gray-muted);">на медичні послуги у клініці «Здоров'я»</p>
-                  <div style="font-size: 12px; font-weight: 700; color: var(--dark); margin-top: 10px;">Від 300 бонусів</div>
-                </div>
-                <button class="btn-coral" style="margin-top: 20px; justify-content: center; width: 100%;" onclick="redeemDiscount(this, 300, 'Знижка 15% клініка Здоров\'я')">Отримати</button>
-              </div>
-              <div class="discount-card">
-                <div>
-                  <h3 style="font-size: 18px; font-weight: 900; margin-bottom: 6px;">Знижка 20%</h3>
-                  <p style="font-size: 12px; color: var(--gray-muted);">на одяг у магазині «Ukrainian Brand»</p>
-                  <div style="font-size: 12px; font-weight: 700; color: var(--dark); margin-top: 10px;">Від 400 бонусів</div>
-                </div>
-                <button class="btn-coral" style="margin-top: 20px; justify-content: center; width: 100%;" onclick="redeemDiscount(this, 400, 'Знижка 20% Ukrainian Brand')">Отримати</button>
-              </div>
-              <div class="discount-card" style="background: transparent; border: none; align-items: flex-start; justify-content: flex-start;">
-                <b style="font-size: 16px; margin-bottom: 6px;">Твоя допомога має значення</b>
-                <p style="font-size: 12px; color: var(--gray-muted); margin-bottom: 16px;">Разом ми допомагаємо досягнути потрібного.</p>
-                <div style="font-size: 32px;">🖤</div>
-              </div>
-            </div>
+            <div class="discounts-grid" id="discounts-cab-grid"></div>
           </div>
 
           <!-- Налаштування профілю -->
@@ -731,38 +701,7 @@
         <a style="font-weight: 700; cursor: pointer;">Переглянути всі →</a>
       </div>
 
-      <div class="discounts-grid">
-        <div class="discount-card">
-          <div>
-            <span class="tag-badge" style="background: #fdf2f2; color: #ef4444;">Діти та сім'я</span>
-            <h3 style="font-size: 20px; font-weight: 900; margin: 8px 0;">Знижка 10%</h3>
-            <p style="font-size: 12px; color: var(--gray-muted);">на дитячі товари у мережі «Дитячий світ». Від 200 бонусів.</p>
-          </div>
-          <button class="btn-navy" style="margin-top: 24px; justify-content: center;" onclick="redeemDiscount(this, 200, 'Знижка 10% Дитячий світ')">Обміняти (200 б.)</button>
-        </div>
-        <div class="discount-card">
-          <div>
-            <span class="tag-badge" style="background: #f0fdf4; color: #22c55e;">Здоров'я</span>
-            <h3 style="font-size: 20px; font-weight: 900; margin: 8px 0;">Знижка 15%</h3>
-            <p style="font-size: 12px; color: var(--gray-muted);">на медичні послуги у клініці «Здоров'я». Від 300 бонусів.</p>
-          </div>
-          <button class="btn-navy" style="margin-top: 24px; justify-content: center;" onclick="redeemDiscount(this, 300, 'Знижка 15% клініка Здоров\'я')">Обміняти (300 б.)</button>
-        </div>
-        <div class="discount-card">
-          <div>
-            <span class="tag-badge" style="background: #eff6ff; color: #3b82f6;">Одяг</span>
-            <h3 style="font-size: 20px; font-weight: 900; margin: 8px 0;">Знижка 20%</h3>
-            <p style="font-size: 12px; color: var(--gray-muted);">на одяг у магазині «Ukrainian Brand». Від 400 бонусів.</p>
-          </div>
-          <button class="btn-navy" style="margin-top: 24px; justify-content: center;" onclick="redeemDiscount(this, 400, 'Знижка 20% Ukrainian Brand')">Обміняти (400 б.)</button>
-        </div>
-
-        <div class="discount-card" style="background: transparent; border: none; padding-top: 40px;">
-          <h3 style="font-size: 18px; font-weight: 900; margin-bottom: 6px;">Твоя допомога має значення</h3>
-          <p style="font-size: 13px; color: var(--gray-muted); margin-bottom: 20px;">Разом ми змінюємо українське суспільство.</p>
-          <div style="font-size: 40px; color: var(--dark-navy);">🖤</div>
-        </div>
-      </div>
+      <div class="discounts-grid" id="discounts-public-grid"></div>
     </div>
   </section>
 
@@ -781,32 +720,13 @@
         </div>
       </div>
 
-      <div class="sponsor-block-title">Генеральні партнери</div>
-      <div class="sponsors-grid-3">
-        <div class="sponsor-card">
-          <div class="sponsor-logo-placeholder">LOGO</div>
-          <b>Vinnytsia IT Cluster</b>
-          <p style="font-size: 12px; color: var(--gray-muted); margin-top: 4px;">Генеральний технологічний партнер</p>
-        </div>
-        <div class="sponsor-card">
-          <div class="sponsor-logo-placeholder">LOGO</div>
-          <b>Фонд «Поділля Разом»</b>
-          <p style="font-size: 12px; color: var(--gray-muted); margin-top: 4px;">Гуманітарне фінансування та хаби</p>
-        </div>
-        <div class="sponsor-card">
-          <div class="sponsor-logo-placeholder">LOGO</div>
-          <b>Nova Poshta Humanitarian</b>
-          <p style="font-size: 12px; color: var(--gray-muted); margin-top: 4px;">Безкоштовна логістика гумдопомоги</p>
-        </div>
-      </div>
+      <div class="sponsor-block-title" id="sponsors-general-title">Генеральні партнери</div>
+      <div class="sponsors-grid-3" id="sponsors-general-grid"></div>
 
-      <div class="sponsor-block-title">Партнери</div>
-      <div class="sponsors-grid-4">
-        <div class="sponsor-card"><div class="sponsor-logo-placeholder" style="height: 60px;">LOGO</div><b>Вінницька міська рада</b><p style="font-size: 11px; color: var(--gray-muted);">Підтримка молоді</p></div>
-        <div class="sponsor-card"><div class="sponsor-logo-placeholder" style="height: 60px;">LOGO</div><b>Мережа «Аврора»</b><p style="font-size: 11px; color: var(--gray-muted);">Товари для притулків</p></div>
-        <div class="sponsor-card"><div class="sponsor-logo-placeholder" style="height: 60px;">LOGO</div><b>Кав'ярня «Чорний кіт»</b><p style="font-size: 11px; color: var(--gray-muted);">Бонуси за каву</p></div>
-        <div class="sponsor-card"><div class="sponsor-logo-placeholder" style="height: 60px;">LOGO</div><b>Клініка «Здоров'я»</b><p style="font-size: 11px; color: var(--gray-muted);">Медичний супровід</p></div>
-      </div>
+      <div class="sponsor-block-title" id="sponsors-partners-title">Партнери</div>
+      <div class="sponsors-grid-4" id="sponsors-partners-grid"></div>
+
+      <p class="empty-state" id="sponsors-empty" style="display: none; margin-top: 24px;">Спонсорів поки немає.</p>
 
       <div class="sponsor-cta-banner">
         <div>
