@@ -77,6 +77,7 @@ onAuthStateChanged(auth, async (user) => {
     $('admin-login').style.display = 'none';
     $('admin-panel').style.display = 'block';
     setupPhotoPreview('ai-');
+    setupPhotoPreview('as-', 400);          // логотипи спонсорів — менший розмір
     startWatching();                         // живі оновлення: users, applications, initiatives
   } else {
     stopWatching();
@@ -114,6 +115,18 @@ function startWatching() {
       .sort((a, b) => String(b.deadline || '').localeCompare(String(a.deadline || '')));
     renderInitiatives();
   }, (err) => watchError('inits-body', 7, 'ініціативи', err)));
+
+  unsubs.push(onSnapshot(collection(db, "discounts"), (snap) => {
+    allDiscounts = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0));
+    renderDiscounts();
+  }, (err) => watchError('discs-body', 6, 'знижки', err)));
+
+  unsubs.push(onSnapshot(collection(db, "sponsors"), (snap) => {
+    allSponsors = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => ((Number(a.order) || 0) - (Number(b.order) || 0)) || String(a.name || '').localeCompare(String(b.name || ''), 'uk'));
+    renderSponsors();
+  }, (err) => watchError('sponsors-body', 6, 'спонсорів', err)));
 }
 
 function stopWatching() {
@@ -128,7 +141,7 @@ document.querySelectorAll('.admin-tabs button').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.admin-tabs button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    ['users', 'apps', 'tools'].forEach(t => {
+    ['users', 'apps', 'discounts', 'sponsors', 'tools'].forEach(t => {
       $('pane-' + t).style.display = (t === btn.dataset.tab) ? 'block' : 'none';
     });
   });
@@ -592,5 +605,288 @@ $('a-clean').addEventListener('click', async () => {
   } catch (err) {
     console.error(err);
     alert('Помилка: ' + (err.code || err.message));
+  }
+});
+
+
+// ------------------------------------------------------------------
+// ЗНИЖКИ (бонуси → знижка)
+// ------------------------------------------------------------------
+let allDiscounts = [];
+let editingDiscountId = null;
+
+function showDiscMsg(text, ok) {
+  const b = $('ad-msg');
+  b.textContent = text;
+  b.style.display = 'block';
+  b.style.color = ok ? '#15803d' : '#b91c1c';
+  b.style.background = ok ? '#f0fdf4' : '#fef2f2';
+}
+
+function setDiscountMode(d) {
+  editingDiscountId = d ? d.id : null;
+  $('ad-form-title').textContent = d ? `Редагування: ${d.title}` : 'Додати знижку';
+  $('ad-submit').textContent = d ? 'Зберегти зміни →' : 'Додати знижку →';
+  $('ad-cancel').style.display = d ? 'flex' : 'none';
+}
+
+function cancelDiscountEdit() {
+  $('admin-disc-form').reset();
+  $('ad-active').checked = true;
+  setDiscountMode(null);
+}
+
+$('ad-cancel').addEventListener('click', () => { cancelDiscountEdit(); $('ad-msg').style.display = 'none'; });
+
+$('admin-disc-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('ad-msg').style.display = 'none';
+
+  const title = $('ad-title').value.trim();
+  const description = $('ad-desc').value.trim();
+  const tag = $('ad-tag').value.trim();
+  const cost = Number($('ad-cost').value);
+
+  if (!title) { showDiscMsg('Вкажіть назву знижки.', false); return; }
+  if (!Number.isInteger(cost) || cost < 1 || cost > 100000) { showDiscMsg('Вартість має бути цілим числом від 1 до 100000.', false); return; }
+
+  const data = { title, description, tag, cost, active: $('ad-active').checked };
+  const wasEditing = !!editingDiscountId;
+  const btn = $('ad-submit');
+  btn.disabled = true;
+
+  try {
+    if (wasEditing) {
+      await updateDoc(doc(db, "discounts", editingDiscountId), { ...data, updatedAt: serverTimestamp() });
+      cancelDiscountEdit();
+      showDiscMsg('Зміни збережено.', true);
+    } else {
+      await setDoc(doc(db, "discounts", String(Date.now())), { ...data, createdAt: serverTimestamp() });
+      cancelDiscountEdit();
+      showDiscMsg('Знижку додано.', true);
+    }
+  } catch (err) {
+    console.error(err);
+    showDiscMsg('Помилка: ' + (err.code || err.message), false);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+function renderDiscounts() {
+  $('discs-body').innerHTML = allDiscounts.map(d => `
+    <tr>
+      <td><b>${esc(d.title)}</b></td>
+      <td>${esc(d.description)}</td>
+      <td>${esc(d.tag)}</td>
+      <td><b>${Number(d.cost) || 0}</b></td>
+      <td><span class="app-status-badge ${d.active !== false ? 'status-confirmed' : 'status-done'}">${d.active !== false ? 'Показується' : 'Прихована'}</span></td>
+      <td>
+        <button class="btn-coral" data-a="edit" data-id="${esc(d.id)}">Редагувати</button>
+        <button class="btn-outline" data-a="toggle" data-id="${esc(d.id)}">${d.active !== false ? 'Сховати' : 'Показати'}</button>
+        <button class="btn-outline" data-a="delete" data-id="${esc(d.id)}">Видалити</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="6" style="text-align:center; padding:24px;">Знижок ще немає</td></tr>';
+}
+
+$('discs-body').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-a]');
+  if (!btn) return;
+  const d = allDiscounts.find(x => x.id === btn.dataset.id);
+  if (!d) return;
+
+  if (btn.dataset.a === 'edit') {
+    $('ad-title').value = d.title || '';
+    $('ad-desc').value = d.description || '';
+    $('ad-tag').value = d.tag || '';
+    $('ad-cost').value = d.cost || '';
+    $('ad-active').checked = d.active !== false;
+    $('ad-msg').style.display = 'none';
+    setDiscountMode(d);
+    $('ad-form-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  try {
+    if (btn.dataset.a === 'toggle') {
+      await updateDoc(doc(db, "discounts", d.id), { active: d.active === false, updatedAt: serverTimestamp() });
+    } else if (btn.dataset.a === 'delete') {
+      if (!confirm(`Видалити знижку «${d.title}» назавжди?`)) return;
+      await deleteDoc(doc(db, "discounts", d.id));
+      if (editingDiscountId === d.id) cancelDiscountEdit();
+    }
+  } catch (err) {
+    console.error(err);
+    alert('Помилка: ' + (err.code || err.message));
+  }
+});
+
+// ------------------------------------------------------------------
+// СПОНСОРИ
+// ------------------------------------------------------------------
+let allSponsors = [];
+let editingSponsorId = null;
+
+function showSpMsg(text, ok) {
+  const b = $('as-msg');
+  b.textContent = text;
+  b.style.display = 'block';
+  b.style.color = ok ? '#15803d' : '#b91c1c';
+  b.style.background = ok ? '#f0fdf4' : '#fef2f2';
+}
+
+function setSponsorMode(sp) {
+  editingSponsorId = sp ? sp.id : null;
+  $('as-form-title').textContent = sp ? `Редагування: ${sp.name}` : 'Додати спонсора';
+  $('as-submit').textContent = sp ? 'Зберегти зміни →' : 'Додати спонсора →';
+  $('as-cancel').style.display = sp ? 'flex' : 'none';
+}
+
+function cancelSponsorEdit() {
+  resetInitiativeForm('as-', $('admin-sp-form'));     // initiative-tools.js: чистить форму й фото
+  setSponsorMode(null);
+}
+
+$('as-cancel').addEventListener('click', () => { cancelSponsorEdit(); $('as-msg').style.display = 'none'; });
+
+$('admin-sp-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('as-msg').style.display = 'none';
+
+  const name = $('as-name').value.trim();
+  if (!name) { showSpMsg('Вкажіть назву спонсора.', false); return; }
+
+  const link = $('as-link').value.trim();
+  if (link && !/^https?:\/\//i.test(link)) { showSpMsg('Посилання має починатися з https://', false); return; }
+
+  const logoUrl = $('as-photo-url').value.trim();
+  let logo = '';
+  if (initPhotoState['as-']) {
+    logo = initPhotoState['as-'];
+  } else if (logoUrl) {
+    if (!/^https?:\/\//i.test(logoUrl)) { showSpMsg('Посилання на логотип має починатися з https://', false); return; }
+    logo = logoUrl;
+  } else if (initExistingImage['as-'] && !$('as-remove-logo').checked) {
+    logo = initExistingImage['as-'];
+  }
+
+  const orderRaw = $('as-order').value.trim();
+  const data = {
+    name,
+    description: $('as-desc').value.trim(),
+    tier: $('as-tier').value,
+    order: orderRaw === '' ? 0 : Math.trunc(Number(orderRaw)) || 0,
+    link,
+    logo
+  };
+
+  const wasEditing = !!editingSponsorId;
+  const btn = $('as-submit');
+  btn.disabled = true;
+
+  try {
+    if (wasEditing) {
+      await updateDoc(doc(db, "sponsors", editingSponsorId), { ...data, updatedAt: serverTimestamp() });
+      cancelSponsorEdit();
+      showSpMsg('Зміни збережено.', true);
+    } else {
+      await setDoc(doc(db, "sponsors", String(Date.now())), { ...data, createdAt: serverTimestamp() });
+      cancelSponsorEdit();
+      showSpMsg('Спонсора додано.', true);
+    }
+  } catch (err) {
+    console.error(err);
+    showSpMsg('Помилка: ' + (err.code || err.message), false);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+function renderSponsors() {
+  $('sponsors-body').innerHTML = allSponsors.map(sp => `
+    <tr>
+      <td>${sp.logo ? `<img class="admin-thumb" src="${esc(sp.logo)}" alt="">` : '—'}</td>
+      <td><b>${esc(sp.name)}</b></td>
+      <td>${esc(sp.description)}</td>
+      <td>${sp.tier === 'general' ? 'Генеральний партнер' : 'Партнер'}</td>
+      <td>${Number(sp.order) || 0}</td>
+      <td>
+        <button class="btn-coral" data-a="edit" data-id="${esc(sp.id)}">Редагувати</button>
+        <button class="btn-outline" data-a="delete" data-id="${esc(sp.id)}">Видалити</button>
+      </td>
+    </tr>`).join('') || '<tr><td colspan="6" style="text-align:center; padding:24px;">Спонсорів ще немає</td></tr>';
+}
+
+$('sponsors-body').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-a]');
+  if (!btn) return;
+  const sp = allSponsors.find(x => x.id === btn.dataset.id);
+  if (!sp) return;
+
+  if (btn.dataset.a === 'edit') {
+    $('as-name').value = sp.name || '';
+    $('as-desc').value = sp.description || '';
+    $('as-tier').value = sp.tier === 'general' ? 'general' : 'partner';
+    $('as-order').value = sp.order ? sp.order : '';
+    $('as-link').value = sp.link || '';
+    $('as-photo').value = '';
+    $('as-photo-url').value = '';
+    $('as-remove-logo').checked = false;
+    initPhotoState['as-'] = null;
+    initExistingImage['as-'] = sp.logo || null;
+    const prev = $('as-photo-preview');
+    if (sp.logo) { prev.src = sp.logo; prev.classList.add('has-img'); }
+    else { prev.removeAttribute('src'); prev.classList.remove('has-img'); }
+    $('as-msg').style.display = 'none';
+    setSponsorMode(sp);
+    $('as-form-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  try {
+    if (btn.dataset.a === 'delete') {
+      if (!confirm(`Видалити спонсора «${sp.name}» назавжди?`)) return;
+      await deleteDoc(doc(db, "sponsors", sp.id));
+      if (editingSponsorId === sp.id) cancelSponsorEdit();
+    }
+  } catch (err) {
+    console.error(err);
+    alert('Помилка: ' + (err.code || err.message));
+  }
+});
+
+
+// ------------------------------------------------------------------
+// Стартові знижки й спонсори (разовий запуск, фіксовані id — дублів не буде)
+// ------------------------------------------------------------------
+const SEED_DISCOUNTS = [
+  { id: 'seed-d1', title: 'Знижка 10%', description: "на дитячі товари у мережі «Дитячий світ»", tag: "Діти та сім'я", cost: 200 },
+  { id: 'seed-d2', title: 'Знижка 15%', description: "на медичні послуги у клініці «Здоров'я»", tag: "Здоров'я", cost: 300 },
+  { id: 'seed-d3', title: 'Знижка 20%', description: 'на одяг у магазині «Ukrainian Brand»', tag: 'Одяг', cost: 400 }
+];
+const SEED_SPONSORS = [
+  { id: 'seed-s1', name: 'Vinnytsia IT Cluster', description: 'Генеральний технологічний партнер', tier: 'general', order: 1 },
+  { id: 'seed-s2', name: 'Фонд «Поділля Разом»', description: 'Гуманітарне фінансування та хаби', tier: 'general', order: 2 },
+  { id: 'seed-s3', name: 'Nova Poshta Humanitarian', description: 'Безкоштовна логістика гумдопомоги', tier: 'general', order: 3 },
+  { id: 'seed-s4', name: 'Вінницька міська рада', description: 'Підтримка молоді', tier: 'partner', order: 1 },
+  { id: 'seed-s5', name: 'Мережа «Аврора»', description: 'Товари для притулків', tier: 'partner', order: 2 },
+  { id: 'seed-s6', name: "Кав'ярня «Чорний кіт»", description: 'Бонуси за каву', tier: 'partner', order: 3 },
+  { id: 'seed-s7', name: "Клініка «Здоров'я»", description: 'Медичний супровід', tier: 'partner', order: 4 }
+];
+
+$('seed-ds-btn').addEventListener('click', async () => {
+  const msg = $('seed-ds-msg');
+  if (!confirm('Завантажити 3 знижки та 7 спонсорів?')) return;
+  msg.style.color = 'inherit';
+  msg.textContent = 'Завантаження...';
+  try {
+    const b = writeBatch(db);
+    SEED_DISCOUNTS.forEach(({ id, ...d }) => b.set(doc(db, "discounts", id), { ...d, active: true, createdAt: serverTimestamp() }));
+    SEED_SPONSORS.forEach(({ id, ...s }) => b.set(doc(db, "sponsors", id), { ...s, link: '', logo: '', createdAt: serverTimestamp() }));
+    await b.commit();
+    msg.style.color = '#15803d';
+    msg.textContent = 'Готово: знижки й спонсорів додано.';
+  } catch (err) {
+    console.error(err);
+    msg.style.color = '#b91c1c';
+    msg.textContent = 'Помилка: ' + (err.code || err.message);
   }
 });
