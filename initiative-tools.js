@@ -53,7 +53,7 @@ function compressImage(file, maxSide = 900) {
 }
 
 // Прив'язує вибір файлу / посилання до попереднього перегляду.
-function setupPhotoPreview(prefix) {
+function setupPhotoPreview(prefix, maxSide) {
   const fileInput = initEl(prefix + 'photo');
   const urlInput = initEl(prefix + 'photo-url');
   const preview = initEl(prefix + 'photo-preview');
@@ -74,7 +74,7 @@ function setupPhotoPreview(prefix) {
       return;
     }
     try {
-      initPhotoState[prefix] = await compressImage(file);
+      initPhotoState[prefix] = await compressImage(file, maxSide || 900);
       show(initPhotoState[prefix]);
       if (urlInput) urlInput.value = '';
     } catch (err) {
@@ -213,11 +213,4 @@ function fillInitiativeForm(p, d) {
     if (d.image) { preview.src = d.image; preview.classList.add('has-img'); }
     else { preview.removeAttribute('src'); preview.classList.remove('has-img'); }
   }
-}
-
-function resetInitiativeForm(prefix, formEl) {
-  if (formEl) formEl.reset();
-  initPhotoState[prefix] = null;
-  const preview = initEl(prefix + 'photo-preview');
-  if (preview) { preview.removeAttribute('src'); preview.classList.remove('has-img'); }
 }
