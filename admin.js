@@ -377,41 +377,84 @@ function showInitMsg(text, ok) {
   b.style.background = ok ? '#f0fdf4' : '#fef2f2';
 }
 
+let editingId = null;
+
+function setEditMode(i) {
+  editingId = i ? i.id : null;
+  $('ai-form-title').textContent = i ? `Редагування: ${i.title}` : 'Додати ініціативу';
+  $('ai-form-sub').textContent = i
+    ? 'Змініть потрібні поля й натисніть «Зберегти зміни». Поточне фото збережеться, якщо не обирати нове.'
+    : "Ініціатива одразу з'явиться на мапі й на головній сторінці.";
+  $('ai-submit').textContent = i ? 'Зберегти зміни →' : 'Опублікувати ініціативу →';
+  $('ai-cancel-edit').style.display = i ? 'flex' : 'none';
+}
+
+function startEdit(i) {
+  fillInitiativeForm('ai-', i);                       // initiative-tools.js
+  $('ai-owner').value = i.ownerName || 'VOLOMAP';
+  $('ai-msg').style.display = 'none';
+  setEditMode(i);
+  $('ai-form-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function cancelEdit() {
+  resetInitiativeForm('ai-', $('admin-init-form'));
+  $('ai-owner').value = 'VOLOMAP';
+  setEditMode(null);
+}
+
+$('ai-cancel-edit').addEventListener('click', () => {
+  cancelEdit();
+  $('ai-msg').style.display = 'none';
+});
+
 $('admin-init-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const form = e.currentTarget;
-  const btn = form.querySelector('button[type="submit"]');
+  const btn = $('ai-submit');
   $('ai-msg').style.display = 'none';
 
   let payload;
   try {
-    payload = buildInitiativePayload('ai-');          // initiative-tools.js
+    payload = buildInitiativePayload('ai-', { allowPast: !!editingId });   // initiative-tools.js
   } catch (err) {
     showInitMsg(err.message, false);
     return;
   }
 
+  const owner = $('ai-owner').value.trim() || 'VOLOMAP';
+  const wasEditing = !!editingId;
   btn.disabled = true;
-  btn.textContent = 'Публікація...';
+  btn.textContent = 'Збереження...';
+
   try {
-    const id = Date.now();                             // числовий id, як і на сайті
-    await setDoc(doc(db, "initiatives", String(id)), {
-      ...payload,
-      ownerId: auth.currentUser.uid,
-      ownerName: $('ai-owner').value.trim() || 'VOLOMAP',
-      status: 'active',
-      createdAt: serverTimestamp()
-    });
-    resetInitiativeForm('ai-', form);
-    $('ai-owner').value = 'VOLOMAP';
-    showInitMsg('Ініціативу опубліковано. Вона вже на мапі.', true);
+    if (wasEditing) {
+      await updateDoc(doc(db, "initiatives", editingId), {
+        ...payload,
+        ownerName: owner,
+        updatedAt: serverTimestamp()
+      });
+      cancelEdit();
+      showInitMsg('Зміни збережено.', true);
+    } else {
+      const id = Date.now();                           // числовий id, як і на сайті
+      await setDoc(doc(db, "initiatives", String(id)), {
+        ...payload,
+        ownerId: auth.currentUser.uid,
+        ownerName: owner,
+        status: 'active',
+        createdAt: serverTimestamp()
+      });
+      resetInitiativeForm('ai-', $('admin-init-form'));
+      $('ai-owner').value = 'VOLOMAP';
+      showInitMsg('Ініціативу опубліковано. Вона вже на мапі.', true);
+    }
     await loadInitiatives();
   } catch (err) {
     console.error(err);
     showInitMsg('Помилка: ' + (err.code || err.message), false);
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Опублікувати ініціативу →';
+    btn.textContent = editingId ? 'Зберегти зміни →' : 'Опублікувати ініціативу →';
   }
 });
 
@@ -438,6 +481,7 @@ function renderInitiatives() {
       <td><span class="app-status-badge ${active ? 'status-confirmed' : 'status-done'}">${active ? 'Активна' : 'Закрита'}</span></td>
       <td>${esc(i.ownerName)}</td>
       <td>
+        <button class="btn-coral" data-a="edit" data-id="${esc(i.id)}">Редагувати</button>
         <button class="btn-outline" data-a="toggle" data-id="${esc(i.id)}">${active ? 'Закрити' : 'Відкрити'}</button>
         <button class="btn-outline" data-a="delete" data-id="${esc(i.id)}">Видалити</button>
       </td>
@@ -450,12 +494,14 @@ $('inits-body').addEventListener('click', async (e) => {
   if (!btn) return;
   const i = allInits.find(x => x.id === btn.dataset.id);
   if (!i) return;
+  if (btn.dataset.a === 'edit') { startEdit(i); return; }
   try {
     if (btn.dataset.a === 'toggle') {
       await updateDoc(doc(db, "initiatives", i.id), { status: i.status === 'active' ? 'closed' : 'active' });
     } else if (btn.dataset.a === 'delete') {
       if (!confirm(`Видалити ініціативу «${i.title}» назавжди?`)) return;
       await deleteDoc(doc(db, "initiatives", i.id));
+      if (editingId === i.id) cancelEdit();
     }
     await loadInitiatives();
   } catch (err) {
