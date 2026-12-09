@@ -185,7 +185,7 @@ function updateBonusUI(user) {
   setText('st-hours', hours);
 }
 
-async function redeemDiscount(btn, cost, title) {
+async function redeemDiscount(btn, cost, title, id) {
   const user = getCurrentUser();
   if (!user) {
     alert('Увійдіть в акаунт, щоб обміняти бонуси.');
@@ -212,13 +212,124 @@ async function redeemDiscount(btn, cost, title) {
     return;
   }
   try {
-    const res = await window.firebaseRedeem(cost, title || 'Обмін на знижку');
+    const res = await window.firebaseRedeem(id);
     flash('Обміняно ✓', 'var(--badge-green-text)');
-    if (res && res.code) alert(`Ваш код знижки: ${res.code}\nПокажіть його партнеру.`);
+    if (res && res.code) alert(`${title}\nВаш код знижки: ${res.code}\nПокажіть його партнеру.`);
   } catch (err) {
     console.error(err);
     flash('Помилка обміну', '#e65135');
   }
+}
+
+function redeemFromBtn(btn) {
+  redeemDiscount(btn, Number(btn.dataset.cost) || 0, btn.dataset.title || '', btn.dataset.id || '');
+}
+
+// ==========================================
+// ЗНИЖКИ ТА СПОНСОРИ (керуються з адмін-панелі)
+// ==========================================
+let discounts = [];
+let sponsors = [];
+
+const TAG_COLORS = [
+  { bg: '#fdf2f2', fg: '#ef4444' }, { bg: '#f0fdf4', fg: '#22c55e' },
+  { bg: '#eff6ff', fg: '#3b82f6' }, { bg: '#fef3c7', fg: '#d97706' },
+  { bg: '#f5f3ff', fg: '#7c3aed' }
+];
+function tagStyle(text) {
+  let hash = 0;
+  for (const ch of String(text || '')) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  const c = TAG_COLORS[hash % TAG_COLORS.length];
+  return `background: ${c.bg}; color: ${c.fg};`;
+}
+
+function setDiscounts(list) {
+  discounts = list.map(x => ({
+    id: x.docId,
+    title: x.title || '',
+    description: x.description || '',
+    tag: x.tag || '',
+    cost: Number(x.cost) || 0,
+    active: x.active !== false
+  })).filter(d => d.active && d.cost > 0).sort((a, b) => a.cost - b.cost);
+  renderDiscounts();
+}
+
+function renderDiscounts() {
+  const pub = document.getElementById('discounts-public-grid');
+  if (pub) {
+    pub.innerHTML = discounts.length === 0
+      ? '<p class="empty-state" style="grid-column: 1 / -1;">Знижок поки немає. Загляньте пізніше.</p>'
+      : discounts.map(d => `
+        <div class="discount-card">
+          <div>
+            ${d.tag ? `<span class="tag-badge" style="${tagStyle(d.tag)}">${esc(d.tag)}</span>` : ''}
+            <h3 style="font-size: 20px; font-weight: 900; margin: 8px 0;">${esc(d.title)}</h3>
+            <p style="font-size: 12px; color: var(--gray-muted);">${d.description ? esc(d.description) + ' ' : ''}Від ${d.cost} бонусів.</p>
+          </div>
+          <button class="btn-navy" style="margin-top: 24px; justify-content: center;" data-id="${esc(d.id)}" data-cost="${d.cost}" data-title="${esc(d.title)}" onclick="redeemFromBtn(this)">Обміняти (${d.cost} б.)</button>
+        </div>`).join('') + `
+        <div class="discount-card" style="background: transparent; border: none; padding-top: 40px;">
+          <h3 style="font-size: 18px; font-weight: 900; margin-bottom: 6px;">Твоя допомога має значення</h3>
+          <p style="font-size: 13px; color: var(--gray-muted); margin-bottom: 20px;">Разом ми змінюємо українське суспільство.</p>
+          <div style="font-size: 40px; color: var(--dark-navy);">🖤</div>
+        </div>`;
+  }
+
+  const cab = document.getElementById('discounts-cab-grid');
+  if (cab) {
+    cab.innerHTML = discounts.length === 0
+      ? '<p class="empty-state" style="grid-column: 1 / -1;">Знижок поки немає.</p>'
+      : discounts.map(d => `
+        <div class="discount-card">
+          <div>
+            <h3 style="font-size: 18px; font-weight: 900; margin-bottom: 6px;">${esc(d.title)}</h3>
+            <p style="font-size: 12px; color: var(--gray-muted);">${esc(d.description)}</p>
+            <div style="font-size: 12px; font-weight: 700; color: var(--dark); margin-top: 10px;">Від ${d.cost} бонусів</div>
+          </div>
+          <button class="btn-coral" style="margin-top: 20px; justify-content: center; width: 100%;" data-id="${esc(d.id)}" data-cost="${d.cost}" data-title="${esc(d.title)}" onclick="redeemFromBtn(this)">Отримати</button>
+        </div>`).join('');
+  }
+}
+
+function setSponsors(list) {
+  sponsors = list.map(x => ({
+    id: x.docId,
+    name: x.name || '',
+    description: x.description || '',
+    tier: x.tier === 'general' ? 'general' : 'partner',
+    logo: x.logo || '',
+    link: x.link || '',
+    order: Number(x.order) || 0
+  })).sort((a, b) => (a.order - b.order) || a.name.localeCompare(b.name, 'uk'));
+  renderSponsors();
+}
+
+function sponsorCardHtml(sp, small) {
+  const logo = sp.logo
+    ? `<div class="sponsor-logo-placeholder has-logo"${small ? ' style="height: 60px;"' : ''}><img src="${esc(sp.logo)}" alt="${esc(sp.name)}"></div>`
+    : `<div class="sponsor-logo-placeholder"${small ? ' style="height: 60px;"' : ''}>LOGO</div>`;
+  const inner = `${logo}<b>${esc(sp.name)}</b><p style="font-size: ${small ? 11 : 12}px; color: var(--gray-muted); margin-top: 4px;">${esc(sp.description)}</p>`;
+  return /^https?:\/\//i.test(sp.link)
+    ? `<a class="sponsor-card" href="${esc(sp.link)}" target="_blank" rel="noopener noreferrer" style="display: block;">${inner}</a>`
+    : `<div class="sponsor-card">${inner}</div>`;
+}
+
+function renderSponsors() {
+  const gen = sponsors.filter(x => x.tier === 'general');
+  const par = sponsors.filter(x => x.tier !== 'general');
+  const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
+
+  const genGrid = document.getElementById('sponsors-general-grid');
+  const parGrid = document.getElementById('sponsors-partners-grid');
+  if (genGrid) genGrid.innerHTML = gen.map(x => sponsorCardHtml(x, false)).join('');
+  if (parGrid) parGrid.innerHTML = par.map(x => sponsorCardHtml(x, true)).join('');
+
+  show('sponsors-general-title', gen.length > 0);
+  show('sponsors-general-grid', gen.length > 0);
+  show('sponsors-partners-title', par.length > 0);
+  show('sponsors-partners-grid', par.length > 0);
+  show('sponsors-empty', sponsors.length === 0);
 }
 
 function copyReferralLink(btn) {
