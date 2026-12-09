@@ -87,8 +87,8 @@
       <!-- ІНСТРУМЕНТИ -->
       <section id="pane-tools" style="display: none;">
         <div class="admin-card" style="max-width: 760px; margin-bottom: 24px;">
-          <h3 style="font-size: 20px; margin-bottom: 4px;">Додати ініціативу</h3>
-          <p style="font-size: 13px; color: var(--gray-muted); margin-bottom: 20px;">Ініціатива одразу з'явиться на мапі й на головній сторінці.</p>
+          <h3 id="ai-form-title" style="font-size: 20px; margin-bottom: 4px;">Додати ініціативу</h3>
+          <p id="ai-form-sub" style="font-size: 13px; color: var(--gray-muted); margin-bottom: 20px;">Ініціатива одразу з'явиться на мапі й на головній сторінці.</p>
           <form id="admin-init-form">
               <div class="form-group-item">
                 <label for="ai-owner">Організатор (назва, що побачать люди)</label>
@@ -198,7 +198,8 @@
               </div>
 
             <div id="ai-msg" style="display: none; margin: 8px 0 12px; padding: 12px; border-radius: 8px; font-size: 13px; font-weight: 700;"></div>
-            <button type="submit" class="btn-coral" style="width: 100%; justify-content: center; padding: 14px;">Опублікувати ініціативу →</button>
+            <button type="submit" id="ai-submit" class="btn-coral" style="width: 100%; justify-content: center; padding: 14px;">Опублікувати ініціативу →</button>
+            <button type="button" id="ai-cancel-edit" class="btn-outline" style="display: none; width: 100%; justify-content: center; margin-top: 10px;">Скасувати редагування</button>
           </form>
         </div>
 
