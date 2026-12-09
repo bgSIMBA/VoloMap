@@ -116,6 +116,18 @@ onSnapshot(
   (e) => console.error("Ініціативи:", e)
 );
 
+// Знижки та спонсори — бачать усі (керуються з адмін-панелі)
+onSnapshot(
+  query(collection(db, "discounts"), where("active", "==", true)),
+  (s) => { if (window.setDiscounts) window.setDiscounts(s.docs.map((d) => ({ docId: d.id, ...d.data() }))); },
+  (e) => console.error("Знижки:", e)
+);
+onSnapshot(
+  collection(db, "sponsors"),
+  (s) => { if (window.setSponsors) window.setSponsors(s.docs.map((d) => ({ docId: d.id, ...d.data() }))); },
+  (e) => console.error("Спонсори:", e)
+);
+
 onAuthStateChanged(auth, async (fu) => {
   if (fu) {
     if (isCreatingAccount) return;     // реєстрація сама запустить слухачі
@@ -238,7 +250,7 @@ window.firebaseUpdateApplication = (docId, fields) =>
 // import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-functions.js";
 // import { app } from "./firebase-config.js";
 // const functions = getFunctions(app);
-// window.firebaseRedeem = async (cost, title) => {
-//   const res = await httpsCallable(functions, "redeemDiscount")({ cost, title });
+// window.firebaseRedeem = async (discountId) => {
+//   const res = await httpsCallable(functions, "redeemDiscount")({ discountId });
 //   return res.data;   // { ok: true, code: "VM-XXXXXX" }
 // };
