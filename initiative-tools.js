@@ -6,6 +6,7 @@
 const INIT_DEFAULT_IMG = "https://images.unsplash.com/photo-1593113598332-cd288d649433?w=500";
 const INIT_IMG_MAX_CHARS = 380000;   // ліміт розміру фото (у символах base64), правила Firestore дозволяють до 400000
 const initPhotoState = {};           // обране й стиснуте фото для кожної форми (за префіксом)
+const initExistingImage = {};        // фото ініціативи, яку зараз редагують (щоб не втратити його)
 
 function initEl(id) { return document.getElementById(id); }
 
@@ -69,7 +70,7 @@ function setupPhotoPreview(prefix) {
     const file = fileInput.files && fileInput.files[0];
     if (!file) {
       initPhotoState[prefix] = null;
-      show(urlInput ? urlInput.value.trim() : null);
+      show((urlInput && urlInput.value.trim()) || initExistingImage[prefix] || null);
       return;
     }
     try {
@@ -88,7 +89,7 @@ function setupPhotoPreview(prefix) {
     urlInput.addEventListener('input', () => {
       initPhotoState[prefix] = null;
       fileInput.value = '';
-      show(urlInput.value.trim() || null);
+      show(urlInput.value.trim() || initExistingImage[prefix] || null);
     });
   }
 }
@@ -106,7 +107,8 @@ function parseCoords(str) {
 }
 
 // Збирає дані форми в об'єкт ініціативи. Кидає Error з текстом українською, якщо щось не так.
-function buildInitiativePayload(p) {
+function buildInitiativePayload(p, opts) {
+  opts = opts || {};
   const v = (id) => { const el = initEl(p + id); return el ? el.value.trim() : ''; };
 
   const format = v('format') || 'Офлайн';
@@ -116,7 +118,7 @@ function buildInitiativePayload(p) {
 
   const deadline = v('date');
   if (!deadline) throw new Error('Вкажіть дату / дедлайн.');
-  if (deadline < initTodayIso()) throw new Error('Дата не може бути в минулому.');
+  if (!opts.allowPast && deadline < initTodayIso()) throw new Error('Дата не може бути в минулому.');
 
   const address = v('address');
   if (!address) throw new Error('Вкажіть адресу або посилання.');
@@ -150,6 +152,8 @@ function buildInitiativePayload(p) {
   } else if (photoUrl) {
     if (!/^https?:\/\//i.test(photoUrl)) throw new Error('Посилання на фото має починатися з https://');
     image = photoUrl;
+  } else if (initExistingImage[p]) {
+    image = initExistingImage[p];      // редагування: лишаємо поточне фото
   }
 
   return {
@@ -170,6 +174,45 @@ function buildInitiativePayload(p) {
     image,
     coords
   };
+}
+
+function resetInitiativeForm(prefix, formEl) {
+  if (formEl) formEl.reset();
+  initPhotoState[prefix] = null;
+  initExistingImage[prefix] = null;
+  const preview = initEl(prefix + 'photo-preview');
+  if (preview) { preview.removeAttribute('src'); preview.classList.remove('has-img'); }
+}
+
+// Заповнює форму даними існуючої ініціативи (для редагування).
+function fillInitiativeForm(p, d) {
+  const set = (id, val) => { const el = initEl(p + id); if (el) el.value = (val === undefined || val === null) ? '' : val; };
+  set('title', d.title);
+  set('cat', d.category);
+  set('diff', d.difficulty);
+  set('format', d.format || 'Офлайн');
+  set('date', d.deadline);
+  set('city', d.format === 'Онлайн' ? '' : d.city);
+  set('address', d.address);
+  set('time-start', d.timeStart);
+  set('time-end', d.timeEnd);
+  set('desc', d.description);
+  set('needed', Array.isArray(d.needed) ? d.needed.join('\n') : '');
+  set('skills', d.skills);
+  set('phone', d.contactPhone);
+  set('email', d.contactEmail);
+  set('coords', (Array.isArray(d.coords) && d.coords.length === 2) ? `${d.coords[0]}, ${d.coords[1]}` : '');
+  set('photo-url', '');
+  const fileInput = initEl(p + 'photo');
+  if (fileInput) fileInput.value = '';
+
+  initPhotoState[p] = null;
+  initExistingImage[p] = d.image || null;
+  const preview = initEl(p + 'photo-preview');
+  if (preview) {
+    if (d.image) { preview.src = d.image; preview.classList.add('has-img'); }
+    else { preview.removeAttribute('src'); preview.classList.remove('has-img'); }
+  }
 }
 
 function resetInitiativeForm(prefix, formEl) {
