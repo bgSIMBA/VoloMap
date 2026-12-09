@@ -251,12 +251,19 @@ function copyReferralLink(btn) {
 // ==========================================
 // КОРИСТУВАЧ ТА РОЛІ
 // ==========================================
+// Показує/ховає кнопки залежно від того, чи користувач увійшов
+function updateAuthButtons(user) {
+  document.querySelectorAll('.guest-only').forEach(el => { el.style.display = user ? 'none' : ''; });
+  document.querySelectorAll('.user-only').forEach(el => { el.style.display = user ? 'inline-flex' : 'none'; });
+}
+
 function setAuthenticatedUser(user) {
   if (user) localStorage.setItem('currentUser', JSON.stringify(user));
   else localStorage.removeItem('currentUser');
 
   updateProfileDisplay();
   updateBonusUI(user);
+  updateAuthButtons(user);
 
   if (!user && document.getElementById('screen-cabinet').classList.contains('active')) {
     navigateTo('screen-login');
@@ -300,6 +307,7 @@ function updateRoleUI(user) {
 function init() {
   updateProfileDisplay();
   updateBonusUI(getCurrentUser());
+  updateAuthButtons(getCurrentUser());
   renderHomeCards();
   initHeroMap();
   renderMapCards();
@@ -679,6 +687,12 @@ function navigateTo(screenId) {
 }
 
 function showScreen(screenId) {
+  // Увійшли в акаунт — реєстрація та вхід більше не потрібні
+  if ((screenId === 'screen-register' || screenId === 'screen-login') && getCurrentUser()) {
+    navigateTo('screen-cabinet');
+    return;
+  }
+
   // Кабінет — лише для авторизованих
   if (screenId === 'screen-cabinet' && !getCurrentUser()) {
     navigateTo('screen-login');
