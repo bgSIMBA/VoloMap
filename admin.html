@@ -41,6 +41,8 @@
       <div class="admin-tabs">
         <button class="toggle-cap-btn active" id="tab-users" data-tab="users">Користувачі</button>
         <button class="toggle-cap-btn" id="tab-apps" data-tab="apps">Заявки та бонуси</button>
+        <button class="toggle-cap-btn" id="tab-discounts" data-tab="discounts">Знижки</button>
+        <button class="toggle-cap-btn" id="tab-sponsors" data-tab="sponsors">Спонсори</button>
         <button class="toggle-cap-btn" id="tab-tools" data-tab="tools">Інструменти</button>
       </div>
 
@@ -87,6 +89,107 @@
       </section>
 
       <!-- ІНСТРУМЕНТИ -->
+      <!-- ЗНИЖКИ -->
+      <section id="pane-discounts" style="display: none;">
+        <div class="admin-card" style="max-width: 760px; margin-bottom: 24px;">
+          <h3 id="ad-form-title" style="font-size: 20px; margin-bottom: 4px;">Додати знижку</h3>
+          <p id="ad-form-sub" style="font-size: 13px; color: var(--gray-muted); margin-bottom: 20px;">Знижка з'явиться на сторінці «Бонуси» та в кабінеті волонтера.</p>
+          <form id="admin-disc-form">
+            <div class="form-group-item">
+              <label for="ad-title">Назва знижки *</label>
+              <input type="text" id="ad-title" class="input-volo" maxlength="60" required placeholder="Знижка 10%">
+            </div>
+            <div class="form-group-item">
+              <label for="ad-desc">Опис / партнер</label>
+              <input type="text" id="ad-desc" class="input-volo" maxlength="200" placeholder="на товари для дітей у мережі «Дитячий світ»">
+            </div>
+            <div class="form-row-2">
+              <div class="form-group-item">
+                <label for="ad-tag">Категорія (мітка)</label>
+                <input type="text" id="ad-tag" class="input-volo" maxlength="30" placeholder="Діти та сім'я">
+              </div>
+              <div class="form-group-item">
+                <label for="ad-cost">Вартість у бонусах *</label>
+                <input type="number" id="ad-cost" class="input-volo" min="1" max="100000" step="1" required placeholder="200">
+              </div>
+            </div>
+            <div class="checkbox-agree" style="margin-top: 0;">
+              <input type="checkbox" id="ad-active" checked>
+              <label for="ad-active">Показувати на сайті</label>
+            </div>
+            <div id="ad-msg" style="display: none; margin: 8px 0 12px; padding: 12px; border-radius: 8px; font-size: 13px; font-weight: 700;"></div>
+            <button type="submit" id="ad-submit" class="btn-coral" style="width: 100%; justify-content: center; padding: 14px;">Додати знижку →</button>
+            <button type="button" id="ad-cancel" class="btn-outline" style="display: none; width: 100%; justify-content: center; margin-top: 10px;">Скасувати редагування</button>
+          </form>
+        </div>
+
+        <h3 style="font-size: 20px; margin-bottom: 12px;">Усі знижки</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Назва</th><th>Опис</th><th>Категорія</th><th>Бонусів</th><th>Статус</th><th>Дії</th></tr></thead>
+            <tbody id="discs-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- СПОНСОРИ -->
+      <section id="pane-sponsors" style="display: none;">
+        <div class="admin-card" style="max-width: 760px; margin-bottom: 24px;">
+          <h3 id="as-form-title" style="font-size: 20px; margin-bottom: 4px;">Додати спонсора</h3>
+          <p id="as-form-sub" style="font-size: 13px; color: var(--gray-muted); margin-bottom: 20px;">Спонсор з'явиться на сторінці «Спонсори».</p>
+          <form id="admin-sp-form">
+            <div class="form-group-item">
+              <label for="as-name">Назва *</label>
+              <input type="text" id="as-name" class="input-volo" maxlength="80" required placeholder="Vinnytsia IT Cluster">
+            </div>
+            <div class="form-group-item">
+              <label for="as-desc">Опис (за що дякуємо)</label>
+              <input type="text" id="as-desc" class="input-volo" maxlength="160" placeholder="Генеральний технологічний партнер">
+            </div>
+            <div class="form-row-2">
+              <div class="form-group-item">
+                <label for="as-tier">Рівень</label>
+                <select id="as-tier" class="input-volo">
+                  <option value="general">Генеральний партнер</option>
+                  <option value="partner" selected>Партнер</option>
+                </select>
+              </div>
+              <div class="form-group-item">
+                <label for="as-order">Порядок (необов'язково)</label>
+                <input type="number" id="as-order" class="input-volo" step="1" placeholder="1">
+                <p class="form-hint">Менше число розташоване вище.</p>
+              </div>
+            </div>
+            <div class="form-group-item">
+              <label for="as-link">Посилання на сайт (необов'язково)</label>
+              <input type="text" id="as-link" class="input-volo" maxlength="200" placeholder="https://example.com">
+            </div>
+            <div class="form-group-item">
+              <label for="as-photo">Логотип</label>
+              <input type="file" id="as-photo" class="input-volo" accept="image/*">
+              <p class="form-hint">Файл автоматично стискається. Або вставте посилання на зображення:</p>
+              <input type="text" id="as-photo-url" class="input-volo" style="margin-top: 6px;" placeholder="https://...">
+              <img id="as-photo-preview" class="photo-preview" alt="Попередній перегляд логотипа">
+            </div>
+            <div class="checkbox-agree" style="margin-top: 0;">
+              <input type="checkbox" id="as-remove-logo">
+              <label for="as-remove-logo">Прибрати поточний логотип (під час редагування)</label>
+            </div>
+            <div id="as-msg" style="display: none; margin: 8px 0 12px; padding: 12px; border-radius: 8px; font-size: 13px; font-weight: 700;"></div>
+            <button type="submit" id="as-submit" class="btn-coral" style="width: 100%; justify-content: center; padding: 14px;">Додати спонсора →</button>
+            <button type="button" id="as-cancel" class="btn-outline" style="display: none; width: 100%; justify-content: center; margin-top: 10px;">Скасувати редагування</button>
+          </form>
+        </div>
+
+        <h3 style="font-size: 20px; margin-bottom: 12px;">Усі спонсори</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Лого</th><th>Назва</th><th>Опис</th><th>Рівень</th><th>Порядок</th><th>Дії</th></tr></thead>
+            <tbody id="sponsors-body"></tbody>
+          </table>
+        </div>
+      </section>
+
       <section id="pane-tools" style="display: none;">
         <div class="admin-card" style="max-width: 760px; margin-bottom: 24px;">
           <h3 id="ai-form-title" style="font-size: 20px; margin-bottom: 4px;">Додати ініціативу</h3>
@@ -211,6 +314,15 @@
             <thead><tr><th>Назва</th><th>Вид</th><th>Місто</th><th>Дедлайн</th><th>Статус</th><th>Організатор</th><th>Дії</th></tr></thead>
             <tbody id="inits-body"></tbody>
           </table>
+        </div>
+
+        <div class="admin-card" style="margin-bottom: 24px;">
+          <h3 style="font-size: 18px; margin-bottom: 8px;">Стартові знижки та спонсори</h3>
+          <p style="font-size: 13px; color: var(--gray-muted); margin-bottom: 16px;">
+            Завантажує в базу 3 знижки й 7 спонсорів, які раніше були вписані в сайт. Після цього їх можна редагувати у вкладках «Знижки» та «Спонсори». Натискайте один раз.
+          </p>
+          <button class="btn-coral" id="seed-ds-btn">Завантажити знижки й спонсорів</button>
+          <div id="seed-ds-msg" style="margin-top: 12px; font-size: 13px; font-weight: 700;"></div>
         </div>
 
         <div class="admin-card">
