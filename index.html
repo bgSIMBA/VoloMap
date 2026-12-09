@@ -32,8 +32,11 @@
         <a id="nav-btn-sponsors" onclick="navigateTo('screen-sponsors')">Спонсори</a>
         <a id="nav-btn-about" onclick="navigateTo('screen-about')">Про нас</a>
       </nav>
-      <button class="btn-header-vol" onclick="navigateTo('screen-register')">
+      <button class="btn-header-vol guest-only" onclick="navigateTo('screen-register')">
         Стати волонтером →
+      </button>
+      <button class="btn-header-vol user-only" style="display: none;" onclick="navigateTo('screen-cabinet')">
+        Мій кабінет →
       </button>
     </div>
   </header>
@@ -879,7 +882,7 @@
       <div style="background: white; border: 1px solid var(--gray-border); border-radius: var(--radius-lg); padding: 28px 36px; display: flex; justify-content: space-between; align-items: center;">
         <h2 style="font-size: 22px; font-weight: 900;">Хочете стати частиною нашої команди?</h2>
         <div style="display: flex; gap: 12px;">
-          <button class="btn-coral" onclick="navigateTo('screen-register')">Стати волонтером →</button>
+          <button class="btn-coral guest-only" onclick="navigateTo('screen-register')">Стати волонтером →</button>
           <button class="btn-outline" onclick="navigateTo('screen-contact')">Зв'язатися з нами</button>
         </div>
       </div>
