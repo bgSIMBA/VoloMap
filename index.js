@@ -125,3 +125,24 @@
     }, { passive: true });
   }
 })();
+
+
+/* ---------- Заголовок по словах і смуга прокрутки ---------- */
+(function () {
+  'use strict';
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var h1 = document.querySelector('.hero-h1');
+  if (h1) {
+    h1.classList.add('fx-words');
+    h1.innerHTML = h1.textContent.trim().split(/\s+/).map(function (w, i) {
+      return '<span class="fx-w" style="animation-delay:' + (i * 90) + 'ms">' + w + '</span>';
+    }).join(' ');
+  }
+  var header = document.querySelector('header');
+  function progress() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    if (header) header.style.setProperty('--p', max > 0 ? window.scrollY / max : 0);
+  }
+  window.addEventListener('scroll', progress, { passive: true });
+  progress();
+})();
