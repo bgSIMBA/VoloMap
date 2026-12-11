@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@600&family=Comfortaa:wght@700&family=Montserrat+Alternates:wght@700&display=swap');
 /* ==========================================================================
    VOLOMAP — style.css
    Повний стиль для платформи VOLOMAP (з оновленим дизайном)
@@ -1791,3 +1792,10 @@ body::after {
 .deed-text { min-height: 48px; margin: 6px 0 12px; font-size: 16px; font-weight: 800; }
 .deed-card .btn-coral { width: 100%; justify-content: center; }
 .deed-done .deed-icon { animation: beat .7s ease 2; }
+
+
+/* ==========================================================================
+   29. НОВИЙ ШРИФТ СТРІЧКИ
+   Інші варіанти замість 'Unbounded': 'Comfortaa' або 'Montserrat Alternates'
+   ========================================================================== */
+.ticker { font-family: 'Unbounded', 'Nunito', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: .01em; text-shadow: none; }
