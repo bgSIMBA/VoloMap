@@ -1326,3 +1326,91 @@ a.sponsor-card { color: inherit; }
   .cta-banner h2 { font-size: 28px; }
   .cta-banner__btns { flex-wrap: wrap; }
 }
+
+/* ==========================================================================
+   21. ВИРІВНЮВАННЯ ПІД МАКЕТ FIGMA (1440 px)
+   Значення взяті з макета «1 · Головна»: ширина 1440, бічні поля 48,
+   хедер 72, заголовки секцій 30/41, кнопки r8, картки r12–16.
+   ========================================================================== */
+.container { max-width: 1440px; padding: 0 48px; }
+.nav-wrapper { max-width: 1440px; padding: 0 48px; height: 72px; gap: 40px; justify-content: flex-start; }
+.nav-wrapper nav { flex: 1; }
+header { background: var(--bg); backdrop-filter: none; }
+header nav { gap: 28px; }
+header nav a { font-size: 14px; font-weight: 500; }
+header nav a.active { font-weight: 600; }
+
+/* кнопки: радіус 8, відступи 12 / 20, як у макеті */
+.btn-coral, .btn-outline, .btn-navy, .btn-header-vol { border-radius: 8px; padding: 12px 20px; font-size: 14px; font-weight: 600; }
+.btn-header-vol { padding: 12px 20px; border-radius: 8px; }
+.btn-outline { background: var(--white); border-color: var(--dark); border-width: 1px; }
+.btn-outline:hover { background: var(--dark); }
+.btn-white, .btn-ghost, .newsletter__form .btn-coral { border-radius: 12px; }
+
+/* hero */
+.hero-box { grid-template-columns: 560px 1fr; gap: 48px; padding: 32px 0 40px; min-height: 633px; }
+.hero-h1 { font-size: 54px; line-height: 68px; margin: 20px 0 20px; }
+.hero-sub { font-size: 14px; line-height: 22px; max-width: 560px; margin-bottom: 22px; }
+.hero-map-decor { height: 480px; border-radius: 20px; box-shadow: none; }
+#hero-map-container { width: 404px; height: 404px; border-width: 6px; }
+
+/* статистика */
+.stats-row { padding: 24px 32px; border-radius: 14px; margin-bottom: 8px; }
+.stat-single b { font-size: 24px; line-height: 28px; }
+
+/* заголовки секцій: 30/41, ExtraBold (перекривають inline-стилі в index.html) */
+#screen-home .container > div > h2,
+.home-section__title { font-size: 30px !important; font-weight: 800 !important; line-height: 41px; }
+
+/* картки ініціатив */
+.cards-4-grid { gap: 20px; }
+.card-v { border-radius: 12px; box-shadow: var(--shadow-card, 0 8px 24px rgba(28, 43, 69, .07)); }
+.card-v-img { height: 150px; }
+.card-v-title { font-size: 15px; line-height: 20px; font-weight: 800; }
+
+/* відступи секцій головної */
+.home-section { padding: 16px 0 32px; }
+.home-section__head { margin-bottom: 20px; }
+
+/* футер */
+footer { padding: 24px 0; }
+.footer-inner { gap: 24px; justify-content: flex-start; }
+.footer-links { gap: 24px; }
+.footer-links a { font-size: 12px; color: #fff; }
+.footer-inner > p { margin-left: auto; }
+
+@media (max-width: 1100px) {
+  .container, .nav-wrapper { padding: 0 24px; }
+  .hero-box { grid-template-columns: 1fr; min-height: 0; }
+  .hero-h1 { font-size: 42px; line-height: 52px; }
+}
+@media (max-width: 760px) {
+  .container, .nav-wrapper { padding: 0 16px; }
+  .hero-h1 { font-size: 34px; line-height: 42px; }
+  .hero-map-decor { height: 380px; }
+}
+
+/* ==========================================================================
+   22. ДОРОБКИ ПІСЛЯ ПЕРЕВІРКИ НА ЖИВОМУ САЙТІ
+   ========================================================================== */
+
+/* hero: ширша ліва колонка, щоб блок «★ 4.9» став поруч із кнопками */
+.hero-box { grid-template-columns: 680px 1fr; }
+.hero-btns { flex-wrap: nowrap; gap: 12px; }
+.hero-btns .btn-coral, .hero-btns .btn-outline { padding: 12px 18px; font-size: 13px; white-space: nowrap; }
+.social-proof { flex-shrink: 0; padding: 7px 14px 7px 8px; gap: 8px; }
+.social-proof__stars { font-size: 11px; }
+.social-proof__text { font-size: 10px; white-space: nowrap; }
+
+/* піни на мапі — у коралових тонах замість стандартних синіх */
+.leaflet-marker-icon { filter: hue-rotate(160deg) saturate(1.5) drop-shadow(0 2px 3px rgba(27, 42, 71, .35)); }
+.leaflet-marker-shadow { display: none; }
+
+/* логотип: «MAP» завжди кораловий */
+.brand-title { color: var(--dark); }
+.brand-title span { color: var(--primary) !important; }
+
+@media (max-width: 1100px) {
+  .hero-box { grid-template-columns: 1fr; }
+  .hero-btns { flex-wrap: wrap; }
+}
