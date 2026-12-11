@@ -120,17 +120,23 @@ function setUserApplications(list) {
     hours: Number(a.hours) || 0,
     bonusAmount: Number(a.bonusAmount) || 0,
     initId: Number(a.initiativeId),
+    rating: Number(a.rating) || 0,
+    ratingComment: a.ratingComment || '',
     appliedAt: (a.appliedAt && a.appliedAt.seconds) ? a.appliedAt.seconds : Date.now() / 1000
   })).sort((a, b) => b.appliedAt - a.appliedAt);
 
   renderCabinetApps();
   renderHistory();
+  updateMyRatingInfo();
   updateApplyButton();
 }
 
 function setOrgData(inits, apps) {
   volunteerApplications = apps.map(a => ({
     docId: a.docId,
+    userId: a.userId || '',
+    rating: Number(a.rating) || 0,
+    ratingComment: a.ratingComment || '',
     initiativeId: Number(a.initiativeId),
     initTitle: a.initiativeTitle || '',
     volName: a.volunteerName || '',
@@ -416,6 +422,7 @@ function updateRoleUI(user) {
 }
 
 function init() {
+  initRatingFeature();
   updateProfileDisplay();
   updateBonusUI(getCurrentUser());
   updateAuthButtons(getCurrentUser());
@@ -542,16 +549,23 @@ function renderOrgApplications() {
         <button class="btn-coral" style="padding: 6px 14px; font-size: 12px;" onclick="setAppStatus('${id}', 'confirmed')">Підтвердити ✓</button>
         <button class="btn-outline" style="padding: 6px 14px; font-size: 12px; color: #b91c1c; border-color: #b91c1c;" onclick="setAppStatus('${id}', 'rejected')">Відхилити ✕</button>`;
     } else if (app.status === 'confirmed') {
-      actions = `<button class="btn-coral" style="padding: 6px 14px; font-size: 12px;" onclick="completeApplication('${id}')">Завершити участь</button>`;
+      actions = `<button class="btn-coral" style="padding: 6px 14px; font-size: 12px;" onclick="openRateModal('${id}', 'complete')">Завершити й оцінити</button>`;
     } else if (app.status === 'completed') {
       actions = `<small>${app.hours} год • ${app.bonusAwarded ? 'бонус нараховано' : 'бонус очікує'}</small>`;
+      if (!app.rating) {
+        actions += `<button class="btn-coral" style="padding: 6px 14px; font-size: 12px;" onclick="openRateModal('${id}', 'rate')">Оцінити волонтера</button>`;
+      }
     }
+    const feedback = app.rating
+      ? `<div class="org-feedback">${starsHtml(app.rating)}${esc(app.ratingComment)}</div>`
+      : '';
     return `
-      <div style="background: white; border: 1px solid var(--gray-border); border-radius: var(--radius-md); padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+      <div style="background: white; border: 1px solid var(--gray-border); border-radius: var(--radius-md); padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
         <div>
           <b style="font-size: 15px; display: block; margin-bottom: 2px;">${esc(app.volName)}</b>
           <div style="font-size: 12px; color: var(--gray-muted); margin-bottom: 6px;">📞 ${esc(app.volPhone)}</div>
           <div style="font-size: 13px; font-weight: 700; color: var(--dark);">🎯 ${esc(app.initTitle)}</div>
+          ${feedback}
         </div>
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end;">
           <span class="app-status-badge ${badgeClass}">${STATUS_UA[app.status] || app.status}</span>
@@ -571,20 +585,306 @@ async function setAppStatus(docId, status) {
   }
 }
 
-async function completeApplication(docId) {
-  const raw = prompt('Скільки годин відпрацював волонтер? (від 0.5 до 8)');
-  if (raw === null) return;
-  const hours = Number(String(raw).replace(',', '.'));
-  if (!Number.isFinite(hours) || hours <= 0 || hours > 8) {
-    alert('Введіть число від 0.5 до 8.');
+// сумісність зі старими викликами
+function completeApplication(docId) { openRateModal(docId, 'complete'); }
+
+// ==========================================
+// ОЦІНКА ВОЛОНТЕРА ТА РЕЙТИНГ
+// ==========================================
+const STAR_LABELS = ['', 'Дуже погано', 'Погано', 'Нормально', 'Добре', 'Відмінно'];
+let rateCtx = null;
+let reviews = [];
+let lbPeriod = 'month';   // 'month' | 'all'
+let lbSort = 'score';     // 'score' | 'hours' | 'rating'
+
+function starsHtml(n) {
+  n = Math.max(0, Math.min(5, Math.round(n)));
+  return `<span class="stars-inline" aria-label="${n} з 5">${'★'.repeat(n)}<span class="off">${'★'.repeat(5 - n)}</span></span>`;
+}
+
+// «Іван Петренко» → «Іван П.» (у публічному рейтингу показуємо лише так)
+function shortName(full) {
+  const parts = String(full || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'Волонтер';
+  const first = parts[0];
+  return (parts[1] ? `${first} ${parts[1][0].toUpperCase()}.` : first).slice(0, 40);
+}
+
+function ensureRateModal() {
+  if (document.getElementById('modalRate')) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-how-backdrop';
+  wrap.id = 'modalRate';
+  wrap.innerHTML = `
+    <div class="modal-how-card" style="max-width: 520px;">
+      <button class="modal-close-x" type="button" onclick="closeRateModal()">✕</button>
+      <h2 id="rate-title" style="font-size: 26px; font-weight: 900; margin-bottom: 4px;">Оцінка волонтера</h2>
+      <p id="rate-sub" style="color: var(--gray-muted); font-size: 13px; margin-bottom: 20px;"></p>
+      <form id="rate-form" onsubmit="submitRate(event)">
+        <div class="form-group-item" id="rate-hours-group">
+          <label for="rate-hours">Скільки годин відпрацював волонтер? *</label>
+          <input type="number" id="rate-hours" class="input-volo" min="0.5" max="8" step="0.5" placeholder="Наприклад: 4">
+          <p class="form-hint">Від 0.5 до 8 годин. Від цього залежать бонуси та місце в рейтингу.</p>
+        </div>
+        <div class="form-group-item">
+          <label>Оцінка *</label>
+          <div class="star-pick" id="rate-stars">
+            ${[1, 2, 3, 4, 5].map(v => `<button type="button" data-v="${v}" onclick="pickStar(${v})" aria-label="${v} з 5">★</button>`).join('')}
+          </div>
+          <p class="form-hint" id="rate-star-label">Оберіть від 1 до 5 зірок</p>
+        </div>
+        <div class="form-group-item">
+          <label for="rate-reason">Чому така оцінка? * (мінімум 10 символів)</label>
+          <textarea id="rate-reason" class="input-volo" rows="4" maxlength="500" placeholder="Наприклад: прийшов вчасно, швидко опанував завдання, допомагав іншим..."></textarea>
+          <p class="form-hint"><span id="rate-count">0</span>/500. Волонтер побачить цей коментар у своєму кабінеті.</p>
+        </div>
+        <div class="rate-error" id="rate-error"></div>
+        <button type="submit" id="rate-submit" class="btn-coral" style="width: 100%; justify-content: center; padding: 14px;">Зберегти оцінку</button>
+      </form>
+    </div>`;
+  document.body.appendChild(wrap);
+  document.getElementById('rate-reason').addEventListener('input', (e) => {
+    document.getElementById('rate-count').textContent = e.target.value.length;
+  });
+}
+
+function openRateModal(docId, mode) {
+  const app = volunteerApplications.find(a => a.docId === docId);
+  if (!app) return;
+  ensureRateModal();
+  rateCtx = { docId, mode, app, rating: 0 };
+
+  document.getElementById('rate-title').textContent = mode === 'complete' ? 'Завершити участь і оцінити' : 'Оцінка волонтера';
+  document.getElementById('rate-sub').textContent = `${app.volName} • ${app.initTitle}`;
+  document.getElementById('rate-hours-group').style.display = mode === 'complete' ? 'block' : 'none';
+  document.getElementById('rate-hours').value = '';
+  document.getElementById('rate-reason').value = '';
+  document.getElementById('rate-count').textContent = '0';
+  document.getElementById('rate-error').style.display = 'none';
+  document.getElementById('rate-submit').disabled = false;
+  document.getElementById('rate-submit').textContent = mode === 'complete' ? 'Завершити й зберегти оцінку' : 'Зберегти оцінку';
+  pickStar(0);
+  document.getElementById('modalRate').classList.add('open');
+}
+
+function closeRateModal() {
+  const m = document.getElementById('modalRate');
+  if (m) m.classList.remove('open');
+  rateCtx = null;
+}
+
+function pickStar(v) {
+  if (rateCtx) rateCtx.rating = v;
+  document.querySelectorAll('#rate-stars button').forEach(b => b.classList.toggle('on', Number(b.dataset.v) <= v));
+  const label = document.getElementById('rate-star-label');
+  if (label) label.textContent = v ? `${v} з 5 — ${STAR_LABELS[v]}` : 'Оберіть від 1 до 5 зірок';
+}
+
+async function submitRate(e) {
+  e.preventDefault();
+  const ctx = rateCtx;
+  if (!ctx) return;
+  const errBox = document.getElementById('rate-error');
+  const fail = (msg) => { errBox.textContent = msg; errBox.style.display = 'block'; };
+  errBox.style.display = 'none';
+
+  let hours = ctx.app.hours;
+  if (ctx.mode === 'complete') {
+    hours = Number(String(document.getElementById('rate-hours').value).replace(',', '.'));
+    if (!Number.isFinite(hours) || hours <= 0 || hours > 8) { fail('Вкажіть кількість годин від 0.5 до 8.'); return; }
+  }
+  if (!ctx.rating) { fail('Оберіть оцінку від 1 до 5 зірок.'); return; }
+  const comment = document.getElementById('rate-reason').value.trim();
+  if (comment.length < 10) { fail('Поясніть оцінку: щонайменше 10 символів.'); return; }
+  if (comment.length > 500) { fail('Пояснення задовге (максимум 500 символів).'); return; }
+  if (!ctx.app.userId) { fail('Не вдалося визначити волонтера. Оновіть сторінку.'); return; }
+
+  const btn = document.getElementById('rate-submit');
+  btn.disabled = true;
+  btn.textContent = 'Збереження...';
+
+  const payload = {
+    appId: ctx.docId,
+    userId: ctx.app.userId,
+    volunteerName: shortName(ctx.app.volName),
+    hours,
+    rating: ctx.rating,
+    comment
+  };
+  try {
+    if (ctx.mode === 'complete') await window.firebaseCompleteAndRate(payload);
+    else await window.firebaseRateCompleted(payload);
+    closeRateModal();
+  } catch (err) {
+    console.error(err);
+    fail(err.code === 'permission-denied'
+      ? 'Не вдалося зберегти: перевірте, що заявка підтверджена, і що правила Firestore оновлено.'
+      : getFirebaseErrorMessage(err));
+    btn.disabled = false;
+    btn.textContent = ctx.mode === 'complete' ? 'Завершити й зберегти оцінку' : 'Зберегти оцінку';
+  }
+}
+
+// ---------- рейтинг волонтерів (за оцінкою та годинами) ----------
+function setReviews(list) {
+  reviews = list.map(x => ({
+    volunteerId: x.volunteerId || '',
+    displayName: x.displayName || 'Волонтер',
+    hours: Number(x.hours) || 0,
+    rating: Number(x.rating) || 0,
+    ts: (x.createdAt && x.createdAt.seconds) ? x.createdAt.seconds * 1000 : Date.now()
+  })).filter(r => r.volunteerId && r.rating >= 1 && r.rating <= 5);
+  renderLeaderboard();
+  updateMyRatingInfo();
+}
+
+// бали = години × середня оцінка ÷ 5
+function computeLeaderboard(period, sort) {
+  const now = new Date();
+  const map = new Map();
+  reviews.forEach(r => {
+    if (period === 'month') {
+      const d = new Date(r.ts);
+      if (d.getFullYear() !== now.getFullYear() || d.getMonth() !== now.getMonth()) return;
+    }
+    let e = map.get(r.volunteerId);
+    if (!e) { e = { volunteerId: r.volunteerId, name: r.displayName, hours: 0, ratingSum: 0, count: 0 }; map.set(r.volunteerId, e); }
+    e.hours += r.hours;
+    e.ratingSum += r.rating;
+    e.count += 1;
+    e.name = r.displayName || e.name;
+  });
+  const rows = Array.from(map.values()).map(e => {
+    const avg = e.ratingSum / e.count;
+    return Object.assign({}, e, { avg, score: e.hours * avg / 5 });
+  });
+  rows.sort((a, b) => {
+    if (sort === 'hours') return (b.hours - a.hours) || (b.avg - a.avg);
+    if (sort === 'rating') return (b.avg - a.avg) || (b.hours - a.hours);
+    return (b.score - a.score) || (b.hours - a.hours);
+  });
+  return rows;
+}
+
+function ensureLeaderboardSection() {
+  if (document.getElementById('leaderboard-board')) return;
+  const title = Array.from(document.querySelectorAll('.home-section__title')).find(el => /Топ волонтерів/.test(el.textContent));
+  const section = title && title.closest('.home-section');
+  if (!section) return;
+  section.innerHTML = `
+    <div class="home-section__head">
+      <h2 class="home-section__title" id="lb-title">Топ волонтерів місяця</h2>
+      <div class="lb-filters">
+        <span class="lb-group" id="lb-period">
+          <button type="button" class="toggle-cap-btn active" data-v="month" onclick="setLbPeriod('month')">Цього місяця</button>
+          <button type="button" class="toggle-cap-btn" data-v="all" onclick="setLbPeriod('all')">За весь час</button>
+        </span>
+        <span class="lb-group" id="lb-sort">
+          <button type="button" class="toggle-cap-btn active" data-v="score" onclick="setLbSort('score')">За балами</button>
+          <button type="button" class="toggle-cap-btn" data-v="hours" onclick="setLbSort('hours')">За годинами</button>
+          <button type="button" class="toggle-cap-btn" data-v="rating" onclick="setLbSort('rating')">За оцінкою</button>
+        </span>
+      </div>
+    </div>
+    <div class="board" id="leaderboard-board"></div>
+    <p class="lb-note">Бали = відпрацьовані години × середня оцінка організаторів ÷ 5. Рейтинг рахується лише за завершеними участями з оцінкою.</p>`;
+}
+
+function setLbPeriod(v) { lbPeriod = v; renderLeaderboard(); }
+function setLbSort(v) { lbSort = v; renderLeaderboard(); }
+
+const AV_CLASSES = ['', 'av--navy', 'av--green', 'av--purple'];
+function avClass(id) {
+  let h = 0;
+  for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return AV_CLASSES[h % AV_CLASSES.length];
+}
+function r1(x) { return Math.round(x * 10) / 10; }
+
+function renderLeaderboard() {
+  const board = document.getElementById('leaderboard-board');
+  if (!board) return;
+
+  document.querySelectorAll('#lb-period button').forEach(b => b.classList.toggle('active', b.dataset.v === lbPeriod));
+  document.querySelectorAll('#lb-sort button').forEach(b => b.classList.toggle('active', b.dataset.v === lbSort));
+  setText('lb-title', lbPeriod === 'month' ? 'Топ волонтерів місяця' : 'Топ волонтерів за весь час');
+
+  const rows = computeLeaderboard(lbPeriod, lbSort);
+  if (rows.length === 0) {
+    board.innerHTML = '<p class="empty-state">Поки що немає оцінених участей. Рейтинг з’явиться, коли організатори завершать перші заходи й виставлять оцінки.</p>';
     return;
   }
-  try {
-    await window.firebaseUpdateApplication(docId, { status: 'completed', hours });
-  } catch (e) {
-    console.error(e);
-    alert(getFirebaseErrorMessage(e));
+
+  const metric = (r) => lbSort === 'hours' ? r.hours : (lbSort === 'rating' ? r.avg : r.score);
+  const top = rows.slice(0, 3);
+  const rest = rows.slice(3, 10);
+  const maxMetric = metric(rows[0]) || 1;
+  const sub = (r) => lbSort === 'hours' ? `★ ${r1(r.avg).toFixed(1)}` : (lbSort === 'rating' ? `${r1(r.hours)} год` : `${r1(r.score)} балів`);
+
+  const slots = [
+    { r: top[1], medal: '🥈', first: false },
+    { r: top[0], medal: '🥇', first: true },
+    { r: top[2], medal: '🥉', first: false }
+  ].filter(x => x.r);
+
+  const podium = slots.map(x => `
+    <div class="h-card podium__card${x.first ? ' podium__card--first' : ''}">
+      <div class="podium__medal">${x.medal}</div>
+      <span class="av ${avClass(x.r.volunteerId)} ${x.first ? 'av--lg' : 'av--md'}">${esc(x.r.name[0] || '?')}</span>
+      <div class="podium__name">${esc(x.r.name)}</div>
+      <span class="podium__hours">${r1(x.r.hours)} год · ★ ${r1(x.r.avg).toFixed(1)}</span>
+      <div class="lb-sub">${sub(x.r)}</div>
+      <div class="podium__base"></div>
+    </div>`).join('');
+
+  const list = rest.length === 0 ? '' : `
+    <div class="h-card rank-list">
+      <div class="rank-list__title">ІНШІ ЛІДЕРИ</div>
+      ${rest.map((r, i) => `
+        <div class="rank">
+          <span class="rank__pos">${i + 4}</span>
+          <span class="av ${avClass(r.volunteerId)}">${esc(r.name[0] || '?')}</span>
+          <div class="rank__info">${esc(r.name)}<div class="rank__bar"><i style="width: ${Math.max(6, Math.round(metric(r) / maxMetric * 100))}%"></i></div></div>
+          <span class="rank__hours">${r1(r.hours)} год · ★${r1(r.avg).toFixed(1)}</span>
+        </div>`).join('')}
+    </div>`;
+
+  board.innerHTML = `<div class="podium">${podium}</div>${list}`;
+}
+
+// «Моя оцінка» в історії участі
+function updateMyRatingInfo() {
+  const el = document.getElementById('st-rating');
+  if (!el) return;
+  const rated = userApplications.filter(a => a.rawStatus === 'completed' && a.rating > 0);
+  if (rated.length === 0) { el.textContent = 'Оцінок від організаторів поки немає.'; return; }
+  const avg = rated.reduce((s, a) => s + a.rating, 0) / rated.length;
+  const u = getCurrentUser();
+  const rows = computeLeaderboard('all', 'score');
+  const idx = u ? rows.findIndex(r => r.volunteerId === u.uid) : -1;
+  el.innerHTML = `⭐ Середня оцінка: <b>${avg.toFixed(1)}</b> (оцінок: ${rated.length})${idx >= 0 ? ` • Місце в рейтингу: <b>#${idx + 1}</b>` : ''}`;
+}
+
+function initRatingFeature() {
+  // стилі (окремий файл, підключається автоматично)
+  if (!document.querySelector('link[href="rating.css"]')) {
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = 'rating.css';
+    document.head.appendChild(l);
   }
+  ensureRateModal();
+  ensureLeaderboardSection();
+
+  const list = document.getElementById('history-items-list');
+  if (list && !document.getElementById('st-rating')) {
+    const box = document.createElement('div');
+    box.id = 'st-rating';
+    box.className = 'hist-summary';
+    box.textContent = 'Оцінок від організаторів поки немає.';
+    list.parentNode.insertBefore(box, list);
+  }
+  renderLeaderboard();
 }
 
 // ==========================================
@@ -1243,14 +1543,18 @@ function renderHistory() {
   container.innerHTML = done.map(h => {
     const init = allInitiatives.find(i => i.id === h.initId);
     const img = init ? init.image : DEFAULT_IMG;
+    const feedback = h.rating
+      ? `<div class="hist-rating">${starsHtml(h.rating)} <b>Оцінка організатора:</b> ${esc(h.ratingComment)}</div>`
+      : '<div class="hist-rating hist-rating--wait">Оцінку організатор ще не виставив</div>';
     return `
-      <div style="background: white; border: 1px solid var(--gray-border); border-radius: var(--radius-md); padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-        <div style="display: flex; align-items: center; gap: 16px;">
+      <div style="background: white; border: 1px solid var(--gray-border); border-radius: var(--radius-md); padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: flex-start; gap: 16px;">
           <img src="${esc(img)}" style="width: 50px; height: 50px; border-radius: 8px; object-fit: cover;" alt="">
           <div>
             <b style="font-size: 15px;">${esc(h.title)}</b>
             <div style="font-size: 12px; color: var(--gray-muted);">📍 ${esc(h.city)} • 📅 ${esc(isoToUa(h.deadline))}</div>
             <div style="font-size: 11px; color: #1d9255; font-weight: 700;">Статус: Завершено ✓</div>
+            ${feedback}
           </div>
         </div>
         <div style="text-align: right;">
