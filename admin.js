@@ -108,7 +108,7 @@ function startWatching() {
     apps = snap.docs.map(d => ({ id: d.id, ...d.data() }))
       .sort((a, b) => ((b.appliedAt && b.appliedAt.seconds) || 0) - ((a.appliedAt && a.appliedAt.seconds) || 0));
     renderApps();
-  }, (err) => watchError('apps-body', 6, 'заявки', err)));
+  }, (err) => watchError('apps-body', 7, 'заявки', err)));
 
   unsubs.push(onSnapshot(collection(db, "initiatives"), (snap) => {
     allInits = snap.docs.map(d => ({ id: d.id, ...d.data() }))
@@ -296,7 +296,7 @@ async function loadApps() {
     renderApps();
   } catch (e) {
     console.error(e);
-    $('apps-body').innerHTML = `<tr><td colspan="6" style="padding:24px; color:#b91c1c;">Не вдалося завантажити заявки: ${esc(e.code || e.message)}. Перевірте правила Firestore.</td></tr>`;
+    $('apps-body').innerHTML = `<tr><td colspan="7" style="padding:24px; color:#b91c1c;">Не вдалося завантажити заявки: ${esc(e.code || e.message)}. Перевірте правила Firestore.</td></tr>`;
   }
 }
 
@@ -319,15 +319,19 @@ function renderApps() {
     } else if (a.status === 'completed' && !a.bonusAwarded) {
       actions = `<button class="btn-coral" data-a="award" data-id="${id}">Нарахувати бонус</button>`;
     }
+    if (a.rating) {
+      actions += ` <button class="btn-outline" data-a="unrate" data-id="${id}">Прибрати з рейтингу</button>`;
+    }
     return `<tr>
       <td><b>${esc(a.volunteerName)}</b><br><small>${esc(a.volunteerPhone)}</small></td>
       <td>${esc(a.initiativeTitle)}</td>
       <td>${STATUS_UA[a.status] || esc(a.status)}</td>
       <td>${Number(a.hours) || 0}</td>
       <td>${a.bonusAwarded ? '+' + (a.bonusAmount || 0) : '—'}</td>
+      <td>${a.rating ? `<span title="${esc(a.ratingComment)}">★ ${esc(a.rating)}</span><br><small>${esc(String(a.ratingComment || '').slice(0, 60))}</small>` : '—'}</td>
       <td>${actions}</td>
     </tr>`;
-  }).join('') || '<tr><td colspan="6" style="text-align:center; padding:24px;">Заявок немає</td></tr>';
+  }).join('') || '<tr><td colspan="7" style="text-align:center; padding:24px;">Заявок немає</td></tr>';
 }
 
 $('apps-filter').onchange = renderApps;
@@ -385,6 +389,10 @@ $('apps-body').addEventListener('click', async (e) => {
         break;
       }
       case 'award': await awardApplication(a); break;
+      case 'unrate':
+        if (!confirm('Прибрати цього волонтера з публічного рейтингу за цю участь?\n(Коментар і оцінка в заявці збережуться.)')) return;
+        await deleteDoc(doc(db, "reviews", a.id));
+        break;
     }
     await loadApps();
     await loadUsers();
