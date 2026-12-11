@@ -1605,3 +1605,54 @@ header.fx-scrolled { box-shadow: 0 6px 24px rgba(27, 42, 71, .10); }
   .quotes { grid-template-columns: 1fr; }
   .stats-row { grid-template-columns: repeat(2, 1fr); }
 }
+
+
+/* ==========================================================================
+   25. СТРІЧКА ТА ФОН ЯК У FIGMA + ДОДАТКОВІ АНІМАЦІЇ
+   ========================================================================== */
+.ticker { height: 41px; display: flex; align-items: center; overflow: hidden; white-space: nowrap; background: var(--primary); color: #fff; font-size: 14px; font-weight: 600; }
+.ticker__track { display: flex; width: max-content; animation: tickerLoop 45s linear infinite; }
+.ticker__track > div { display: flex; align-items: center; gap: 16px; padding-right: 16px; }
+.ticker__love { margin-left: 20px; }
+.ticker__love i { display: inline-block; font-style: normal; animation: beat 1.4s ease-in-out infinite; }
+.ticker:hover .ticker__track { animation-play-state: paused; }
+@keyframes tickerLoop { to { transform: translateX(-50%); } }
+@keyframes beat { 20% { transform: scale(1.35); } 40% { transform: scale(1); } }
+
+body { background: #f8f4ee; }
+body:has(#screen-home.active)::before, #screen-home::before, #screen-home::after { display: none; }
+.bg-layer { position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100%; max-width: 1440px; transform: translateX(-50%); overflow: hidden; pointer-events: none; }
+.bg-layer i { position: absolute; font-style: normal; line-height: 1; }
+.circle { border-radius: 50%; animation: breathe 9s ease-in-out infinite alternate; }
+.circle--peach { background: rgba(234, 86, 64, .08); }
+.circle--grey { background: rgba(90, 110, 150, .10); animation-delay: -4s; }
+.dashed { border: 2px dashed rgba(90, 130, 200, .35); border-radius: 50%; animation: spin 40s linear infinite; }
+.deco { animation: fxFloat 5s ease-in-out infinite; }
+.heart { font-size: 34px; color: rgba(234, 86, 64, .55); }
+.ring { width: 38px; height: 38px; border: 2px solid rgba(27, 42, 71, .16); border-radius: 50%; animation-delay: -1.5s; }
+.star { font-size: 46px; color: var(--primary); animation: twinkle 3.5s ease-in-out infinite; }
+.star--blue { font-size: 26px; color: #bcc8df; animation-delay: -1.7s; }
+.dots { width: 90px; height: 72px; background: radial-gradient(circle, rgba(234, 86, 64, .38) 3px, transparent 3.5px) 0 0 / 18px 18px; }
+@keyframes breathe { to { scale: 1.08; } }
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes twinkle { 50% { transform: scale(.7) rotate(45deg); opacity: .65; } }
+
+/* сердечка й крапки, що піднімаються */
+.bubbles { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.bubbles i { position: absolute; top: 100%; font-style: normal; color: rgba(234, 86, 64, .30); animation: rise linear infinite; }
+.bubbles i:nth-child(even) { color: rgba(90, 130, 200, .28); }
+@keyframes rise { 50% { translate: 30px -55vh; } to { translate: -10px -110vh; rotate: 25deg; } }
+
+/* заголовок, графік, картки на мапі, смуга прокрутки, чат */
+.hero-h1.fx-words { animation: none !important; }
+.fx-w { display: inline-block; animation: wordIn .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+@keyframes wordIn { from { opacity: 0; transform: translateY(.6em) rotate(4deg); } }
+.chart__bars i { transform-origin: bottom; animation: barUp 3.6s ease-in-out infinite; }
+.chart__bars i:nth-child(even) { animation-delay: -1.8s; }
+@keyframes barUp { 50% { transform: scaleY(.55); } }
+.live__row { animation: rowIn .8s ease .8s backwards; }
+.live__row:nth-child(3) { animation-delay: 1.5s; }
+@keyframes rowIn { from { opacity: 0; transform: translateX(-14px); } }
+header::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--coral-grad); transform-origin: left; transform: scaleX(var(--p, 0)); }
+.fab { animation: fxPulse 3s ease-out infinite; }
+@media (max-width: 1100px) { .bg-layer .deco, .dashed { display: none; } }
