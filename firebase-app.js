@@ -2,7 +2,7 @@
 // Підключається в index.html:  <script type="module" src="firebase-app.js"></script>
 import { auth, db } from "./firebase-config.js";
 import {
-  collection, doc, getDoc, setDoc, updateDoc, deleteDoc,
+  collection, doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch,
   query, where, onSnapshot, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
 import {
@@ -128,6 +128,13 @@ onSnapshot(
   (e) => console.error("Спонсори:", e)
 );
 
+// Відгуки (оцінки) для публічного рейтингу волонтерів: тільки ім'я, години й зірки, без коментарів
+onSnapshot(
+  collection(db, "reviews"),
+  (s) => { if (window.setReviews) window.setReviews(s.docs.map((d) => ({ docId: d.id, ...d.data() }))); },
+  (e) => console.error("Рейтинг:", e)
+);
+
 onAuthStateChanged(auth, async (fu) => {
   if (fu) {
     if (isCreatingAccount) return;     // реєстрація сама запустить слухачі
@@ -242,6 +249,30 @@ window.firebaseCloseInitiative = (docId) =>
 
 window.firebaseUpdateApplication = (docId, fields) =>
   updateDoc(doc(db, "applications", docId), fields);
+
+// Завершення участі ТІЛЬКИ разом з оцінкою та поясненням (одним атомарним записом)
+window.firebaseCompleteAndRate = async ({ appId, userId, volunteerName, hours, rating, comment }) => {
+  if (!auth.currentUser) throw new Error("Користувач не авторизований.");
+  const batch = writeBatch(db);
+  batch.update(doc(db, "applications", appId), {
+    status: "completed", hours, rating, ratingComment: comment, ratedAt: serverTimestamp()
+  });
+  batch.set(doc(db, "reviews", appId), {
+    appId, volunteerId: userId, displayName: volunteerName, hours, rating, createdAt: serverTimestamp()
+  });
+  await batch.commit();
+};
+
+// Оцінка вже завершеної участі (якщо вона була завершена без оцінки)
+window.firebaseRateCompleted = async ({ appId, userId, volunteerName, hours, rating, comment }) => {
+  if (!auth.currentUser) throw new Error("Користувач не авторизований.");
+  const batch = writeBatch(db);
+  batch.update(doc(db, "applications", appId), { rating, ratingComment: comment, ratedAt: serverTimestamp() });
+  batch.set(doc(db, "reviews", appId), {
+    appId, volunteerId: userId, displayName: volunteerName, hours, rating, createdAt: serverTimestamp()
+  });
+  await batch.commit();
+};
 
 // ------------------------------------------------------------------
 // КРОК 9 (необов'язковий): обмін бонусів через Cloud Function.
