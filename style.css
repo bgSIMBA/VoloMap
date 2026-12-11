@@ -1656,3 +1656,29 @@ body:has(#screen-home.active)::before, #screen-home::before, #screen-home::after
 header::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--coral-grad); transform-origin: left; transform: scaleX(var(--p, 0)); }
 .fab { animation: fxPulse 3s ease-out infinite; }
 @media (max-width: 1100px) { .bg-layer .deco, .dashed { display: none; } }
+/* ==========================================================================
+   26. СТРІЧКА ХВИЛЬКОЮ (.ticker)
+   ========================================================================== */
+.ticker {
+  height: 60px;
+  margin: 6px 0;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='60' viewBox='0 0 240 60'><path d='M0 10Q60 0 120 10T240 10V50Q180 60 120 50T0 50Z' fill='black'/></svg>");
+          mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='60' viewBox='0 0 240 60'><path d='M0 10Q60 0 120 10T240 10V50Q180 60 120 50T0 50Z' fill='black'/></svg>");
+  -webkit-mask-size: 240px 100%;
+          mask-size: 240px 100%;
+  -webkit-mask-repeat: repeat-x;
+          mask-repeat: repeat-x;
+  animation: waveFlow 6s linear infinite;
+}
+@keyframes waveFlow {
+  from { -webkit-mask-position: 0 0;     mask-position: 0 0; }
+  to   { -webkit-mask-position: 240px 0; mask-position: 240px 0; }
+}
+.ticker:hover { animation-duration: 3s; }
+
+/* слова «пливуть» на хвилі зі зсувом фази */
+.ticker__track span, .ticker__track b { display: inline-block; animation: textWave 2.4s ease-in-out infinite; }
+.ticker__track > div > :nth-child(4n+2) { animation-delay: -.6s; }
+.ticker__track > div > :nth-child(4n+3) { animation-delay: -1.2s; }
+.ticker__track > div > :nth-child(4n+4) { animation-delay: -1.8s; }
+@keyframes textWave { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(4px); } }
