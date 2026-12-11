@@ -1,0 +1,46 @@
+/* ==========================================================================
+   rating.css — оцінка волонтерів організаторами + рейтинг
+   Підключається автоматично зі script.js (окремо додавати <link> не потрібно).
+   Використовує змінні з вашого style.css, тож дизайн лишається вашим.
+   ========================================================================== */
+
+/* зірки в списках */
+.stars-inline { color: #f5b82e; letter-spacing: 1px; font-size: 14px; white-space: nowrap; }
+.stars-inline .off { color: #d9d3c5; }
+
+/* відгук організатора в рядку заявки */
+.org-feedback {
+  margin-top: 8px; padding: 8px 12px; border-radius: 10px; max-width: 520px;
+  background: #fff8e6; font-size: 12px; line-height: 1.45; color: var(--dark);
+}
+.org-feedback .stars-inline { display: block; margin-bottom: 2px; }
+
+/* відгук у «Історії участі» волонтера */
+.hist-rating { margin-top: 8px; max-width: 520px; font-size: 12px; line-height: 1.45; color: var(--dark); }
+.hist-rating--wait { color: var(--gray-muted); }
+.hist-summary {
+  margin: -6px 0 18px; padding: 12px 16px; border-radius: 12px;
+  background: #fff; border: 1px solid var(--gray-border); box-shadow: var(--shadow-sm); font-size: 13px;
+}
+
+/* вікно оцінювання */
+.star-pick { display: flex; gap: 2px; }
+.star-pick button {
+  background: none; border: 0; padding: 2px 4px; line-height: 1; font-size: 36px; color: #d9d3c5;
+  cursor: pointer; transition: transform .15s, color .15s;
+}
+.star-pick button:hover { transform: scale(1.15); }
+.star-pick button.on { color: #f5b82e; }
+.rate-error {
+  display: none; margin: 4px 0 14px; padding: 10px 12px; border-radius: 8px;
+  background: #fef2f2; color: #b91c1c; font-size: 13px; font-weight: 700;
+}
+
+/* рейтинг на головній */
+.lb-filters { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: flex-end; }
+.lb-group { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.lb-group .toggle-cap-btn { padding: 6px 14px; font-size: 12px; }
+.lb-sub { font-size: 11px; color: var(--gray-muted); font-weight: 700; }
+.lb-note { margin-top: 14px; font-size: 12px; color: var(--gray-muted); line-height: 1.5; }
+#leaderboard-board .empty-state { flex: 1; }
+@media (max-width: 760px) { .lb-filters { justify-content: flex-start; } }
