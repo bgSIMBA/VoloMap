@@ -216,3 +216,139 @@
     }
   }
 })();
+
+
+/* ---------- Зум мапи на головній ---------- */
+(function () {
+  'use strict';
+  var wrap = document.querySelector('.hero-map-decor');
+  var el = document.getElementById('hero-map-container');
+  if (!wrap || !el) return;
+  function map() { return typeof heroMap !== 'undefined' ? heroMap : null; }
+
+  var box = document.createElement('div');
+  box.className = 'map-zoom';
+  [['+', 'Наблизити', function (m) { m.zoomIn(); }],
+   ['−', 'Віддалити', function (m) { m.zoomOut(); }],
+   ['➤', 'До центру Вінниці', function (m) { m.flyTo([49.2331, 28.4682], 12); }]
+  ].forEach(function (d) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = d[0];
+    b.title = d[1];
+    b.setAttribute('aria-label', d[1]);
+    b.onclick = function () { if (map()) d[2](map()); };
+    box.appendChild(b);
+  });
+  wrap.appendChild(box);
+
+  /* коліщатко зумить лише після кліку по мапі, щоб не заважати гортати сторінку */
+  el.addEventListener('click', function () { if (map()) map().scrollWheelZoom.enable(); });
+  el.addEventListener('mouseleave', function () { if (map()) map().scrollWheelZoom.disable(); });
+})();
+
+/* ---------- «Яку добру справу зробити сьогодні?» ---------- */
+(function () {
+  'use strict';
+  var DEEDS = [
+    ['🧺', 'Принеси теплі речі', 'Збір речей'],
+    ['🥫', 'Збери продуктовий набір', 'Продукти'],
+    ['🤝', 'Допоможи літній людині', 'Допомога людям'],
+    ['💬', 'Підтримай того, кому важко', 'Психологічна підтримка'],
+    ['🌳', 'Прибери парк разом з іншими', 'Екологія']
+  ];
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'deed-btn';
+  btn.textContent = '🎲';
+  btn.title = 'Добра справа дня';
+  var card = document.createElement('div');
+  card.className = 'deed-card';
+  card.hidden = true;
+  card.innerHTML = '<small>Твоя добра справа</small><div class="deed-icon"></div><div class="deed-text"></div><button type="button" class="btn-coral">Знайти на мапі →</button>';
+  document.body.appendChild(card);
+  document.body.appendChild(btn);
+
+  var current = DEEDS[0], timer;
+  function show(d) {
+    current = d;
+    card.querySelector('.deed-icon').textContent = d[0];
+    card.querySelector('.deed-text').textContent = d[1];
+  }
+  function spin(n) {
+    show(DEEDS[(DEEDS.indexOf(current) + 1 + (Math.random() * 4 | 0)) % DEEDS.length]);
+    if (n > 0) timer = setTimeout(function () { spin(n - 1); }, 60 + (14 - n) * 14);
+    else card.classList.add('deed-done');
+  }
+  btn.onclick = function () {
+    clearTimeout(timer);
+    card.hidden = false;
+    card.classList.remove('deed-done');
+    spin(14);
+  };
+  card.querySelector('.btn-coral').onclick = function () {
+    card.hidden = true;
+    navigateTo('screen-map');
+    chooseCategory(current[2]);
+  };
+  document.addEventListener('click', function (e) {
+    if (!card.contains(e.target) && e.target !== btn) card.hidden = true;
+  });
+})();
+
+/* ---------- Жива мережа волонтерів на фоні ---------- */
+(function () {
+  'use strict';
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var c = document.createElement('canvas');
+  c.className = 'net-bg';
+  c.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(c);
+  var x = c.getContext('2d'), w, h, dots, mouse = { x: -999, y: -999 };
+
+  function resize() {
+    var r = window.devicePixelRatio || 1;
+    w = window.innerWidth;
+    h = window.innerHeight;
+    c.width = w * r;
+    c.height = h * r;
+    x.setTransform(r, 0, 0, r, 0, 0);
+    dots = [];
+    for (var i = 0, n = Math.min(70, w * h / 20000); i < n; i++) {
+      dots.push({ x: Math.random() * w, y: Math.random() * h, dx: Math.random() * .5 - .25, dy: Math.random() * .5 - .25 });
+    }
+  }
+  function line(a, b, max, rgb, strength) {
+    var d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (d > max) return;
+    x.strokeStyle = 'rgba(' + rgb + ',' + (1 - d / max) * strength + ')';
+    x.beginPath();
+    x.moveTo(a.x, a.y);
+    x.lineTo(b.x, b.y);
+    x.stroke();
+  }
+  function frame() {
+    x.clearRect(0, 0, w, h);
+    x.font = '14px sans-serif';
+    dots.forEach(function (p, i) {
+      p.x = (p.x + p.dx + w) % w;
+      p.y = (p.y + p.dy + h) % h;
+      for (var j = i + 1; j < dots.length; j++) line(p, dots[j], 130, '90,130,200', .35);
+      line(p, mouse, 180, '234,86,64', .7);
+      if (i % 7 === 0) {
+        x.fillStyle = 'rgba(234,86,64,.55)';
+        x.fillText('♥\uFE0E', p.x - 5, p.y + 5);
+      } else {
+        x.fillStyle = 'rgba(27,42,71,.25)';
+        x.beginPath();
+        x.arc(p.x, p.y, 2.2, 0, 7);
+        x.fill();
+      }
+    });
+    requestAnimationFrame(frame);
+  }
+  window.addEventListener('resize', resize);
+  document.addEventListener('mousemove', function (e) { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+  resize();
+  frame();
+})();
