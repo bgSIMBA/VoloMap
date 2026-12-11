@@ -146,3 +146,73 @@
   window.addEventListener('scroll', progress, { passive: true });
   progress();
 })();
+/* ---------- Слід із сердечок, салют при кліку, паралакс, більше бульбашок ---------- */
+(function () {
+  'use strict';
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var GLYPHS = ['♥︎', '✦', '●', '✿'];
+  var COLORS = ['#ea5640', '#ff8c60', '#5a82c8', '#f5b82e'];
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+
+  function spark(x, y, cls, dx, dy) {
+    var s = document.createElement('i');
+    s.className = 'fx-spark ' + (cls || '');
+    s.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0];
+    s.style.left = x + 'px';
+    s.style.top = y + 'px';
+    s.style.fontSize = rnd(10, 18) + 'px';
+    s.style.color = COLORS[(Math.random() * COLORS.length) | 0];
+    s.style.setProperty('--dx', dx + 'px');
+    if (dy !== undefined) s.style.setProperty('--dy', dy + 'px');
+    document.body.appendChild(s);
+    s.addEventListener('animationend', function () { s.remove(); });
+  }
+
+  /* слід за курсором (тільки на пристроях з мишею) */
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    var last = 0;
+    document.addEventListener('mousemove', function (e) {
+      var now = Date.now();
+      if (now - last < 70) return;
+      last = now;
+      spark(e.clientX, e.clientY, '', rnd(-18, 18));
+    }, { passive: true });
+  }
+
+  /* салют із сердечок при кліку на кнопки */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('.btn-coral, .btn-white, .btn-ghost, .btn-navy, .btn-header-vol');
+    if (!btn) return;
+    for (var i = 0; i < 10; i++) {
+      var a = (Math.PI * 2 * i) / 10, r = rnd(50, 90);
+      spark(e.clientX, e.clientY, 'fx-burst', Math.cos(a) * r, Math.sin(a) * r);
+    }
+  });
+
+  /* паралакс кіл на фоні */
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      document.documentElement.style.setProperty('--sy', window.scrollY);
+      ticking = false;
+    });
+  }, { passive: true });
+
+  /* ще бульбашок: зірочки, квіточки, жовті крапки */
+  var box = document.querySelector('.bubbles');
+  if (box) {
+    for (var k = 0; k < 8; k++) {
+      var el = document.createElement('i');
+      el.textContent = GLYPHS[k % 4];
+      el.style.left = (5 + k * 12 + rnd(0, 6)) + '%';
+      el.style.fontSize = rnd(10, 20) + 'px';
+      el.style.animationDuration = rnd(18, 32) + 's';
+      el.style.animationDelay = '-' + rnd(0, 20) + 's';
+      if (k % 3 === 0) el.className = 'y';
+      box.appendChild(el);
+    }
+  }
+})();
