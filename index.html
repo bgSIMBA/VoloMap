@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VOLOMAP — Волонтерська платформа допомоги постраждалим від війни</title>
+  <link rel="icon" type="image/svg+xml" href="logo-icon.svg">
 
   <!-- Шрифти -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Leaflet CSS для реальної карти -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -21,8 +22,8 @@
   <header>
     <div class="nav-wrapper">
       <div class="brand-logo" onclick="navigateTo('screen-home')">
-        <div class="brand-icon-box">🤝</div>
-        <div class="brand-title">VOLOMAP</div>
+        <div class="brand-icon-box"><img src="logo-icon.svg" alt="VOLOMAP"></div>
+        <div class="brand-title">VOLO<span>MAP</span></div>
       </div>
       <nav>
         <a id="nav-btn-home" class="active" onclick="navigateTo('screen-home')">Головна</a>
@@ -54,6 +55,13 @@
           <div class="hero-btns">
             <button class="btn-coral" onclick="navigateTo('screen-map')">Знайти можливість →</button>
             <button class="btn-outline" onclick="openHowItWorksModal()">▶ Як це працює</button>
+            <div class="social-proof">
+              <span><span class="av">О</span><span class="av av--navy">М</span><span class="av av--green">І</span></span>
+              <span>
+                <span class="social-proof__stars" style="display:block">★★★★★ 4.9</span>
+                <span class="social-proof__text">8 902 волонтерів з нами</span>
+              </span>
+            </div>
           </div>
         </div>
 
@@ -89,6 +97,141 @@
         <a style="font-weight: 700; cursor: pointer;" onclick="navigateTo('screen-map')">Переглянути всі →</a>
       </div>
       <div class="cards-4-grid" id="popular-cards-box"></div>
+    </div>
+
+    <!-- ===== НОВІ СЕКЦІЇ ГОЛОВНОЇ (цифри й імена — приклади) ===== -->
+    <div class="container">
+
+      <!-- Напрямки допомоги -->
+      <div class="home-section">
+        <div class="home-section__head">
+          <h2 class="home-section__title">Напрямки допомоги</h2>
+          <a class="home-section__link" onclick="navigateTo('screen-map')">Усі напрямки →</a>
+        </div>
+        <div class="cat-tiles">
+          <div class="h-card cat-tile" onclick="navigateTo('screen-map')"><div class="cat-tile__icon">🧺</div><div class="cat-tile__title">Збір речей</div><div class="cat-tile__count">64 ініціативи</div><div class="cat-tile__more">Дивитися →</div></div>
+          <div class="h-card cat-tile" onclick="navigateTo('screen-map')"><div class="cat-tile__icon">🧠</div><div class="cat-tile__title">Психологічна підтримка</div><div class="cat-tile__count">38 ініціатив</div><div class="cat-tile__more">Дивитися →</div></div>
+          <div class="h-card cat-tile" onclick="navigateTo('screen-map')"><div class="cat-tile__icon">🤝</div><div class="cat-tile__title">Допомога людям</div><div class="cat-tile__count">52 ініціативи</div><div class="cat-tile__more">Дивитися →</div></div>
+          <div class="h-card cat-tile" onclick="navigateTo('screen-map')"><div class="cat-tile__icon">🩺</div><div class="cat-tile__title">Медична допомога</div><div class="cat-tile__count">27 ініціатив</div><div class="cat-tile__more">Дивитися →</div></div>
+          <div class="h-card cat-tile" onclick="navigateTo('screen-map')"><div class="cat-tile__icon">📚</div><div class="cat-tile__title">Освіта та дозвілля</div><div class="cat-tile__count">41 ініціатива</div><div class="cat-tile__more">Дивитися →</div></div>
+        </div>
+      </div>
+
+      <!-- Найближчі події -->
+      <div class="home-section">
+        <div class="home-section__head">
+          <h2 class="home-section__title">Найближчі події</h2>
+          <a class="home-section__link" onclick="navigateTo('screen-map')">Весь календар →</a>
+        </div>
+        <div class="event-row">
+          <div class="h-card event-card"><div class="event-card__date"><span class="event-card__day">14</span><span class="event-card__month">ГРУД</span></div><div class="event-card__info"><span class="tag-badge">Збір речей</span><div class="event-card__title">Збір теплих речей для ВПО</div><div class="event-card__meta">📍 Вінниця, Хмельницьке шосе<br>⏰ 10:00</div><button class="btn-navy" onclick="navigateTo('screen-map')">Іду →</button></div></div>
+          <div class="h-card event-card"><div class="event-card__date"><span class="event-card__day">17</span><span class="event-card__month">ГРУД</span></div><div class="event-card__info"><span class="tag-badge">Навчання</span><div class="event-card__title">Зустріч волонтерів-новачків</div><div class="event-card__meta">📍 Онлайн (Zoom)<br>⏰ 18:00</div><button class="btn-navy" onclick="navigateTo('screen-map')">Іду →</button></div></div>
+          <div class="h-card event-card"><div class="event-card__date"><span class="event-card__day">21</span><span class="event-card__month">ГРУД</span></div><div class="event-card__info"><span class="tag-badge">Діти</span><div class="event-card__title">«Ялинка для кожного» — свято для дітей</div><div class="event-card__meta">📍 Вінниця, центр<br>⏰ 12:00</div><button class="btn-navy" onclick="navigateTo('screen-map')">Іду →</button></div></div>
+          <div class="h-card event-card"><div class="event-card__date"><span class="event-card__day">28</span><span class="event-card__month">ГРУД</span></div><div class="event-card__info"><span class="tag-badge">Екологія</span><div class="event-card__title">Прибирання парку в Хуторах</div><div class="event-card__meta">📍 Вінниця, Хутори<br>⏰ 11:00</div><button class="btn-navy" onclick="navigateTo('screen-map')">Іду →</button></div></div>
+        </div>
+      </div>
+
+      <!-- Наш вплив -->
+      <div class="home-section">
+        <div class="home-section__head"><h2 class="home-section__title">Наш вплив</h2></div>
+        <div class="impact">
+          <div class="impact__summary">
+            <div class="impact__eyebrow">ЦЬОГО РОКУ</div>
+            <div class="impact__number">18 240</div>
+            <div class="impact__text">годин волонтерства подаровано людям, які цього потребують найбільше.</div>
+            <button class="btn-coral" style="align-self:flex-start" onclick="navigateTo('screen-register')">Долучитися →</button>
+          </div>
+          <div class="impact__bars">
+            <div><div class="impact-bar__label"><span>Збір речей</span><b>82%</b></div><div class="impact-bar__track"><div class="impact-bar__fill" style="width:82%"></div></div></div>
+            <div><div class="impact-bar__label"><span>Психологічна підтримка</span><b>64%</b></div><div class="impact-bar__track"><div class="impact-bar__fill" style="width:64%"></div></div></div>
+            <div><div class="impact-bar__label"><span>Допомога літнім людям</span><b>71%</b></div><div class="impact-bar__track"><div class="impact-bar__fill" style="width:71%"></div></div></div>
+            <div><div class="impact-bar__label"><span>Підтримка ВПО</span><b>58%</b></div><div class="impact-bar__track"><div class="impact-bar__fill" style="width:58%"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Топ волонтерів -->
+      <div class="home-section">
+        <div class="home-section__head"><h2 class="home-section__title">Топ волонтерів місяця</h2></div>
+        <div class="board">
+          <div class="podium">
+            <div class="h-card podium__card"><div class="podium__medal">🥈</div><span class="av av--navy av--md">М</span><div class="podium__name">Максим Д.</div><span class="podium__hours">94 год</span><div class="podium__base"></div></div>
+            <div class="h-card podium__card podium__card--first"><div class="podium__medal">🥇</div><span class="av av--lg">О</span><div class="podium__name">Олена К.</div><span class="podium__hours">128 год</span><div class="podium__base"></div></div>
+            <div class="h-card podium__card"><div class="podium__medal">🥉</div><span class="av av--green av--md">І</span><div class="podium__name">Ірина С.</div><span class="podium__hours">81 год</span><div class="podium__base"></div></div>
+          </div>
+          <div class="h-card rank-list">
+            <div class="rank-list__title">ІНШІ ЛІДЕРИ</div>
+            <div class="rank"><span class="rank__pos">4</span><span class="av">А</span><div class="rank__info">Андрій П.<div class="rank__bar"><i style="width:82%"></i></div></div><span class="rank__hours">76 год</span></div>
+            <div class="rank"><span class="rank__pos">5</span><span class="av av--navy">С</span><div class="rank__info">Софія Л.<div class="rank__bar"><i style="width:74%"></i></div></div><span class="rank__hours">70 год</span></div>
+            <div class="rank"><span class="rank__pos">6</span><span class="av av--green">Т</span><div class="rank__info">Тарас Б.<div class="rank__bar"><i style="width:66%"></i></div></div><span class="rank__hours">63 год</span></div>
+            <div class="rank"><span class="rank__pos">7</span><span class="av av--purple">Н</span><div class="rank__info">Наталія Г.<div class="rank__bar"><i style="width:60%"></i></div></div><span class="rank__hours">58 год</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Рівні волонтера -->
+      <div class="home-section">
+        <div class="home-section__head">
+          <h2 class="home-section__title">Рівні волонтера</h2>
+          <a class="home-section__link" onclick="navigateTo('screen-bonuses')">Як нараховуються бонуси →</a>
+        </div>
+        <div class="level-row">
+          <div class="h-card level-card level-card--done"><div class="level-card__icon">🌱</div><div class="level-card__name">Новачок</div><div class="level-card__range">0–20 год</div><div class="level-card__perk">Знижка 5% у партнерів</div><span class="pill pill--done">✓ Пройдено</span></div>
+          <div class="h-card level-card level-card--now"><div class="level-card__icon">🔥</div><div class="level-card__name">Активіст</div><div class="level-card__range">20–60 год</div><div class="level-card__perk">Знижка 10% + мерч</div><span class="pill pill--now">⭐ Твій рівень</span></div>
+          <div class="h-card level-card level-card--lock"><div class="level-card__icon">🛡</div><div class="level-card__name">Герой</div><div class="level-card__range">60–150 год</div><div class="level-card__perk">Знижка 15% + VIP-події</div><span class="pill pill--lock">🔒 Закрито</span></div>
+          <div class="h-card level-card level-card--lock"><div class="level-card__icon">👑</div><div class="level-card__name">Легенда</div><div class="level-card__range">150+ год</div><div class="level-card__perk">Знижка 25% + подарунки</div><span class="pill pill--lock">🔒 Закрито</span></div>
+        </div>
+        <div class="h-card level-strip">
+          <span class="level-strip__label">Ще 18 годин до рівня «Герой»</span>
+          <div class="level-strip__track"><div class="level-strip__fill" style="width:70%"></div></div>
+          <span class="level-strip__value">42 / 60 год</span>
+        </div>
+      </div>
+
+      <!-- FAQ -->
+      <div class="home-section">
+        <div class="home-section__head"><h2 class="home-section__title">Часті запитання</h2></div>
+        <div class="faq-cols">
+          <div class="faq-col">
+            <details class="h-card faq-item" open><summary><span>Як стати волонтером?</span></summary><p>Зареєструйся, обери ініціативу на мапі та подай коротку заявку — організатор зв’яжеться з тобою протягом доби.</p></details>
+            <details class="h-card faq-item"><summary><span>Чи потрібен досвід?</span></summary><p>Ні. Багато ініціатив мають позначку «Легко» — для них достатньо бажання допомагати.</p></details>
+          </div>
+          <div class="faq-col">
+            <details class="h-card faq-item"><summary><span>Як працюють бонуси?</span></summary><p>За участь у заходах нараховуються бонуси, їх можна обміняти на знижки у партнерів. 1 бонус = 1 грн знижки.</p></details>
+            <details class="h-card faq-item"><summary><span>Чи можна допомагати з іншого міста?</span></summary><p>Так, онлайн-ініціативи доступні з будь-якого міста.</p></details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Підписка -->
+      <div class="home-section">
+        <div class="newsletter">
+          <div class="newsletter__icon">✉️</div>
+          <div class="newsletter__text">
+            <div class="newsletter__title">Не пропускай нові збори</div>
+            <div class="newsletter__desc">Раз на тиждень надсилаємо найактуальніші ініціативи у твоєму місті. Без спаму.</div>
+          </div>
+          <form class="newsletter__form" onsubmit="event.preventDefault(); alert('Дякуємо! Ви підписані.');">
+            <input type="email" class="input-volo" placeholder="your@email.com" required>
+            <button type="submit" class="btn-coral">Підписатися →</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Банер-заклик -->
+      <div class="home-section" style="padding-bottom: 48px;">
+        <div class="cta-banner">
+          <div>
+            <h2>Готовий зробити перший крок?</h2>
+            <p>Приєднуйся до 8 902 волонтерів по всій Україні — реєстрація займає лише хвилину.</p>
+          </div>
+          <div class="cta-banner__btns">
+            <button class="btn-white guest-only" onclick="navigateTo('screen-register')">Стати волонтером →</button>
+            <button class="btn-ghost" onclick="navigateTo('screen-map')">Мапа ініціатив</button>
+          </div>
+        </div>
+      </div>
+
     </div>
   </section>
 
@@ -882,7 +1025,7 @@
   <section id="screen-login" class="screen-view">
     <div class="container">
       <div class="login-container-center">
-        <div class="brand-icon-box" style="margin: 0 auto 12px; width: 44px; height: 44px; font-size: 22px;">🤝</div>
+        <div class="brand-icon-box" style="margin: 0 auto 12px; width: auto; height: auto; font-size: 0;"><img src="logo-icon.svg" alt="VOLOMAP" style="width: 44px; height: 53px;"></div>
         <h1 style="font-size: 28px; font-weight: 900; margin-bottom: 4px;">Вхід</h1>
         <p style="font-size: 13px; color: var(--gray-muted); margin-bottom: 24px;">Раді бачити вас знову! Увійдіть, щоб подати заявку.</p>
 
@@ -1017,9 +1160,9 @@
   <!-- FOOTER -->
   <footer>
     <div class="container footer-inner">
-      <div style="display: flex; align-items: center; gap: 10px;">
-        <span style="font-size: 20px;">🤝</span>
-        <b>VOLOMAP</b>
+      <div class="footer-logo">
+        <img src="logo-icon.svg" alt="VOLOMAP">
+        <span class="brand-title">VOLO<span>MAP</span></span>
       </div>
       <div class="footer-links">
         <a onclick="navigateTo('screen-home')">Головна</a>
