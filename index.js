@@ -1,88 +1,127 @@
-// functions/index.js — серверна логіка бонусів (потрібен тариф Blaze)
-const { onDocumentUpdated, onDocumentCreated } = require('firebase-functions/v2/firestore');
-const { onCall, HttpsError } = require('firebase-functions/v2/https');
-const admin = require('firebase-admin');
+/* VOLOMAP — effects.js
+   Легкі візуальні ефекти «туди-сюди»: блоки з'являються й зникають
+   при прокрутці в обидва боки, лічильники й смуги проходять заново.
+   Не залежить від script.js і Firebase. Якщо не завантажиться — сайт працює як раніше. */
+(function () {
+  'use strict';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) return;
 
-admin.initializeApp();
-const db = admin.firestore();
-const { FieldValue } = admin.firestore;
+  document.documentElement.classList.add('js-fx');
 
-const MULT = { 'Легко': 1, 'Середньо': 1.5, 'Складно': 2 };
+  /* ---------- 1. Поява / зникнення блоків при прокрутці ---------- */
+  var REVEAL = [
+    '.home-section', '.stats-row', '.cards-4-grid > *', '.cat-tile', '.event-card', '.podium__card',
+    '.rank-list', '.level-card', '.level-strip', '.faq-item', '.newsletter', '.cta-banner', '.impact',
+    '.sponsor-card', '.team-member-card', '.value-box', '.discount-card', '.achieve-card',
+    '.map-card-sm', '.cab-stat-item', '.step', '.quote'
+  ].join(',');
 
-// +20 бонусів за реєстрацію
-exports.welcomeBonus = onDocumentCreated('users/{uid}', async (event) => {
-  const uid = event.params.uid;
-  const batch = db.batch();
-  batch.update(db.doc(`users/${uid}`), { bonus: 20, lifetimeEarned: 20 });
-  batch.set(db.collection('bonusTransactions').doc(), {
-    userId: uid, amount: 20, type: 'registration', reason: 'Бонус за реєстрацію',
-    by: 'system', createdAt: FieldValue.serverTimestamp()
-  });
-  await batch.commit();
-});
-
-// Бонус, коли організатор (або адмін) ставить статус «completed»
-exports.awardOnComplete = onDocumentUpdated('applications/{id}', async (event) => {
-  const before = event.data.before.data();
-  const after = event.data.after.data();
-  if (before.status === after.status) return;
-  if (after.status !== 'completed' || after.bonusAwarded) return;
-
-  // складність і формат — з ініціативи, а не із заявки
-  const initSnap = await db.doc(`initiatives/${after.initiativeId}`).get();
-  const init = initSnap.exists ? initSnap.data() : {};
-
-  const hours = Math.min(Number(after.hours) || 0, 8);
-  const amount = init.format === 'Онлайн'
-    ? 30
-    : Math.round(hours * 10 * (MULT[init.difficulty] || 1));
-  if (amount <= 0) return;
-
-  const appRef = event.data.after.ref;
-  await db.runTransaction(async (t) => {
-    const fresh = await t.get(appRef);
-    if (fresh.data().bonusAwarded) return;      // захист від подвійного нарахування
-
-    t.update(db.doc(`users/${after.userId}`), {
-      bonus: FieldValue.increment(amount),
-      lifetimeEarned: FieldValue.increment(amount),
-      hours: FieldValue.increment(hours)
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var el = e.target;
+      if (e.isIntersecting && e.intersectionRatio >= 0.12) {
+        /* звідки з'явився блок: зверху (скрол вгору) чи знизу (скрол вниз) */
+        var fromTop = e.boundingClientRect.top < (e.rootBounds ? e.rootBounds.top + 40 : 40);
+        el.classList.toggle('fx-top', fromTop);
+        el.classList.add('fx-in');
+        countUp(el);
+      } else if (!e.isIntersecting) {
+        /* повністю поза екраном — скидаємо, щоб при поверненні анімація пройшла знову */
+        el.classList.remove('fx-in', 'fx-top');
+        resetCounters(el);
+      }
     });
-    t.set(db.collection('bonusTransactions').doc(), {
-      userId: after.userId, amount, type: 'participation',
-      reason: `Участь: ${after.initiativeTitle} (${hours} год)`,
-      by: 'system', createdAt: FieldValue.serverTimestamp()
+  }, { threshold: [0, 0.12], rootMargin: '0px 0px -40px 0px' });
+
+  function register(root) {
+    var list = (root.querySelectorAll ? root.querySelectorAll(REVEAL) : []);
+    Array.prototype.forEach.call(list, function (el) {
+      if (el.__fx) return;
+      el.__fx = true;
+      el.classList.add('fx-reveal');
+      var idx = Array.prototype.indexOf.call(el.parentNode.children, el);
+      el.style.setProperty('--fx-delay', Math.min(idx, 6) * 70 + 'ms');
+      io.observe(el);
     });
-    t.update(appRef, { bonusAwarded: true, bonusAmount: amount });
-  });
-});
+  }
+  register(document);
 
-// Обмін бонусів на знижку (ціна береться з бази, а не від клієнта)
-exports.redeemDiscount = onCall(async (req) => {
-  if (!req.auth) throw new HttpsError('unauthenticated', 'Увійдіть в акаунт');
-  const discountId = String((req.data && req.data.discountId) || '');
-  if (!discountId) throw new HttpsError('invalid-argument', 'Не вказано знижку');
-
-  const code = 'VM-' + Math.random().toString(36).slice(2, 8).toUpperCase();
-  const userRef = db.doc(`users/${req.auth.uid}`);
-  const discRef = db.doc(`discounts/${discountId}`);
-
-  await db.runTransaction(async (t) => {
-    const [userSnap, discSnap] = await Promise.all([t.get(userRef), t.get(discRef)]);
-    if (!discSnap.exists || discSnap.data().active !== true) throw new HttpsError('not-found', 'Знижка недоступна');
-    const cost = Number(discSnap.data().cost);
-    if (!Number.isFinite(cost) || cost <= 0) throw new HttpsError('failed-precondition', 'Невірна ціна знижки');
-
-    const user = userSnap.data() || {};
-    if (user.banned === true) throw new HttpsError('permission-denied', 'Акаунт заблоковано');
-    if ((user.bonus || 0) < cost) throw new HttpsError('failed-precondition', 'Недостатньо бонусів');
-
-    t.update(userRef, { bonus: FieldValue.increment(-cost) });
-    t.set(db.collection('bonusTransactions').doc(), {
-      userId: req.auth.uid, amount: -cost, type: 'redeem',
-      reason: `${String(discSnap.data().title || 'Обмін на знижку').slice(0, 80)} (${code})`,
-      by: 'user', createdAt: FieldValue.serverTimestamp()
+  /* картки ініціатив малює script.js — стежимо за новими вузлами */
+  new MutationObserver(function (muts) {
+    muts.forEach(function (m) {
+      Array.prototype.forEach.call(m.addedNodes, function (n) {
+        if (n.nodeType === 1) { if (n.matches && n.matches(REVEAL)) register(n.parentNode); register(n); }
+      });
     });
+  }).observe(document.body, { childList: true, subtree: true });
+
+  /* ---------- 2. Лічильники: рахують вгору при появі, повертаються при зникненні ---------- */
+  function counters(root) {
+    if (root.matches && root.matches('.stats-row')) return root.querySelectorAll('.stat-single b');
+    if (root.matches && root.matches('.impact')) return root.querySelectorAll('.impact__number');
+    return [];
+  }
+  function fmt(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0'); }
+
+  function countUp(root) {
+    Array.prototype.forEach.call(counters(root), function (b) {
+      if (b.__raw === undefined) b.__raw = b.textContent;
+      var target = parseInt(b.__raw.replace(/\D/g, ''), 10);
+      if (!target) return;
+      var token = (b.__token = (b.__token || 0) + 1);
+      var t0 = null, dur = 1400;
+      function step(ts) {
+        if (b.__token !== token) return;               // скасовано
+        if (!t0) t0 = ts;
+        var p = Math.min((ts - t0) / dur, 1);
+        b.textContent = fmt(target * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step); else b.textContent = b.__raw;
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  function resetCounters(root) {
+    Array.prototype.forEach.call(counters(root), function (b) {
+      b.__token = (b.__token || 0) + 1;
+      if (b.__raw !== undefined) b.textContent = b.__raw;
+    });
+  }
+
+  /* ---------- 3. Тінь хедера при прокрутці ---------- */
+  var header = document.querySelector('header');
+  function onScroll() { if (header) header.classList.toggle('fx-scrolled', window.scrollY > 8); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- 4. Хвиля (ripple) на кнопках ---------- */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('.btn-coral, .btn-outline, .btn-navy, .btn-white, .btn-ghost, .btn-header-vol');
+    if (!btn) return;
+    var r = btn.getBoundingClientRect();
+    var s = document.createElement('span');
+    s.className = 'fx-ripple';
+    var size = Math.max(r.width, r.height);
+    s.style.width = s.style.height = size + 'px';
+    s.style.left = (e.clientX - r.left - size / 2) + 'px';
+    s.style.top = (e.clientY - r.top - size / 2) + 'px';
+    btn.appendChild(s);
+    setTimeout(function () { s.remove(); }, 650);
   });
-  return { ok: true, code };
-});
+
+  /* ---------- 5. Легкий 3D-нахил карток під курсором ---------- */
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.addEventListener('mousemove', function (e) {
+      var card = e.target.closest && e.target.closest('.card-v, .discount-card, .team-member-card');
+      document.querySelectorAll('.fx-tilt').forEach(function (c) {
+        if (c !== card) { c.classList.remove('fx-tilt'); c.style.transform = ''; }
+      });
+      if (!card) return;
+      var r = card.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - 0.5;
+      var y = (e.clientY - r.top) / r.height - 0.5;
+      card.classList.add('fx-tilt');
+      card.style.transform = 'perspective(800px) rotateX(' + (-y * 5) + 'deg) rotateY(' + (x * 6) + 'deg) translateY(-4px)';
+    }, { passive: true });
+  }
+})();
