@@ -1682,3 +1682,92 @@ header::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%
 .ticker__track > div > :nth-child(4n+3) { animation-delay: -1.2s; }
 .ticker__track > div > :nth-child(4n+4) { animation-delay: -1.8s; }
 @keyframes textWave { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(4px); } }
+/* ==========================================================================
+   27. ШРИФТ СТРІЧКИ + НОВІ ФОНИ ТА АНІМАЦІЇ
+   ========================================================================== */
+
+/* --- стрічка: ігривий шрифт і блиск, що пробігає --- */
+.ticker {
+  position: relative;
+  font-family: 'Pacifico', 'Nunito', cursive;
+  font-weight: 400;
+  font-size: 18px;
+  letter-spacing: .02em;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .12);
+}
+.ticker::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 40%, rgba(255, 255, 255, .35) 50%, transparent 60%) 100% 0 / 300% 100%;
+  animation: sheen 5s linear infinite;
+}
+@keyframes sheen { to { background-position: 0 0; } }
+
+/* --- фон: сітка з крапок --- */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, rgba(27, 42, 71, .09) 1.2px, transparent 1.6px) 0 0 / 26px 26px;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent 75%);
+          mask-image: linear-gradient(180deg, #000, transparent 75%);
+}
+
+/* --- фон: «північне сяйво» — розмиті кольорові плями, що дрейфують --- */
+.bg-layer::before, .bg-layer::after {
+  content: ""; position: absolute; border-radius: 50%; filter: blur(70px); pointer-events: none;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.bg-layer::before { width: 520px; height: 520px; left: 4%; top: 18%; background: radial-gradient(circle, rgba(106, 150, 230, .45), transparent 70%); }
+.bg-layer::after  { width: 560px; height: 560px; right: 0; top: 52%; background: radial-gradient(circle, rgba(245, 184, 46, .32), transparent 70%); animation-delay: -9s; }
+@keyframes drift { to { translate: 140px 90px; scale: 1.15; } }
+
+/* --- фон: паралакс кіл при прокрутці (--sy ставить effects.js) --- */
+.bg-layer .circle, .bg-layer .dashed { transform: translateY(calc(var(--sy, 0) * var(--k, .06) * -1px)); }
+.bg-layer .circle:nth-child(odd)  { --k: .10; }
+.bg-layer .circle:nth-child(3n)   { --k: .04; }
+.bg-layer .dashed { --k: .14; }
+
+/* --- бульбашки: жовті (як прапор) --- */
+.bubbles i.y { color: rgba(245, 184, 46, .5); }
+
+/* --- мапа в hero: обертове кільце з «супутником» --- */
+.hero-map-decor::before, .hero-map-decor::after {
+  content: ""; position: absolute; left: 46%; top: 50%; z-index: 0; border-radius: 50%; pointer-events: none;
+  width: 440px; height: 440px; margin: -220px 0 0 -220px;
+}
+.hero-map-decor::before { border: 2px dashed rgba(234, 86, 64, .5); animation: spin 30s linear infinite; }
+.hero-map-decor::after  { background: radial-gradient(circle at 50% 0, var(--primary) 0 6px, transparent 7px); animation: spin 8s linear infinite; }
+@media (max-width: 760px) {
+  .hero-map-decor::before, .hero-map-decor::after { left: 50%; width: 336px; height: 336px; margin: -168px 0 0 -168px; }
+}
+
+/* --- заголовки секцій: підкреслення «малюється» --- */
+.home-section__title { position: relative; padding-bottom: 8px; }
+.home-section__title::after {
+  content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: 0; border-radius: 4px;
+  background: var(--coral-grad); transition: width .8s cubic-bezier(.2, .8, .2, 1) .3s;
+}
+.home-section.fx-in .home-section__title::after { width: 56px; }
+
+/* --- картки ініціатив: блиск при наведенні --- */
+.card-v { position: relative; }
+.card-v::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -90%; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .5), transparent);
+  transform: skewX(-20deg); transition: left .7s ease;
+}
+.card-v:hover::after { left: 140%; }
+
+/* --- іконки статистики: ритм і похитування --- */
+.stat-ico { animation: fxBob 3s ease-in-out infinite; }
+.stat-single:nth-child(2) .stat-ico { animation-delay: -.7s; }
+.stat-single:nth-child(3) .stat-ico { animation-delay: -1.4s; }
+.stat-single:nth-child(4) .stat-ico { animation-delay: -2.1s; }
+.stat-single:hover .stat-ico { animation: fxWiggle .6s ease; }
+
+/* --- слід із сердечок за курсором і салют при кліку --- */
+.fx-spark {
+  position: fixed; z-index: 6000; pointer-events: none; font-style: normal; line-height: 1;
+  animation: sparkFall .9s ease-out forwards;
+}
+@keyframes sparkFall { to { transform: translate(var(--dx, 0), 46px) rotate(40deg) scale(.3); opacity: 0; } }
+.fx-burst { animation: sparkBurst .8s cubic-bezier(.2, .8, .3, 1) forwards; }
+@keyframes sparkBurst { to { transform: translate(var(--dx), var(--dy)) rotate(120deg) scale(.3); opacity: 0; } }
