@@ -1799,3 +1799,57 @@ body::after {
    Інші варіанти замість 'Unbounded': 'Comfortaa' або 'Montserrat Alternates'
    ========================================================================== */
 .ticker { font-family: 'Unbounded', 'Nunito', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: .01em; text-shadow: none; }
+
+
+/* ==========================================================================
+   30. ЦІКАВИНКИ НА КОЖНІЙ ВКЛАДЦІ
+   ========================================================================== */
+/* головна: паралакс стікерів на мапі */
+.badge-pop, .glass { transition: transform .25s ease-out; }
+
+/* мапа: «Біля мене» */
+.near-me { align-self: center; }
+.me-wrap { filter: none !important; }
+.me-pulse { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--primary); border: 3px solid #fff; animation: fxPulse 2s ease-out infinite; }
+
+/* бонуси: калькулятор */
+.calc { display: grid; grid-template-columns: 1.3fr 1.2fr 1fr; gap: 24px; align-items: center; padding: 22px 26px; margin-bottom: 32px; }
+.calc__t { display: block; margin-bottom: 10px; font-size: 18px; font-weight: 800; }
+.calc__r { display: block; font-size: 13px; font-weight: 600; }
+.calc__r input { display: block; width: 100%; margin-top: 8px; accent-color: var(--primary); }
+.calc__d { display: flex; flex-wrap: wrap; gap: 8px; }
+.calc__d button { padding: 8px 14px; border: 1px solid var(--gray-border); border-radius: 999px; background: #fff; font-size: 13px; font-weight: 700; }
+.calc__d button.on { background: var(--dark); border-color: var(--dark); color: #fff; }
+.calc__out { text-align: center; }
+.calc__out b { display: block; font-size: 52px; line-height: 1; color: var(--primary); }
+.calc__out b.pop { animation: fxZoom .3s ease-out; }
+.calc__out span { font-size: 13px; color: var(--gray-muted); }
+@media (max-width: 1100px) { .calc { grid-template-columns: 1fr; } }
+
+/* кабінет: думка дня */
+.quote-day { margin-top: 22px; padding: 16px 18px; border-radius: 16px; background: var(--pink); }
+.quote-day small { font-weight: 800; color: var(--primary); }
+.quote-day p { margin-top: 6px; font-size: 13px; font-weight: 700; line-height: 1.5; }
+
+/* спонсори: печатка, що обертається */
+#screen-sponsors .seal-wrap { position: relative; width: 100px !important; height: 100px !important; flex-shrink: 0; }
+.seal-wrap svg { position: absolute; inset: 0; animation: spin 20s linear infinite; }
+.seal-wrap text { fill: #fff; font: 800 11px 'Nunito', sans-serif; }
+.seal-wrap span { display: inline-block; font-size: 28px; animation: beat 1.4s ease-in-out infinite; }
+
+/* про нас: фото оживають при наведенні */
+.team-member-card img { filter: grayscale(.7); transition: filter .4s, transform .5s cubic-bezier(.2, .8, .2, 1); }
+.team-member-card:hover img { filter: none; }
+.team-member-card::after { content: "♥"; position: absolute; top: 10px; right: 12px; color: var(--primary); font-size: 22px; opacity: 0; transform: scale(0); transition: .3s cubic-bezier(.3, 1.6, .5, 1); }
+.team-member-card { position: relative; }
+.team-member-card:hover::after { opacity: 1; transform: scale(1); }
+
+/* реєстрація: надійність пароля, контакти: лічильник */
+.pw-meter { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.pw-meter span { flex: 1; height: 5px; border-radius: 3px; background: var(--gray-border); transition: background .3s; }
+.pw-meter em { min-width: 68px; font-size: 11px; font-style: normal; font-weight: 700; color: var(--gray-muted); text-align: right; }
+.pw-meter[data-s="1"] span:nth-child(-n+1) { background: #e5484d; }
+.pw-meter[data-s="2"] span:nth-child(-n+2) { background: #f5a524; }
+.pw-meter[data-s="3"] span:nth-child(-n+3) { background: #9ac93e; }
+.pw-meter[data-s="4"] span { background: var(--green); }
+.char-count { display: block; margin-top: 4px; font-size: 11px; color: var(--gray-muted); text-align: right; }
