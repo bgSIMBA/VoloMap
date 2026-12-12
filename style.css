@@ -1881,3 +1881,17 @@ body::after {
 @media (max-width: 760px) {
   .hero-map-decor::after { width: 416px; height: 416px; margin: -208px 0 0 -208px; }
 }
+/* ==========================================================================
+   33. ЛІТАЧОК: ПРАВИЛЬНА КАРТИНКА, ПОВЕРХ МАПИ, У МЕЖАХ БЛОКУ
+   ========================================================================== */
+.hero-map-decor::after {
+  z-index: 2;                                   /* поверх круглої мапи */
+  width: 456px; height: 456px; margin: -228px 0 0 -228px;   /* орбіта вміщується в 480px */
+  background: url("photo_2026-12-12_19-35-59.jpg") 50% 6px / 60px auto no-repeat;
+  mix-blend-mode: multiply;                     /* прибирає білий фон у jpg */
+  filter: drop-shadow(0 4px 4px rgba(27, 42, 71, .3));
+  animation-duration: 14s;
+}
+@media (max-width: 760px) {
+  .hero-map-decor::after { width: 360px; height: 360px; margin: -180px 0 0 -180px; background-size: 48px auto; }
+}
