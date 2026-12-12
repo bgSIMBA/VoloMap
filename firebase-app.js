@@ -3,7 +3,7 @@
 import { auth, db } from "./firebase-config.js";
 import {
   collection, doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch,
-  query, where, onSnapshot, serverTimestamp
+  query, where, onSnapshot, serverTimestamp, increment
 } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
 import {
   createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged,
@@ -13,8 +13,83 @@ import {
 const googleProvider = new GoogleAuthProvider();
 
 let isCreatingAccount = false;
-let unsubProfile = null, unsubApps = null, unsubOrgInit = null, unsubOrgApps = null;
+let unsubProfile = null, unsubApps = null, unsubRefs = null, unsubOrgInit = null, unsubOrgApps = null;
 let orgActive = false;
+
+// ------------------------------------------------------------------
+// Бонус за реєстрацію (+20) та реферальна програма (+50 тому, хто запросив)
+// ------------------------------------------------------------------
+const WELCOME_BONUS = 20;
+const REFERRAL_BONUS = 50;
+
+function getStoredRef() {
+  try { return localStorage.getItem("volo_ref") || ""; } catch (e) { return ""; }
+}
+function clearStoredRef() {
+  try { localStorage.removeItem("volo_ref"); } catch (e) { /* ignore */ }
+}
+function shortPublicName(p) {
+  const n = String(p.name || "").trim();
+  const s = String(p.surname || "").trim();
+  return ((n + (s ? " " + s[0].toUpperCase() + "." : "")).trim() || "Волонтер").slice(0, 40);
+}
+
+// Створює профіль, нараховує +20 і (якщо є валідний код запрошення) +50 запрошувачу — одним атомарним записом.
+// Усі суми жорстко перевіряються правилами Firestore, тож підробити їх з консолі не можна.
+async function createProfileWithBonuses(user, profile) {
+  const refCode = getStoredRef();
+  const base = {
+    ...profile,
+    uid: user.uid,
+    email: user.email || profile.email || "",
+    role: "volunteer",
+    bonus: WELCOME_BONUS,
+    lifetimeEarned: WELCOME_BONUS,
+    hours: 0,
+    banned: false,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  };
+
+  const build = (withRef) => {
+    const batch = writeBatch(db);
+    batch.set(doc(db, "users", user.uid), base);
+    batch.set(doc(db, "bonusTransactions", "welcome_" + user.uid), {
+      userId: user.uid, amount: WELCOME_BONUS, type: "registration",
+      reason: "Бонус за реєстрацію", by: user.uid, createdAt: serverTimestamp()
+    });
+    if (withRef) {
+      const name = shortPublicName(profile);
+      batch.set(doc(db, "referrals", user.uid), {
+        inviterId: refCode, inviteeId: user.uid, inviteeName: name, createdAt: serverTimestamp()
+      });
+      batch.update(doc(db, "users", refCode), {
+        bonus: increment(REFERRAL_BONUS), lifetimeEarned: increment(REFERRAL_BONUS)
+      });
+      batch.set(doc(db, "bonusTransactions", "ref_" + user.uid), {
+        userId: refCode, amount: REFERRAL_BONUS, type: "referral",
+        reason: `Запрошений друг зареєструвався (${name})`, by: user.uid, createdAt: serverTimestamp()
+      });
+    }
+    return batch;
+  };
+
+  try {
+    if (refCode && refCode !== user.uid && /^[A-Za-z0-9]{20,40}$/.test(refCode)) {
+      try {
+        await build(true).commit();
+        return { referred: true };
+      } catch (e) {
+        // код недійсний (такого користувача немає) — реєструємо без запрошення, але з бонусом +20
+        console.warn("Реферальний код не прийнято, реєстрація без нього:", e.code || e.message);
+      }
+    }
+    await build(false).commit();
+    return { referred: false };
+  } finally {
+    clearStoredRef();
+  }
+}
 
 // ------------------------------------------------------------------
 // Профіль
@@ -25,7 +100,7 @@ async function getUserProfile(firebaseUser) {
   if (snap.exists()) {
     return { uid: firebaseUser.uid, ...snap.data(), email: firebaseUser.email || "" };
   }
-  // перший вхід (наприклад через Google) — створюємо профіль волонтера
+  // перший вхід (наприклад через Google) — створюємо профіль волонтера (+20 бонусів, +50 тому, хто запросив)
   const parts = (firebaseUser.displayName || "").trim().split(/\s+/);
   const profile = {
     uid: firebaseUser.uid,
@@ -36,14 +111,10 @@ async function getUserProfile(firebaseUser) {
     city: "",
     bio: "",
     role: "volunteer",
-    organizerStatus: "none",
-    bonus: 0,
-    lifetimeEarned: 0,
-    hours: 0,
-    banned: false
+    organizerStatus: "none"
   };
-  await setDoc(ref, { ...profile, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
-  return profile;
+  await createProfileWithBonuses(firebaseUser, profile);
+  return { ...profile, bonus: WELCOME_BONUS, lifetimeEarned: WELCOME_BONUS, hours: 0, banned: false, justRegistered: true };
 }
 
 // щоб два паралельні виклики не створювали профіль двічі
@@ -86,6 +157,7 @@ function startOrg(uid) {
 function stopAll() {
   if (unsubProfile) { unsubProfile(); unsubProfile = null; }
   if (unsubApps) { unsubApps(); unsubApps = null; }
+  if (unsubRefs) { unsubRefs(); unsubRefs = null; }
   stopOrg();
 }
 
@@ -106,6 +178,13 @@ function startListeners(fu) {
     query(collection(db, "applications"), where("userId", "==", fu.uid)),
     (s) => { window.setUserApplications(s.docs.map((d) => ({ docId: d.id, ...d.data() }))); },
     (e) => console.error("Мої заявки:", e)
+  );
+
+  // запрошені мною друзі (для лічильника в кабінеті)
+  unsubRefs = onSnapshot(
+    query(collection(db, "referrals"), where("inviterId", "==", fu.uid)),
+    (s) => { if (window.setReferrals) window.setReferrals(s.docs.map((d) => ({ docId: d.id, ...d.data() }))); },
+    (e) => console.error("Запрошені:", e)
   );
 }
 
@@ -148,6 +227,7 @@ onAuthStateChanged(auth, async (fu) => {
     stopAll();
     window.setAuthenticatedUser(null);
     window.setUserApplications([]);
+    if (window.setReferrals) window.setReferrals([]);
   }
 });
 
@@ -158,15 +238,17 @@ window.firebaseRegister = async (profile, password) => {
   isCreatingAccount = true;
   try {
     const cred = await createUserWithEmailAndPassword(auth, profile.email, password);
-    await setDoc(doc(db, "users", cred.user.uid), {
+    await createProfileWithBonuses(cred.user, profile);     // +20 бонусів (+50 тому, хто запросив)
+    startListeners(cred.user);
+    return {
       ...profile,
       uid: cred.user.uid,
       email: cred.user.email,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp()
-    });
-    startListeners(cred.user);
-    return { ...profile, uid: cred.user.uid, email: cred.user.email };
+      bonus: WELCOME_BONUS,
+      lifetimeEarned: WELCOME_BONUS,
+      hours: 0,
+      banned: false
+    };
   } finally {
     isCreatingAccount = false;
   }
