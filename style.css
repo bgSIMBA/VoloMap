@@ -1720,7 +1720,7 @@ body::after {
 .bg-layer::after  { width: 560px; height: 560px; right: 0; top: 52%; background: radial-gradient(circle, rgba(245, 184, 46, .32), transparent 70%); animation-delay: -9s; }
 @keyframes drift { to { translate: 140px 90px; scale: 1.15; } }
 
-/* --- фон: паралакс кіл при прокрутці (--sy ставить effects.js) --- */
+/* --- фон: паралакс кіл при прокрутці (--sy ставить index.js) --- */
 .bg-layer .circle, .bg-layer .dashed { transform: translateY(calc(var(--sy, 0) * var(--k, .06) * -1px)); }
 .bg-layer .circle:nth-child(odd)  { --k: .10; }
 .bg-layer .circle:nth-child(3n)   { --k: .04; }
@@ -1729,13 +1729,12 @@ body::after {
 /* --- бульбашки: жовті (як прапор) --- */
 .bubbles i.y { color: rgba(245, 184, 46, .5); }
 
-/* --- мапа в hero: обертове кільце з «супутником» --- */
+/* --- мапа в hero: обертове кільце з «супутником» (літачок — розділ 33) --- */
 .hero-map-decor::before, .hero-map-decor::after {
   content: ""; position: absolute; left: 46%; top: 50%; z-index: 0; border-radius: 50%; pointer-events: none;
   width: 440px; height: 440px; margin: -220px 0 0 -220px;
 }
 .hero-map-decor::before { border: 2px dashed rgba(234, 86, 64, .5); animation: spin 30s linear infinite; }
-.hero-map-decor::after  { background: radial-gradient(circle at 50% 0, var(--primary) 0 6px, transparent 7px); animation: spin 8s linear infinite; }
 @media (max-width: 760px) {
   .hero-map-decor::before, .hero-map-decor::after { left: 50%; width: 336px; height: 336px; margin: -168px 0 0 -168px; }
 }
@@ -1795,7 +1794,7 @@ body::after {
 
 
 /* ==========================================================================
-   29. НОВИЙ ШРИФТ СТРІЧКИ
+   29. ШРИФТ СТРІЧКИ
    Інші варіанти замість 'Unbounded': 'Comfortaa' або 'Montserrat Alternates'
    ========================================================================== */
 .ticker { font-family: 'Unbounded', 'Nunito', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: .01em; text-shadow: none; }
@@ -1856,42 +1855,40 @@ body::after {
 
 
 /* ==========================================================================
-   31. ЛІТАЧОК ЗАМІСТЬ КРАПКИ НА МАПІ (hero)
+   33. ЛІТАЧОК НА ОРБІТІ НАВКОЛО МАПИ (виправлена версія)
+   Раніше літачок не показувався: шукався неіснуючий plane.png, орбіта (520px)
+   була більша за блок мапи (480px) і обрізалась, а шар лежав під мапою.
+   Змінити розмір: --plane. Орбіта: --orbit (має бути менша за 480px).
+   Файл картинки: photo_2026-12-12_19-35-59.jpg (корінь репозиторію).
    ========================================================================== */
-.hero-map-decor::after {
-  width: 476px; height: 476px; margin: -238px 0 0 -238px;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g fill='%23ea5640' stroke='white' stroke-width='2.5' stroke-linejoin='round'><path d='M6 32Q6 27 12 27H50Q62 27 62 32Q62 37 50 37H12Q6 37 6 32Z'/><path d='M34 27L22 6H31L52 27Z'/><path d='M34 37L22 58H31L52 37Z'/><path d='M12 27L5 15H12L20 27Z'/><path d='M12 37L5 49H12L20 37Z'/></g></svg>") 50% 0 / 38px 38px no-repeat;
-  filter: drop-shadow(0 3px 3px rgba(27, 42, 71, .3));
-  animation-duration: 12s;
-}
-@media (max-width: 760px) {
-  .hero-map-decor::after { width: 372px; height: 372px; margin: -186px 0 0 -186px; }
+.hero-map-decor {
+  --orbit: 456px;
+  --plane: 60px;
 }
 
+.hero-map-decor::before {
+  width: var(--orbit); height: var(--orbit);
+  margin: calc(var(--orbit) / -2) 0 0 calc(var(--orbit) / -2);
+  border: 2px dashed rgba(234, 86, 64, .5);
+  background: none;
+  animation: orbitSpin 30s linear infinite;
+}
 
-/* ==========================================================================
-   32. ЛІТАЧОК ІЗ КАРТИНКИ plane.png ЗАМІСТЬ КРАПКИ НА МАПІ
-   ========================================================================== */
 .hero-map-decor::after {
-  width: 520px; height: 520px; margin: -260px 0 0 -260px;
-  background: url("plane.png") 50% 16px / 84px auto no-repeat;
-  filter: drop-shadow(0 4px 4px rgba(27, 42, 71, .3));
-  animation-duration: 14s;
-}
-@media (max-width: 760px) {
-  .hero-map-decor::after { width: 416px; height: 416px; margin: -208px 0 0 -208px; }
-}
-/* ==========================================================================
-   33. ЛІТАЧОК: ПРАВИЛЬНА КАРТИНКА, ПОВЕРХ МАПИ, У МЕЖАХ БЛОКУ
-   ========================================================================== */
-.hero-map-decor::after {
-  z-index: 2;                                   /* поверх круглої мапи */
-  width: 456px; height: 456px; margin: -228px 0 0 -228px;   /* орбіта вміщується в 480px */
-  background: url("photo_2026-12-12_19-35-59.jpg") 50% 6px / 60px auto no-repeat;
+  z-index: 8;                                   /* поверх круглої мапи */
+  width: var(--orbit); height: var(--orbit);
+  margin: calc(var(--orbit) / -2) 0 0 calc(var(--orbit) / -2);
+  border-radius: 0;
+  background: url("photo_2026-12-12_19-35-59.jpg") 50% 4px / var(--plane) auto no-repeat;
   mix-blend-mode: multiply;                     /* прибирає білий фон у jpg */
   filter: drop-shadow(0 4px 4px rgba(27, 42, 71, .3));
-  animation-duration: 14s;
+  animation: orbitSpin 14s linear infinite;
 }
+
+@keyframes orbitSpin { to { transform: rotate(360deg); } }
+.hero-map-decor:hover::after { animation-duration: 7s; }
+
 @media (max-width: 760px) {
-  .hero-map-decor::after { width: 360px; height: 360px; margin: -180px 0 0 -180px; background-size: 48px auto; }
+  .hero-map-decor { --orbit: 360px; --plane: 48px; }
+  .hero-map-decor::before, .hero-map-decor::after { left: 50%; width: var(--orbit); height: var(--orbit); margin: calc(var(--orbit) / -2) 0 0 calc(var(--orbit) / -2); }
 }
