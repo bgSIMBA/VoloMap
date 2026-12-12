@@ -352,3 +352,133 @@
   resize();
   frame();
 })();
+
+
+/* ---------- Цікавинки на кожній вкладці ---------- */
+(function () {
+  'use strict';
+  function $(s) { return document.querySelector(s); }
+  function el(tag, cls, html) { var e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; }
+
+  /* ГОЛОВНА: стікери на мапі рухаються слідом за курсором */
+  var hero = $('.hero-map-decor');
+  if (hero) {
+    var items = hero.querySelectorAll('.badge-pop, .glass');
+    hero.addEventListener('mousemove', function (e) {
+      var r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      items.forEach(function (it, i) {
+        var d = 10 + (i % 3) * 8;
+        it.style.transform = 'translate(' + (-x * d).toFixed(1) + 'px,' + (-y * d).toFixed(1) + 'px)';
+      });
+    });
+    hero.addEventListener('mouseleave', function () { items.forEach(function (it) { it.style.transform = ''; }); });
+  }
+
+  /* МАПА: кнопка «Біля мене» */
+  var bar = $('.filters-toolbar');
+  if (bar) {
+    var near = el('button', 'btn-outline near-me', '📍 Біля мене'), me;
+    near.type = 'button';
+    near.onclick = function () {
+      if (!navigator.geolocation || typeof leafletMap === 'undefined' || !leafletMap) { alert('Геолокація недоступна'); return; }
+      near.textContent = '⏳ Шукаю…';
+      leafletMap.once('locationfound', function (e) {
+        near.textContent = '📍 Біля мене';
+        if (me) me.remove();
+        me = L.marker(e.latlng, { icon: L.divIcon({ className: 'me-wrap', html: '<i class="me-pulse"></i>', iconSize: [18, 18] }) }).addTo(leafletMap);
+      });
+      leafletMap.once('locationerror', function () {
+        near.textContent = '📍 Біля мене';
+        alert('Не вдалося визначити місце. Дозвольте доступ до геолокації в браузері.');
+      });
+      leafletMap.locate({ setView: true, maxZoom: 14 });
+    };
+    bar.appendChild(near);
+  }
+
+  /* БОНУСИ: калькулятор (10 б. × години × складність, 1 бонус = 1 грн) */
+  var grid = document.getElementById('discounts-public-grid');
+  if (grid && grid.previousElementSibling) {
+    var calc = el('div', 'h-card calc',
+      '<div><b class="calc__t">🧮 Скільки бонусів я отримаю?</b><label class="calc__r">Годин волонтерства: <b id="calc-h">3</b><input type="range" id="calc-range" min="1" max="12" value="3"></label></div>' +
+      '<div class="calc__d"><button type="button" data-m="1" class="on">Легко ×1</button><button type="button" data-m="1.5">Середньо ×1.5</button><button type="button" data-m="2">Складно ×2</button></div>' +
+      '<div class="calc__out"><b id="calc-b">30</b><span>бонусів ≈ <i id="calc-uah" style="font-style:normal">30</i> ₴ знижки</span></div>');
+    grid.parentNode.insertBefore(calc, grid.previousElementSibling);
+    var mult = 1, range = calc.querySelector('#calc-range');
+    var upd = function () {
+      var n = Math.round(10 * range.value * mult), b = calc.querySelector('#calc-b');
+      calc.querySelector('#calc-h').textContent = range.value;
+      b.textContent = n;
+      calc.querySelector('#calc-uah').textContent = n;
+      b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    };
+    range.addEventListener('input', upd);
+    calc.querySelectorAll('.calc__d button').forEach(function (b) {
+      b.onclick = function () {
+        calc.querySelectorAll('.calc__d button').forEach(function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+        mult = parseFloat(b.dataset.m);
+        upd();
+      };
+    });
+  }
+
+  /* КАБІНЕТ: думка дня */
+  var menu = $('.cab-nav-menu');
+  if (menu) {
+    var Q = ['Маленька допомога сьогодні — велика зміна завтра.', 'Добро не потребує причини, лише рук.', 'Одна година твого часу може змінити чийсь день.',
+      'Разом ми сильніші, ніж здається.', 'Найкращий час допомогти — зараз.', 'Турбота починається з уваги до людей поруч.', 'Кожна ініціатива починається з однієї людини.'];
+    menu.parentNode.appendChild(el('div', 'quote-day', '<small>💡 Думка дня</small><p>' + Q[Math.floor(Date.now() / 864e5) % Q.length] + '</p>'));
+  }
+
+  /* СПОНСОРИ: печатка з текстом по колу */
+  var seal = $('#screen-sponsors .sponsors-layout > div:first-child > div:nth-child(2)');
+  if (seal) {
+    seal.classList.add('seal-wrap');
+    seal.innerHTML = '<svg viewBox="0 0 120 120"><defs><path id="sealp" d="M60,60 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0"/></defs><text><textPath href="#sealp" textLength="290">ДЯКУЄМО • ЗА ПІДТРИМКУ •</textPath></text></svg><span>♥</span>';
+  }
+
+  /* ПРО НАС: числа «рахуються» при появі */
+  if ('IntersectionObserver' in window) {
+    var cio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var b = e.target, raw = b.__raw || (b.__raw = b.textContent), to = parseInt(raw.replace(/\D/g, ''), 10), t0 = null;
+        var tail = raw.replace(/[\d\s\u00A0]/g, '');
+        (function step(ts) {
+          t0 = t0 || ts;
+          var p = Math.min((ts - t0) / 1200, 1), v = Math.round(to * (1 - Math.pow(1 - p, 3)));
+          b.textContent = (p < 1 ? v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') + tail : raw);
+          if (p < 1) requestAnimationFrame(step);
+        })(performance.now());
+      });
+    }, { threshold: .6 });
+    document.querySelectorAll('#screen-about .values-cards-row > div:last-child b').forEach(function (b) { cio.observe(b); });
+  }
+
+  /* РЕЄСТРАЦІЯ: надійність пароля */
+  var pw = document.getElementById('reg-password');
+  if (pw) {
+    var meter = el('div', 'pw-meter', '<span></span><span></span><span></span><span></span><em></em>');
+    pw.parentNode.appendChild(meter);
+    var L_ = ['', 'Слабкий', 'Середній', 'Хороший', 'Надійний'];
+    pw.addEventListener('input', function () {
+      var v = pw.value, s = 0;
+      if (v.length >= 6) s++;
+      if (v.length >= 10) s++;
+      if (/\p{Ll}/u.test(v) && /\p{Lu}/u.test(v)) s++;
+      if (/\d/.test(v) && /[^\p{L}\d\s]/u.test(v)) s++;
+      meter.dataset.s = v ? s : 0;
+      meter.querySelector('em').textContent = v ? L_[s] || 'Короткий' : '';
+    });
+  }
+
+  /* КОНТАКТИ: лічильник символів */
+  var ta = $('#screen-contact textarea');
+  if (ta) {
+    ta.maxLength = 500;
+    var cc = el('small', 'char-count', '0 / 500');
+    ta.parentNode.appendChild(cc);
+    ta.addEventListener('input', function () { cc.textContent = ta.value.length + ' / 500'; });
+  }
+})();
