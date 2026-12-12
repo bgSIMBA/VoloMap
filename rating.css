@@ -44,3 +44,33 @@
 .lb-note { margin-top: 14px; font-size: 12px; color: var(--gray-muted); line-height: 1.5; }
 #leaderboard-board .empty-state { flex: 1; }
 @media (max-width: 760px) { .lb-filters { justify-content: flex-start; } }
+
+/* ==========================================================================
+   Реферальна програма та сповіщення
+   ========================================================================== */
+.ref-card {
+  margin: 0 0 30px; padding: 22px 24px; border-radius: var(--radius-md, 16px);
+  background: #fff; border: 1px solid var(--gray-border); box-shadow: var(--shadow-sm);
+}
+.ref-card__head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+.ref-card__head b { font-size: 18px; font-weight: 800; }
+.ref-card__head span { font-size: 13px; color: var(--gray-muted); line-height: 1.5; }
+.ref-card__row { display: flex; gap: 10px; flex-wrap: wrap; }
+.ref-card__row .input-volo { flex: 1; min-width: 220px; font-size: 13px; }
+.ref-card__stats { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 14px; font-size: 13px; color: var(--gray-muted); }
+.ref-card__stats b { color: var(--primary); font-size: 16px; }
+.ref-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.ref-item { display: flex; justify-content: space-between; padding: 8px 12px; border-radius: 10px; background: var(--gray-light); font-size: 13px; }
+.ref-item b { color: var(--badge-green-text); }
+.ref-note {
+  margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; background: #fff8e6;
+  color: #92400e; font-size: 13px; font-weight: 700; line-height: 1.45;
+}
+
+.toast {
+  position: fixed; left: 50%; bottom: 36px; z-index: 7000; max-width: 90vw;
+  padding: 14px 22px; border-radius: 14px; background: var(--dark); color: #fff;
+  font-size: 14px; font-weight: 700; box-shadow: var(--shadow-lg);
+  transform: translate(-50%, 30px); opacity: 0; transition: transform .35s ease, opacity .35s ease;
+}
+.toast--in { transform: translate(-50%, 0); opacity: 1; }
