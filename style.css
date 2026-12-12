@@ -1867,3 +1867,17 @@ body::after {
 @media (max-width: 760px) {
   .hero-map-decor::after { width: 372px; height: 372px; margin: -186px 0 0 -186px; }
 }
+
+
+/* ==========================================================================
+   32. ЛІТАЧОК ІЗ КАРТИНКИ plane.png ЗАМІСТЬ КРАПКИ НА МАПІ
+   ========================================================================== */
+.hero-map-decor::after {
+  width: 520px; height: 520px; margin: -260px 0 0 -260px;
+  background: url("plane.png") 50% 16px / 84px auto no-repeat;
+  filter: drop-shadow(0 4px 4px rgba(27, 42, 71, .3));
+  animation-duration: 14s;
+}
+@media (max-width: 760px) {
+  .hero-map-decor::after { width: 416px; height: 416px; margin: -208px 0 0 -208px; }
+}
