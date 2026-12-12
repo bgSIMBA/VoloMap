@@ -1853,3 +1853,17 @@ body::after {
 .pw-meter[data-s="3"] span:nth-child(-n+3) { background: #9ac93e; }
 .pw-meter[data-s="4"] span { background: var(--green); }
 .char-count { display: block; margin-top: 4px; font-size: 11px; color: var(--gray-muted); text-align: right; }
+
+
+/* ==========================================================================
+   31. ЛІТАЧОК ЗАМІСТЬ КРАПКИ НА МАПІ (hero)
+   ========================================================================== */
+.hero-map-decor::after {
+  width: 476px; height: 476px; margin: -238px 0 0 -238px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><g fill='%23ea5640' stroke='white' stroke-width='2.5' stroke-linejoin='round'><path d='M6 32Q6 27 12 27H50Q62 27 62 32Q62 37 50 37H12Q6 37 6 32Z'/><path d='M34 27L22 6H31L52 27Z'/><path d='M34 37L22 58H31L52 37Z'/><path d='M12 27L5 15H12L20 27Z'/><path d='M12 37L5 49H12L20 37Z'/></g></svg>") 50% 0 / 38px 38px no-repeat;
+  filter: drop-shadow(0 3px 3px rgba(27, 42, 71, .3));
+  animation-duration: 12s;
+}
+@media (max-width: 760px) {
+  .hero-map-decor::after { width: 372px; height: 372px; margin: -186px 0 0 -186px; }
+}
