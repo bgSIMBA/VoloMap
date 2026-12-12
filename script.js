@@ -338,31 +338,126 @@ function renderSponsors() {
   show('sponsors-empty', sponsors.length === 0);
 }
 
+// ==========================================
+// РЕФЕРАЛЬНА ПРОГРАМА (+50 бонусів за кожного, хто зареєструвався за твоїм посиланням)
+// ==========================================
+let myReferrals = [];
+
+function getReferralLink() {
+  const u = getCurrentUser();
+  if (!u || !u.uid) return '';
+  const base = location.origin + location.pathname.replace(/index\.html$/, '');
+  return `${base}?ref=${encodeURIComponent(u.uid)}`;
+}
+
+// Якщо людина прийшла за посиланням ?ref=... — запам'ятовуємо код до реєстрації
+function captureRefParam() {
+  try {
+    const url = new URL(window.location.href);
+    const code = url.searchParams.get('ref');
+    if (!code) return;
+    if (/^[A-Za-z0-9]{20,40}$/.test(code) && !getCurrentUser()) {
+      localStorage.setItem('volo_ref', code);
+    }
+    url.searchParams.delete('ref');
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+  } catch (e) { /* ignore */ }
+}
+
+function showToast(message) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = message;
+  document.body.appendChild(t);
+  requestAnimationFrame(() => t.classList.add('toast--in'));
+  setTimeout(() => { t.classList.remove('toast--in'); setTimeout(() => t.remove(), 400); }, 5000);
+}
+
 function copyReferralLink(btn) {
-  const user = getCurrentUser() || {};
-  const refLink = `https://volomap.ua/ref/${encodeURIComponent(user.uid || 'guest')}`;
+  const link = getReferralLink();
+  if (!link) {
+    alert('Увійдіть в акаунт, щоб отримати своє реферальне посилання.');
+    navigateTo('screen-login');
+    return;
+  }
 
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(refLink);
+    navigator.clipboard.writeText(link).catch(() => {});
   } else {
     const ta = document.createElement('textarea');
-    ta.value = refLink;
+    ta.value = link;
     document.body.appendChild(ta);
     ta.select();
     document.execCommand('copy');
     document.body.removeChild(ta);
   }
 
-  if (!btn.dataset.defaultText) btn.dataset.defaultText = btn.innerText;
-  const ogText = btn.dataset.defaultText;
-  btn.innerText = "Скопійовано ✓";
-  btn.style.borderColor = "var(--badge-green-text)";
-  btn.style.color = "var(--badge-green-text)";
-  setTimeout(() => {
-    btn.innerText = ogText;
-    btn.style.borderColor = "";
-    btn.style.color = "";
-  }, 2500);
+  if (btn) {
+    if (!btn.dataset.defaultText) btn.dataset.defaultText = btn.innerText;
+    const ogText = btn.dataset.defaultText;
+    btn.innerText = "Скопійовано ✓";
+    btn.style.borderColor = "var(--badge-green-text)";
+    btn.style.color = "var(--badge-green-text)";
+    setTimeout(() => { btn.innerText = ogText; btn.style.borderColor = ""; btn.style.color = ""; }, 2500);
+  }
+}
+
+function setReferrals(list) {
+  myReferrals = list.map(x => ({
+    id: x.docId,
+    name: x.inviteeName || 'Волонтер',
+    ts: (x.createdAt && x.createdAt.seconds) ? x.createdAt.seconds * 1000 : Date.now()
+  })).sort((a, b) => b.ts - a.ts);
+  updateReferralUI();
+}
+
+function updateReferralUI() {
+  const input = document.getElementById('ref-link-input');
+  if (input) input.value = getReferralLink() || 'Увійдіть, щоб отримати посилання';
+  setText('ref-count', myReferrals.length);
+  setText('ref-earned', myReferrals.length * 50);
+  const list = document.getElementById('ref-list');
+  if (list) {
+    list.innerHTML = myReferrals.slice(0, 5).map(r =>
+      `<div class="ref-item"><span>👤 ${esc(r.name)}</span><b>+50</b></div>`).join('');
+  }
+}
+
+// Картка з посиланням у вкладці «Бонуси» кабінету + підказка на сторінці реєстрації
+function initReferralUI() {
+  const pane = document.getElementById('cab-pane-bonuses');
+  if (pane && !document.getElementById('ref-card')) {
+    const card = document.createElement('div');
+    card.id = 'ref-card';
+    card.className = 'ref-card';
+    card.innerHTML = `
+      <div class="ref-card__head">
+        <b>👥 Запроси друга — +50 бонусів</b>
+        <span>За кожного, хто зареєструється за твоїм посиланням, ти отримуєш +50 бонусів, а друг — +20 за реєстрацію.</span>
+      </div>
+      <div class="ref-card__row">
+        <input type="text" id="ref-link-input" class="input-volo" readonly value="">
+        <button type="button" class="btn-coral" onclick="copyReferralLink(this)">Скопіювати</button>
+      </div>
+      <div class="ref-card__stats">
+        <span>Запрошено: <b id="ref-count">0</b></span>
+        <span>Зароблено: <b id="ref-earned">0</b> бонусів</span>
+      </div>
+      <div class="ref-list" id="ref-list"></div>`;
+    const anchor = pane.querySelector('.bonus-split');
+    if (anchor) anchor.insertAdjacentElement('afterend', card);
+    else pane.appendChild(card);
+  }
+
+  const form = document.getElementById('register-form');
+  if (form && !document.getElementById('ref-invite-note') && localStorage.getItem('volo_ref')) {
+    const note = document.createElement('div');
+    note.id = 'ref-invite-note';
+    note.className = 'ref-note';
+    note.textContent = '🎁 Вас запросив друг! Після реєстрації ви отримаєте +20 бонусів, а він — +50.';
+    form.parentNode.insertBefore(note, form);
+  }
+  updateReferralUI();
 }
 
 // ==========================================
@@ -381,6 +476,7 @@ function setAuthenticatedUser(user) {
   updateProfileDisplay();
   updateBonusUI(user);
   updateAuthButtons(user);
+  updateReferralUI();
 
   if (!user && document.getElementById('screen-cabinet').classList.contains('active')) {
     navigateTo('screen-login');
@@ -422,7 +518,9 @@ function updateRoleUI(user) {
 }
 
 function init() {
+  captureRefParam();
   initRatingFeature();
+  initReferralUI();
   updateProfileDisplay();
   updateBonusUI(getCurrentUser());
   updateAuthButtons(getCurrentUser());
@@ -1631,6 +1729,9 @@ async function handleRegistration(e) {
   try {
     const savedProfile = await window.firebaseRegister(profile, password);
     setAuthenticatedUser(savedProfile);
+    const note = document.getElementById('ref-invite-note');
+    if (note) note.remove();
+    showToast('🎁 Вітаємо! Вам нараховано 20 бонусів за реєстрацію');
     form.reset();
     navigateTo('screen-cabinet');
   } catch (error) {
@@ -1671,8 +1772,12 @@ async function handleLogin(e) {
 async function handleGoogleLogin() {
   if (!window.firebaseGoogleLogin) { showAuthMessage('login', 'Firebase ще завантажується. Оновіть сторінку та спробуйте ще раз.'); return; }
   try {
-    const profile = await window.firebaseGoogleLogin();
+    const result = await window.firebaseGoogleLogin();
+    const justRegistered = !!(result && result.justRegistered);
+    const profile = Object.assign({}, result);
+    delete profile.justRegistered;
     setAuthenticatedUser(profile);
+    if (justRegistered) showToast('🎁 Вітаємо! Вам нараховано 20 бонусів за реєстрацію');
     navigateTo('screen-cabinet');
   } catch (error) {
     console.error('Помилка входу через Google:', error);
