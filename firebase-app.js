@@ -2,7 +2,7 @@
 // Підключається в index.html:  <script type="module" src="firebase-app.js"></script>
 import { auth, db } from "./firebase-config.js";
 import {
-  collection, doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch,
+  collection, doc, addDoc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch,
   query, where, onSnapshot, serverTimestamp, increment
 } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
 import {
@@ -367,3 +367,22 @@ window.firebaseRateCompleted = async ({ appId, userId, volunteerName, hours, rat
 //   const res = await httpsCallable(functions, "redeemDiscount")({ discountId });
 //   return res.data;   // { ok: true, code: "VM-XXXXXX" }
 // };
+
+
+// ------------------------------------------------------------------
+// Звернення з сайту (зв'язок, заявка спонсора, підписка): видно лише адміну
+// ------------------------------------------------------------------
+window.firebaseSaveMessage = async (m) => {
+  const cut = (v, n) => String(v || "").slice(0, n);
+  await addDoc(collection(db, "messages"), {
+    type: m.type,
+    name: cut(m.name, 100),
+    org: cut(m.org, 150),
+    contact: cut(m.contact, 150),
+    email: cut(m.email, 120),
+    subject: cut(m.subject, 150),
+    message: cut(m.message, 3000),
+    status: "new",
+    createdAt: serverTimestamp()
+  });
+};
