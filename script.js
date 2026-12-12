@@ -519,6 +519,7 @@ function updateRoleUI(user) {
 
 function init() {
   captureRefParam();
+  initContactForms();
   initRatingFeature();
   initReferralUI();
   updateProfileDisplay();
@@ -1852,35 +1853,166 @@ async function saveProfileSettings(e) {
 // ==========================================
 // КОНТАКТНА ФОРМА ТА МОДАЛЬНІ ВІКНА
 // ==========================================
-function handleContactSubmit(e) {
-  e.preventDefault();
-  const btn = e.target.querySelector('button[type="submit"]');
-  const ogText = btn.innerText;
-  btn.innerText = "Надіслано ✓";
-  btn.style.background = "var(--badge-green-text)";
-  setTimeout(() => {
-    e.target.reset();
-    btn.innerText = ogText;
-    btn.style.background = "var(--primary)";
-  }, 3000);
-}
-
 function openHowItWorksModal() { document.getElementById('modalHowItWorks').classList.add('open'); }
 function closeHowItWorksModal() { document.getElementById('modalHowItWorks').classList.remove('open'); }
 function openSponsorModal() { document.getElementById('modalSponsor').classList.add('open'); }
 function closeSponsorModal() { document.getElementById('modalSponsor').classList.remove('open'); }
 
+// ==========================================
+// ЗВЕРНЕННЯ: зв'язок, заявка спонсора, підписка
+// Зберігаються в базі (видно в адмін-панелі, вкладка «Звернення»)
+// і дублюються листом на пошту SITE_EMAIL.
+// ==========================================
+const SITE_EMAIL = 'volomapp@gmail.com';
+const FORMSUBMIT_URL = 'https://formsubmit.co/ajax/' + SITE_EMAIL;
+
+function looksLikeEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim()); }
+
+async function sendEmailNotification(subject, fields) {
+  const res = await fetch(FORMSUBMIT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(Object.assign({ _subject: subject, _template: 'table', _captcha: 'false' }, fields))
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || String(data.success) === 'false') throw new Error(data.message || 'Лист не надіслано');
+  return data;
+}
+
+// зберігаємо в базу + шлемо лист; успіх, якщо спрацювало хоча б одне
+async function submitSiteMessage(payload, emailSubject, emailFields) {
+  const jobs = [
+    window.firebaseSaveMessage ? window.firebaseSaveMessage(payload) : Promise.reject(new Error('Firebase ще завантажується'))
+  ];
+  if (emailSubject) jobs.push(sendEmailNotification(emailSubject, emailFields));
+  const results = await Promise.allSettled(jobs);
+  results.forEach(r => { if (r.status === 'rejected') console.warn('Звернення:', r.reason); });
+  if (!results.some(r => r.status === 'fulfilled')) throw results[0].reason;
+}
+
+function isHoneypotFilled(form) {
+  const hp = form.querySelector('input[name="website"]');
+  return !!(hp && hp.value.trim());
+}
+
+async function runSiteSubmit(form, payload, emailSubject, emailFields, okLabel, after) {
+  const btn = form.querySelector('button[type="submit"]');
+  const og = btn.innerText;
+  btn.disabled = true;
+  btn.innerText = 'Надсилання...';
+
+  if (isHoneypotFilled(form)) {            // бот: вдаємо успіх, нічого не зберігаємо
+    btn.disabled = false; btn.innerText = og; form.reset(); if (after) after();
+    return;
+  }
+  try {
+    await submitSiteMessage(payload, emailSubject, emailFields);
+    btn.innerText = okLabel;
+    btn.style.background = 'var(--badge-green-text)';
+    showToast('✅ Дякуємо! Ми отримали ваше звернення');
+    setTimeout(() => {
+      form.reset();
+      btn.disabled = false;
+      btn.innerText = og;
+      btn.style.background = '';
+      if (after) after();
+    }, 2500);
+  } catch (err) {
+    console.error(err);
+    btn.disabled = false;
+    btn.innerText = og;
+    showToast('❌ Не вдалося надіслати. Спробуйте ще раз або напишіть на ' + SITE_EMAIL);
+  }
+}
+
+function handleContactSubmit(e) {
+  e.preventDefault();
+  const form = e.target;
+  const f = form.querySelectorAll('input:not([name="website"]), select, textarea');
+  const name = f[0].value.trim();
+  const email = f[1].value.trim();
+  const subject = f[2].value.trim();
+  const message = f[3].value.trim();
+  runSiteSubmit(
+    form,
+    { type: 'contact', name, org: '', contact: email, email, subject, message },
+    `VOLOMAP: повідомлення — ${subject}`,
+    { 'Тип': 'Зв’язок із нами', 'Ім’я': name, 'email': email, 'Тема': subject, 'Повідомлення': message },
+    'Надіслано ✓'
+  );
+}
+
 function handleSponsorSubmit(e) {
   e.preventDefault();
-  const btn = e.target.querySelector('button[type="submit"]');
-  btn.innerText = "Запит надіслано ✓";
-  btn.style.background = "var(--badge-green-text)";
-  setTimeout(() => {
-    closeSponsorModal();
-    btn.innerText = "Надіслати запит →";
-    btn.style.background = "var(--primary)";
-    e.target.reset();
-  }, 2000);
+  const form = e.target;
+  const f = form.querySelectorAll('input:not([name="website"]), select, textarea');
+  const org = f[0].value.trim();
+  const person = f[1].value.trim();
+  const contact = f[2].value.trim();
+  const format = f[3].value.trim();
+  const email = looksLikeEmail(contact) ? contact : '';
+  const fields = { 'Тип': 'Заявка спонсора', 'Компанія / організація': org, 'Контактна особа': person, 'Контакт (телефон або email)': contact, 'Формат підтримки': format };
+  if (email) fields.email = email;
+  runSiteSubmit(
+    form,
+    { type: 'sponsor', name: person, org, contact, email, subject: format, message: '' },
+    `VOLOMAP: заявка спонсора — ${org}`,
+    fields,
+    'Запит надіслано ✓',
+    closeSponsorModal
+  );
+}
+
+async function handleNewsletterSubmit(e) {
+  e.preventDefault();
+  const form = e.target;
+  const input = form.querySelector('input[type="email"]');
+  const btn = form.querySelector('button');
+  const email = input.value.trim();
+  if (!looksLikeEmail(email)) { showToast('Введіть коректний email'); return; }
+  if (isHoneypotFilled(form)) { form.reset(); return; }
+  btn.disabled = true;
+  try {
+    await submitSiteMessage({ type: 'subscribe', name: '', org: '', contact: email, email, subject: 'Підписка на новини', message: '' });
+    showToast('✅ Дякуємо! Ви підписані на новини');
+    form.reset();
+  } catch (err) {
+    console.error(err);
+    showToast('❌ Не вдалося підписатися. Спробуйте пізніше.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// єдина адреса для зв'язку скрізь на сайті + захисне приховане поле від ботів
+function initContactForms() {
+  document.querySelectorAll('.contact-info-card b').forEach(b => {
+    if (b.textContent.indexOf('@') !== -1) {
+      b.innerHTML = `<a href="mailto:${SITE_EMAIL}" style="color: inherit;">${SITE_EMAIL}</a>`;
+    }
+  });
+  const links = document.querySelector('.footer-links');
+  if (links && !links.querySelector('.footer-mail')) {
+    const a = document.createElement('a');
+    a.className = 'footer-mail';
+    a.href = 'mailto:' + SITE_EMAIL;
+    a.textContent = SITE_EMAIL;
+    links.appendChild(a);
+  }
+
+  ['#screen-contact form', '#modalSponsor form', '.newsletter__form'].forEach(sel => {
+    const form = document.querySelector(sel);
+    if (form && !form.querySelector('input[name="website"]')) {
+      const wrap = document.createElement('div');
+      wrap.className = 'hp-wrap';
+      wrap.setAttribute('aria-hidden', 'true');
+      wrap.innerHTML = '<input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off">';
+      form.appendChild(wrap);
+    }
+  });
+
+  const nf = document.querySelector('.newsletter__form');
+  if (nf) nf.onsubmit = handleNewsletterSubmit;
 }
 
 init();
