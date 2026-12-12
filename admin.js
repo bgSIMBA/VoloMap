@@ -127,6 +127,12 @@ function startWatching() {
       .sort((a, b) => ((Number(a.order) || 0) - (Number(b.order) || 0)) || String(a.name || '').localeCompare(String(b.name || ''), 'uk'));
     renderSponsors();
   }, (err) => watchError('sponsors-body', 6, 'спонсорів', err)));
+
+  unsubs.push(onSnapshot(collection(db, "messages"), (snap) => {
+    allMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0));
+    renderMessages();
+  }, (err) => watchError('messages-body', 7, 'звернення', err)));
 }
 
 function stopWatching() {
@@ -141,7 +147,7 @@ document.querySelectorAll('.admin-tabs button').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.admin-tabs button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    ['users', 'apps', 'discounts', 'sponsors', 'tools'].forEach(t => {
+    ['users', 'apps', 'discounts', 'sponsors', 'messages', 'tools'].forEach(t => {
       $('pane-' + t).style.display = (t === btn.dataset.tab) ? 'block' : 'none';
     });
   });
@@ -896,5 +902,78 @@ $('seed-ds-btn').addEventListener('click', async () => {
     console.error(err);
     msg.style.color = '#b91c1c';
     msg.textContent = 'Помилка: ' + (err.code || err.message);
+  }
+});
+
+
+// ------------------------------------------------------------------
+// ЗВЕРНЕННЯ З САЙТУ (зв'язок, заявки спонсорів, підписки)
+// ------------------------------------------------------------------
+let allMessages = [];
+const MSG_TYPES = { contact: "Зв'язок", sponsor: 'Спонсор', subscribe: 'Підписка' };
+
+function renderMessages() {
+  const fs = $('msg-filter-status').value;
+  const ft = $('msg-filter-type').value;
+
+  const newCount = allMessages.filter(m => m.status !== 'done').length;
+  $('tab-messages').textContent = newCount ? `Звернення (${newCount})` : 'Звернення';
+
+  const list = allMessages.filter(m => {
+    if (fs === 'new' && m.status === 'done') return false;
+    if (fs === 'done' && m.status !== 'done') return false;
+    if (ft !== 'all' && m.type !== ft) return false;
+    return true;
+  });
+
+  $('messages-body').innerHTML = list.map(m => {
+    const isDone = m.status === 'done';
+    const date = (m.createdAt && m.createdAt.seconds)
+      ? new Date(m.createdAt.seconds * 1000).toLocaleString('uk-UA', { dateStyle: 'short', timeStyle: 'short' })
+      : '—';
+    const who = `<b>${esc(m.name || m.org || '—')}</b>${m.org && m.name ? `<br><small>${esc(m.org)}</small>` : ''}`;
+    const contact = m.email
+      ? `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>`
+      : esc(m.contact || '—');
+    const body = m.message
+      ? `<details><summary><b>${esc(m.subject || 'Без теми')}</b></summary><div style="white-space: pre-wrap; margin-top: 6px; max-width: 420px;">${esc(m.message)}</div></details>`
+      : `<b>${esc(m.subject || '—')}</b>`;
+    const reply = m.email
+      ? `<a class="btn-coral" href="mailto:${esc(m.email)}?subject=${encodeURIComponent('Відповідь: ' + (m.subject || 'VOLOMAP'))}">Відповісти</a>`
+      : '';
+    return `<tr>
+      <td style="white-space: nowrap;">${esc(date)}</td>
+      <td>${esc(MSG_TYPES[m.type] || m.type)}</td>
+      <td>${who}</td>
+      <td>${contact}</td>
+      <td>${body}</td>
+      <td><span class="app-status-badge ${isDone ? 'status-confirmed' : 'status-wait'}">${isDone ? 'Опрацьовано' : 'Нове'}</span></td>
+      <td>
+        ${reply}
+        <button class="btn-outline" data-a="toggle" data-id="${esc(m.id)}">${isDone ? 'Повернути в нові' : 'Опрацьовано ✓'}</button>
+        <button class="btn-outline" data-a="delete" data-id="${esc(m.id)}">Видалити</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center; padding:24px;">Звернень немає</td></tr>';
+}
+
+$('msg-filter-status').onchange = renderMessages;
+$('msg-filter-type').onchange = renderMessages;
+
+$('messages-body').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-a]');
+  if (!btn) return;
+  const m = allMessages.find(x => x.id === btn.dataset.id);
+  if (!m) return;
+  try {
+    if (btn.dataset.a === 'toggle') {
+      await updateDoc(doc(db, "messages", m.id), { status: m.status === 'done' ? 'new' : 'done' });
+    } else if (btn.dataset.a === 'delete') {
+      if (!confirm('Видалити це звернення назавжди?')) return;
+      await deleteDoc(doc(db, "messages", m.id));
+    }
+  } catch (err) {
+    console.error(err);
+    alert('Помилка: ' + (err.code || err.message));
   }
 });
