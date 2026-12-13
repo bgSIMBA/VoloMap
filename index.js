@@ -29,7 +29,7 @@
   }
   function fmt(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0'); }
 
-  var GLYPHS = ['♥︎', '✦', '●', '✿'];
+  var GLYPHS = ['✦', '✿', '★', '❀'];
   var COLORS = ['#ea5640', '#ff8c60', '#5a82c8', '#f5b82e'];
 
   /* ======================================================================
@@ -185,7 +185,7 @@
     if (reduce || calm) return;
     for (var i = 0; i < (n || 36); i++) {
       var c = el('i', 'confetti');
-      c.textContent = pick(glyphs || ['💙', '💛', '♥︎', '✦']);
+      c.textContent = pick(glyphs || ['🌻', '🕊️', '✨', '🎈', '⭐', '🌼']);
       c.style.left = rnd(0, 100) + 'vw';
       c.style.fontSize = rnd(14, 28) + 'px';
       doc.body.appendChild(c);
@@ -205,7 +205,7 @@
     logoTimer = setTimeout(function () { logoClicks = 0; }, 1800);
     if (logoClicks >= 5) {
       logoClicks = 0;
-      flash('<span class="av">💙</span><span><b>Дякуємо, що ти з нами!</b><small>Разом сильніші 💙💛</small></span>', 3500);
+      flash('<span class="av">🌻</span><span><b>Дякуємо, що ти з нами!</b><small>Разом сильніші 🌻</small></span>', 3500);
       confetti(36);
     }
   });
@@ -218,7 +218,7 @@
     if (kpos !== KONAMI.length) return;
     kpos = 0;
     flash('<span class="av av--navy">✈️</span><span><b>Секретний політ!</b><small>Ти знайшов пасхалку 🎉</small></span>', 4000);
-    confetti(50, ['💙', '💛', '✈️', '★']);
+    confetti(50, ['✈️', '🌻', '🕊️', '⭐']);
     if (!reduce && !calm) {
       var p = el('i', 'konami-plane', '✈️');
       doc.body.appendChild(p);
@@ -469,7 +469,7 @@
   var seal = $('#screen-sponsors .sponsors-layout > div:first-child > div:nth-child(2)');
   if (seal) {
     seal.classList.add('seal-wrap');
-    seal.innerHTML = '<svg viewBox="0 0 120 120"><defs><path id="sealp" d="M60,60 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0"/></defs><text><textPath href="#sealp" textLength="290">ДЯКУЄМО • ЗА ПІДТРИМКУ •</textPath></text></svg><span>♥</span>';
+    seal.innerHTML = '<svg viewBox="0 0 120 120"><defs><path id="sealp" d="M60,60 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0"/></defs><text><textPath href="#sealp" textLength="290">ДЯКУЄМО • ЗА ПІДТРИМКУ •</textPath></text></svg><span>★</span>';
   }
 
   /* про нас: числа «рахуються» при появі */
@@ -547,7 +547,7 @@
   var fi = $('.footer-inner');
   if (fi) {
     var hearts = parseInt(store('hearts') || '0', 10) || 0;
-    var hb = el('button', 'heart-btn', '💙 <span>' + hearts + '</span>');
+    var hb = el('button', 'heart-btn', '🌻 <span>' + hearts + '</span>');
     hb.type = 'button';
     hb.title = 'Надіслати підтримку';
     hb.setAttribute('aria-label', 'Надіслати підтримку');
@@ -557,7 +557,7 @@
       $('span', hb).textContent = hearts;
       hb.classList.remove('beat'); void hb.offsetWidth; hb.classList.add('beat');
       for (var i = 0; i < 6; i++) spark(e.clientX, e.clientY, rnd(-50, 50), rnd(-110, -50), 900);
-      if (hearts % 10 === 0) { flash('<span class="av">💙</span><span><b>' + hearts + ' разів підтримки!</b><small>Дякуємо 💛</small></span>'); confetti(24, ['💙', '💛']); }
+      if (hearts % 10 === 0) { flash('<span class="av">🌻</span><span><b>' + hearts + ' разів підтримки!</b><small>Дякуємо 🌼</small></span>'); confetti(24, ['🌻', '🌼', '✨']); }
     };
     var lastP = $('p', fi);
     fi.insertBefore(hb, lastP);
@@ -649,7 +649,7 @@
           cx.strokeStyle = 'rgba(234,86,64,' + ((1 - d / M2) * .7).toFixed(2) + ')';
           cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(mouse.x, mouse.y); cx.stroke();
         }
-        if (i % 7 === 0) { cx.fillStyle = 'rgba(234,86,64,.55)'; cx.fillText('♥\uFE0E', a.x - 5, a.y + 5); }
+        if (i % 7 === 0) { cx.fillStyle = 'rgba(234,86,64,.55)'; cx.fillText('\u273F', a.x - 5, a.y + 5); }
         else { dp.moveTo(a.x + 2.2, a.y); dp.arc(a.x, a.y, 2.2, 0, 6.283); }
       }
       for (k = 0; k < 3; k++) { cx.strokeStyle = LV[k]; cx.stroke(P[k]); }
@@ -830,4 +830,100 @@
   lazyImgs();
   var lz = new MutationObserver(lazyImgs);
   DYNAMIC_IDS.forEach(function (id) { var c = doc.getElementById(id); if (c) lz.observe(c, { childList: true }); });
+
+  /* ======================================================================
+     11б. НОВЕ: заміна сердечок у декорі, годинник/відлік, підказка «гортай»,
+          серія днів, досягнення «Дослідник», пропуск до змісту, кубик «трясеться»
+     ====================================================================== */
+  var st2 = el('style');
+  st2.textContent = [
+    '.hero-chip{margin:-10px 0 18px;font-size:12px;font-weight:700;color:var(--gray-muted)}',
+    '.scroll-hint{display:none;position:fixed;left:50%;bottom:16px;z-index:3500;transform:translateX(-50%);flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-muted);pointer-events:none;transition:opacity .3s}',
+    'body:has(#screen-home.active) .scroll-hint{display:flex}',
+    '.scroll-hint.hide{opacity:0}',
+    '.scroll-hint i{font-style:normal;font-size:20px;color:var(--primary);animation:fxBob 1.6s ease-in-out infinite}',
+    '.skip-link{position:fixed;left:12px;top:-60px;z-index:9000;padding:10px 16px;border-radius:10px;background:var(--dark);color:#fff;font-weight:700}',
+    '.skip-link:focus{top:12px}',
+    '.deed-btn.wiggle{animation:fxWiggle .9s ease}',
+    'html.calm .scroll-hint{display:none!important}'
+  ].join('\n');
+  doc.head.appendChild(st2);
+
+  /* сердечка в декорі (бульбашки та фонові «heart») -> квіточки й зірочки */
+  var DECO = ['✿', '✦', '❀', '★'];
+  $$('.bubbles i, .bg-layer .heart').forEach(function (n) { if (/♥/.test(n.textContent)) n.textContent = pick(DECO); });
+
+  /* годинник Вінниці + відлік до Нового року (у грудні) */
+  var chipHost = $('.hero-rotator');
+  if (chipHost) {
+    var chip = el('p', 'hero-chip');
+    chipHost.parentNode.insertBefore(chip, chipHost.nextSibling);
+    var updChip = function () {
+      var now = new Date(), t;
+      try { t = new Intl.DateTimeFormat('uk-UA', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Kyiv' }).format(now); }
+      catch (e) { t = now.toTimeString().slice(0, 5); }
+      var s = '📍 Вінниця · ' + t;
+      if (now.getMonth() === 11) {
+        var d = Math.ceil((new Date(now.getFullYear() + 1, 0, 1) - now) / 864e5);
+        s += ' · 🎄 до Нового року ' + d + ' дн.';
+      }
+      chip.textContent = s;
+    };
+    updChip();
+    setInterval(updChip, 30000);
+  }
+
+  /* підказка «Гортай ↓» зникає після прокрутки */
+  var hint = el('div', 'scroll-hint', '<span>Гортай</span><i>↓</i>');
+  hint.setAttribute('aria-hidden', 'true');
+  doc.body.appendChild(hint);
+  addEventListener('scroll', function () { hint.classList.toggle('hide', scrollY > 80); }, { passive: true });
+
+  /* серія днів поспіль */
+  var todayStr = new Date().toDateString(), lastVisit = store('lastVisit'), streak = parseInt(store('streak') || '0', 10) || 0;
+  if (lastVisit !== todayStr) {
+    streak = (lastVisit === new Date(Date.now() - 864e5).toDateString()) ? streak + 1 : 1;
+    store('streak', String(streak));
+    store('lastVisit', todayStr);
+    if (streak > 1) setTimeout(function () {
+      if (!calm) flash('<span class="av">🔥</span><span><b>' + streak + ' дн. поспіль!</b><small>Не перериваймо серію 🌻</small></span>', 5000);
+    }, 6600);
+  }
+
+  /* досягнення «Дослідник»: відвідано 5 різних розділів */
+  if (typeof window.navigateTo === 'function') {
+    var origNav = window.navigateTo, seen = {}, seenN = 0, gotExplorer = store('ach_explorer') === '1';
+    window.navigateTo = function (id) {
+      var r = origNav.apply(this, arguments);
+      if (!gotExplorer && id && !seen[id]) {
+        seen[id] = 1; seenN++;
+        if (seenN >= 5) {
+          gotExplorer = true;
+          store('ach_explorer', '1');
+          setTimeout(function () {
+            flash('<span class="av av--navy">🏅</span><span><b>Досягнення: Дослідник!</b><small>Ти відвідав 5 розділів</small></span>', 5000);
+            confetti(40);
+          }, 600);
+        }
+      }
+      return r;
+    };
+  }
+
+  /* «Перейти до змісту» для клавіатури */
+  var skip = el('a', 'skip-link', 'Перейти до вмісту');
+  skip.href = '#';
+  skip.onclick = function (e) {
+    e.preventDefault();
+    var v = $('.screen-view.active');
+    if (v) { v.setAttribute('tabindex', '-1'); v.focus({ preventScroll: true }); v.scrollIntoView(); }
+  };
+  doc.body.insertBefore(skip, doc.body.firstChild);
+
+  /* кубик 🎲 час від часу «трясеться», щоб його помітили */
+  if (!reduce) setInterval(function () {
+    if (calm || !deedCard.hidden) return;
+    deedBtn.classList.add('wiggle');
+    setTimeout(function () { deedBtn.classList.remove('wiggle'); }, 950);
+  }, 18000);
 })();
