@@ -78,3 +78,6 @@
 /* приховане поле-пастка для ботів у формах звернень */
 .hp-wrap { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 .footer-links .footer-mail { color: #fff; opacity: .9; }
+
+.about-contact { margin-top: 12px; font-size: 15px; font-weight: 700; }
+.about-contact a { color: var(--primary); }
