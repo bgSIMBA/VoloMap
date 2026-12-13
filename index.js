@@ -185,7 +185,7 @@
     if (reduce || calm) return;
     for (var i = 0; i < (n || 36); i++) {
       var c = el('i', 'confetti');
-      c.textContent = pick(glyphs || ['🌻', '🕊️', '✨', '🎈', '⭐', '🌼']);
+            c.textContent = pick(['🚀', '⭐', '✨']);
       c.style.left = rnd(0, 100) + 'vw';
       c.style.fontSize = rnd(14, 28) + 'px';
       doc.body.appendChild(c);
