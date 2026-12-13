@@ -932,9 +932,10 @@ function renderMessages() {
       ? new Date(m.createdAt.seconds * 1000).toLocaleString('uk-UA', { dateStyle: 'short', timeStyle: 'short' })
       : '—';
     const who = `<b>${esc(m.name || m.org || '—')}</b>${m.org && m.name ? `<br><small>${esc(m.org)}</small>` : ''}`;
-    const contact = m.email
-      ? `<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>`
-      : esc(m.contact || '—');
+    const contactParts = [];
+    if (m.email) contactParts.push(`<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>`);
+    if (m.contact && m.contact !== m.email) contactParts.push(esc(m.contact));
+    const contact = contactParts.join('<br>') || '—';
     const body = m.message
       ? `<details><summary><b>${esc(m.subject || 'Без теми')}</b></summary><div style="white-space: pre-wrap; margin-top: 6px; max-width: 420px;">${esc(m.message)}</div></details>`
       : `<b>${esc(m.subject || '—')}</b>`;
