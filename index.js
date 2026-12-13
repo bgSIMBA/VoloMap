@@ -758,20 +758,6 @@
     });
   });
 
-  /* --- привітання за часом доби (раз за сесію) --- */
-  if (!reduce) {
-    var greeted = false;
-    try { greeted = sessionStorage.getItem('greeted') === '1'; sessionStorage.setItem('greeted', '1'); } catch (e) {}
-    if (!greeted) {
-      setTimeout(function () {
-        if (calm) return;
-        var hr = new Date().getHours();
-        var g = hr < 5 ? 'Доброї ночі' : hr < 12 ? 'Доброго ранку' : hr < 18 ? 'Доброго дня' : 'Доброго вечора';
-        flash('<span class="av">👋</span><span><b>' + g + '!</b><small>Знайди добру справу сьогодні 💙</small></span>', 4500);
-      }, 1800);
-    }
-  }
-
   /* --- сніг узимку (грудень–січень), вимикається посиланням у футері --- */
   var month = new Date().getMonth();
   if (month === 11 || month === 0) {
@@ -926,4 +912,163 @@
     deedBtn.classList.add('wiggle');
     setTimeout(function () { deedBtn.classList.remove('wiggle'); }, 950);
   }, 18000);
+
+  /* ======================================================================
+     12. НОВЕ: ВІТАЛЬНА АНІМАЦІЯ (хлопчик махає рукою, логотип, міні-історія)
+         + ДИНАМІЧНИЙ ФОН-ПЕЙЗАЖ (змінюється за часом доби)
+     ====================================================================== */
+  var st3 = el('style');
+  st3.textContent = [
+    /* --- вітальна заставка --- */
+    '.welcome{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;padding:20px;overflow:hidden;font-family:var(--font-body);',
+    'background:radial-gradient(circle at 18% 22%,rgba(234,86,64,.20),transparent 42%),radial-gradient(circle at 82% 78%,rgba(90,130,200,.24),transparent 46%),#f8f4ee;',
+    'transition:opacity .6s ease,transform .6s cubic-bezier(.6,0,.4,1)}',
+    '.welcome.out{opacity:0;transform:translateY(-6vh) scale(1.04);pointer-events:none}',
+    '.welcome__card{position:relative;z-index:1;text-align:center;max-width:520px}',
+    '.wm{width:170px;height:180px;animation:fxFloat 3.4s ease-in-out infinite}',
+    '.wm-eye{transform-box:fill-box;transform-origin:center;animation:wmBlink 3.6s infinite}',
+    '.wm-hand{transform-origin:118px 134px;animation:wmWave 1s ease-in-out infinite}',
+    '@keyframes wmWave{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(20deg)}}',
+    '@keyframes wmBlink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}',
+    '.welcome__brand{margin:6px 0 2px;font-size:46px;font-weight:800;letter-spacing:-.01em;color:var(--dark)}',
+    '.welcome__brand span{display:inline-block;opacity:0;transform:translateY(24px) scale(.6);animation:letterIn .55s cubic-bezier(.3,1.6,.5,1) forwards;animation-delay:calc(var(--i)*70ms + 250ms)}',
+    '.welcome__brand .m{color:var(--primary)}',
+    '@keyframes letterIn{to{opacity:1;transform:none}}',
+    '.welcome__hi{margin:0;font-size:22px;font-weight:800;animation:fxUp .6s ease .9s backwards}',
+    '.welcome__sub{margin:6px 0 18px;font-size:14px;color:var(--gray-muted);animation:fxUp .6s ease 1.05s backwards}',
+    '.welcome__story{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:22px}',
+    '.welcome__story span{padding:8px 14px;border-radius:999px;background:#fff;box-shadow:var(--shadow-sm);font-size:13px;font-weight:700;opacity:0;animation:fxUp .5s cubic-bezier(.2,.8,.2,1) forwards}',
+    '.welcome__story span:nth-child(1){animation-delay:1.3s}.welcome__story span:nth-child(2){animation-delay:1.9s}.welcome__story span:nth-child(3){animation-delay:2.5s}',
+    '.welcome__bar{height:6px;width:220px;margin:0 auto 14px;border-radius:6px;background:rgba(27,42,71,.1);overflow:hidden}',
+    '.welcome__bar i{display:block;height:100%;width:100%;border-radius:6px;background:var(--coral-grad);transform-origin:left;transform:scaleX(0);animation:welBar 3.8s linear forwards}',
+    '@keyframes welBar{to{transform:scaleX(1)}}',
+    '.welcome__skip{padding:11px 22px;border:0;border-radius:10px;background:var(--dark);color:#fff;font-weight:700;font-size:14px}',
+    '.welcome__skip:hover{background:var(--primary)}',
+    '.brand-logo.logo-pop .brand-icon-box img{animation:fxWiggle .9s ease}',
+    '@media (max-width:760px){.wm{width:130px;height:140px}.welcome__brand{font-size:36px}}',
+    /* --- пейзаж --- */
+    '.landscape{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;--h1:#cfe3c4;--h2:#b9d6b0;--h3:#a3c79c;--orb:#f7c948;--cloud:rgba(255,255,255,.75);--sky:linear-gradient(180deg,rgba(120,170,230,.12),transparent 55%)}',
+    '.landscape.t-dawn{--h1:#f6cdb8;--h2:#efb7a3;--h3:#e0a090;--orb:#ffb36b;--cloud:rgba(255,230,215,.8);--sky:linear-gradient(180deg,rgba(255,170,120,.20),transparent 60%)}',
+    '.landscape.t-sunset{--h1:#f4b8a0;--h2:#e69a8a;--h3:#c97d7a;--orb:#ff8c60;--cloud:rgba(255,215,200,.75);--sky:linear-gradient(180deg,rgba(255,120,100,.20),rgba(255,180,120,.08) 60%,transparent)}',
+    '.landscape.t-night{--h1:#8fa3c8;--h2:#6c82ae;--h3:#4d6490;--orb:#f3f0d8;--cloud:rgba(200,215,240,.22);--sky:linear-gradient(180deg,rgba(27,42,71,.30),rgba(27,42,71,.06) 70%,transparent)}',
+    '.ls-sky{position:absolute;inset:0;background:var(--sky);transition:background 2s}',
+    '.ls-stars{position:absolute;inset:0 0 40% 0;opacity:0;transition:opacity 2s}',
+    '.t-night .ls-stars{opacity:1}',
+    '.ls-stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:twinkle 3.2s ease-in-out infinite}',
+    '.ls-orb{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:var(--orb);box-shadow:0 0 60px 22px rgba(255,200,100,.35);transition:left 2.5s ease,top 2.5s ease,background 2s}',
+    '.ls-orb.moon{box-shadow:0 0 44px 12px rgba(200,215,255,.30)}',
+    '.ls-cloud{position:absolute;left:-240px;width:170px;height:52px;border-radius:60px;background:var(--cloud);animation:cloudMove 140s linear infinite}',
+    '.ls-cloud::before,.ls-cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}',
+    '.ls-cloud::before{width:70px;height:70px;left:26px;top:-32px}',
+    '.ls-cloud::after{width:52px;height:52px;left:92px;top:-22px}',
+    '.ls-cloud.c1{top:12vh}.ls-cloud.c2{top:26vh;animation-duration:190s;animation-delay:-70s;transform-origin:left;scale:.75}.ls-cloud.c3{top:38vh;animation-duration:240s;animation-delay:-150s;scale:.55}',
+    '@keyframes cloudMove{to{transform:translateX(calc(100vw + 480px))}}',
+    '.ls-hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:34vh}',
+    '.ls-hills path{transition:fill 2s}',
+    '.ls-hills .h1 path{fill:var(--h1)}.ls-hills .h2 path{fill:var(--h2)}.ls-hills .h3 path{fill:var(--h3)}',
+    '.ls-hills g{animation:hillSway 40s ease-in-out infinite alternate}',
+    '.ls-hills .h2{animation-duration:55s;animation-direction:alternate-reverse}.ls-hills .h3{animation-duration:34s}',
+    '@keyframes hillSway{from{transform:translateX(-30px)}to{transform:translateX(30px)}}',
+    '@media (max-width:760px){.ls-hills{height:24vh}}',
+    'html.calm .welcome{display:none!important}'
+  ].join('\n');
+  doc.head.appendChild(st3);
+
+  /* ---------- динамічний пейзаж: небо, сонце/місяць, хмари, пагорби ---------- */
+  var ls = el('div', 'landscape t-day');
+  ls.setAttribute('aria-hidden', 'true');
+  var starsHtml = '';
+  for (var si = 0; si < 18; si++) starsHtml += '<i style="left:' + rnd(2, 98).toFixed(1) + '%;top:' + rnd(2, 90).toFixed(1) + '%;animation-delay:-' + rnd(0, 3).toFixed(1) + 's"></i>';
+  ls.innerHTML = '<div class="ls-sky"></div><div class="ls-stars">' + starsHtml + '</div><div class="ls-orb"></div>' +
+    '<i class="ls-cloud c1"></i><i class="ls-cloud c2"></i><i class="ls-cloud c3"></i>' +
+    '<svg class="ls-hills" viewBox="0 0 1440 320" preserveAspectRatio="none">' +
+    '<g class="h1"><path d="M0 200C200 120 380 150 560 190S960 250 1160 170S1380 120 1440 150V320H0Z"/></g>' +
+    '<g class="h2"><path d="M0 240C160 190 360 200 540 230S900 280 1100 220S1360 190 1440 210V320H0Z"/></g>' +
+    '<g class="h3"><path d="M0 285C220 250 420 262 640 280S1040 306 1240 272S1400 262 1440 272V320H0Z"/></g></svg>';
+  doc.body.insertBefore(ls, doc.body.firstChild);
+  var orb = $('.ls-orb', ls);
+  var lsManual = null;
+  function lsUpdate() {
+    var d = new Date(), h = lsManual !== null ? lsManual : d.getHours() + d.getMinutes() / 60;
+    var day = h >= 6 && h < 20;
+    var cls = (h >= 5 && h < 8) ? 't-dawn' : (h >= 8 && h < 17) ? 't-day' : (h >= 17 && h < 20) ? 't-sunset' : 't-night';
+    var p = day ? (h - 6) / 14 : ((h >= 20 ? h - 20 : h + 4) / 10);
+    ls.className = 'landscape ' + cls;
+    orb.className = 'ls-orb' + (day ? '' : ' moon');
+    orb.style.left = (8 + p * 84).toFixed(1) + 'vw';
+    orb.style.top = (66 - Math.sin(Math.PI * p) * 50).toFixed(1) + 'vh';
+  }
+  lsUpdate();
+  setInterval(lsUpdate, 60000);
+  if (footerLinks) {
+    var LS_MODES = [null, 5.8, 12, 18.5, 23], LS_NAMES = ['авто', 'світанок', 'день', 'захід', 'ніч'], lsi = 0;
+    var lsLink = el('a', '', '🌗 Час доби: авто');
+    lsLink.onclick = function () {
+      lsi = (lsi + 1) % LS_MODES.length;
+      lsManual = LS_MODES[lsi];
+      lsLink.textContent = '🌗 Час доби: ' + LS_NAMES[lsi];
+      lsUpdate();
+    };
+    footerLinks.appendChild(lsLink);
+  }
+
+  /* ---------- вітальна анімація (раз за сесію; повтор — посилання у футері) ---------- */
+  var MASCOT = '<svg viewBox="0 0 160 170" class="wm" aria-hidden="true">' +
+    '<ellipse cx="80" cy="162" rx="44" ry="6" fill="rgba(27,42,71,.12)"/>' +
+    '<path d="M36 158c3-26 20-36 44-36s41 10 44 36z" fill="#ea5640" stroke="#1b2a47" stroke-width="4" stroke-linejoin="round"/>' +
+    '<text x="80" y="150" text-anchor="middle" font-size="16" fill="#fff">★</text>' +
+    '<circle cx="80" cy="80" r="44" fill="#ffd9b8" stroke="#1b2a47" stroke-width="4"/>' +
+    '<path d="M36 76c0-30 20-44 44-44s44 14 44 44c-8-12-22-18-44-18S44 64 36 76z" fill="#1b2a47"/>' +
+    '<circle class="wm-eye" cx="64" cy="84" r="4.5" fill="#1b2a47"/><circle class="wm-eye" cx="96" cy="84" r="4.5" fill="#1b2a47"/>' +
+    '<circle cx="54" cy="96" r="6" fill="#ff9d8a" opacity=".6"/><circle cx="106" cy="96" r="6" fill="#ff9d8a" opacity=".6"/>' +
+    '<path d="M66 102q14 14 28 0" fill="none" stroke="#1b2a47" stroke-width="4" stroke-linecap="round"/>' +
+    '<g class="wm-hand"><path d="M118 134C132 126 136 110 134 96" fill="none" stroke="#ea5640" stroke-width="13" stroke-linecap="round"/>' +
+    '<circle cx="134" cy="88" r="13" fill="#ffd9b8" stroke="#1b2a47" stroke-width="4"/></g></svg>';
+
+  function showWelcome() {
+    if (reduce || calm || $('.welcome')) return;
+    var hr = new Date().getHours();
+    var g = hr < 5 ? 'Доброї ночі' : hr < 12 ? 'Доброго ранку' : hr < 18 ? 'Доброго дня' : 'Доброго вечора';
+    var letters = 'VOLOMAP'.split('').map(function (c, i) {
+      return '<span class="' + (i > 3 ? 'm' : '') + '" style="--i:' + i + '">' + c + '</span>';
+    }).join('');
+    var w = el('div', 'welcome',
+      '<div class="welcome__card">' + MASCOT +
+      '<div class="welcome__brand" aria-label="VOLOMAP">' + letters + '</div>' +
+      '<h2 class="welcome__hi">' + g + '! Ми раді тебе бачити</h2>' +
+      '<p class="welcome__sub">Волонтерська платформа допомоги постраждалим від війни</p>' +
+      '<div class="welcome__story"><span>🔍 Знайди ініціативу</span><span>📝 Подай заявку</span><span>🎁 Отримуй бонуси</span></div>' +
+      '<div class="welcome__bar"><i></i></div>' +
+      '<button type="button" class="welcome__skip">Почати →</button></div>');
+    w.setAttribute('role', 'dialog');
+    w.setAttribute('aria-label', 'Вітання');
+    doc.body.appendChild(w);
+    html.style.overflow = 'hidden';
+    var closed = false;
+    function close() {
+      if (closed) return;
+      closed = true;
+      w.classList.add('out');
+      html.style.overflow = '';
+      setTimeout(function () {
+        w.remove();
+        var lg = $('.brand-logo');
+        if (lg) { lg.classList.add('logo-pop'); setTimeout(function () { lg.classList.remove('logo-pop'); }, 1000); }
+        confetti(18, ['🌻', '✨', '🌼']);
+      }, 650);
+    }
+    $('.welcome__skip', w).onclick = close;
+    w.addEventListener('click', function (e) { if (e.target === w) close(); });
+    doc.addEventListener('keydown', function onKey(e) { if (e.key === 'Escape' || e.key === 'Enter') { close(); doc.removeEventListener('keydown', onKey); } });
+    setTimeout(close, 4000);
+  }
+
+  var seenWelcome = false;
+  try { seenWelcome = sessionStorage.getItem('welcome') === '1'; sessionStorage.setItem('welcome', '1'); } catch (e) {}
+  if (!seenWelcome) showWelcome();
+  if (footerLinks) {
+    var wLink = el('a', '', '👋 Привітання');
+    wLink.onclick = showWelcome;
+    footerLinks.appendChild(wLink);
+  }
 })();
