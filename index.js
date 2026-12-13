@@ -205,7 +205,7 @@
     logoTimer = setTimeout(function () { logoClicks = 0; }, 1800);
     if (logoClicks >= 5) {
       logoClicks = 0;
-      flash('<span class="av">🌻</span><span><b>Дякуємо, що ти з нами!</b><small>Разом сильніші 🌻</small></span>', 3500);
+      flash('<span class="av">🚀</span><span><b>Дякуємо, що ти з нами!</b><small>Разом сильніші 🚀</small></span>', 3500);
       confetti(36);
     }
   });
@@ -218,7 +218,7 @@
     if (kpos !== KONAMI.length) return;
     kpos = 0;
     flash('<span class="av av--navy">✈️</span><span><b>Секретний політ!</b><small>Ти знайшов пасхалку 🎉</small></span>', 4000);
-    confetti(50, ['✈️', '🌻', '🕊️', '⭐']);
+    confetti(50, ['✈️', '🚀', '🕊️', '⭐']);
     if (!reduce && !calm) {
       var p = el('i', 'konami-plane', '✈️');
       doc.body.appendChild(p);
