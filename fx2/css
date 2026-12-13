@@ -1,0 +1,123 @@
+/* ==========================================================================
+   VOLOMAP — fx2.css  (підключається ПІСЛЯ style.css)
+   Стилі для fx2.js: гортання сторінок, ковзне меню, живий логотип, змінний шрифт,
+   3D-ефекти, курсор-кільце, монета, заставка, вхід екранів.
+   Усе, що залежить від скрипта, вмикається класом html.fx2 — без JS нічого не ховається.
+   ========================================================================== */
+:root { --ease-out: cubic-bezier(.2, .8, .2, 1); }
+
+/* ---------- 1. Живий логотип ---------- */
+.brand-icon-box svg { display: block; width: 40px; height: 48px; overflow: visible; }
+.footer-logo svg { display: block; width: 30px; height: 36px; overflow: visible; }
+.logo-svg .logo-heart { transform-box: fill-box; transform-origin: 50% 55%; animation: logoBeat 2.8s ease-in-out infinite; }
+@keyframes logoBeat { 0%, 38%, 100% { transform: scale(1); } 10% { transform: scale(1.14); } 20% { transform: scale(1); } 28% { transform: scale(1.09); } }
+.brand-logo:hover .logo-svg { animation: fxWiggle .7s ease; }
+.brand-logo:hover .logo-heart { animation-duration: .9s; }
+.brand-logo .brand-icon-box svg { animation: logoIn .9s cubic-bezier(.3, 1.6, .5, 1) .15s backwards; }
+@keyframes logoIn { from { opacity: 0; transform: scale(.4) rotate(-25deg); } }
+
+/* ---------- 2. Заставка «стискається» в логотип ---------- */
+.welcome { clip-path: circle(160% at var(--cx, 50%) var(--cy, 50%)); }
+.welcome.out {
+  opacity: 1 !important; transform: none !important;
+  clip-path: circle(0% at var(--cx, 50%) var(--cy, 50%));
+  transition: clip-path .62s cubic-bezier(.7, 0, .25, 1) !important;
+}
+
+/* ---------- 3. Гортання сторінки ---------- */
+.flip { position: fixed; inset: 0; z-index: 8500; perspective: 2400px; overflow: hidden; }
+.flip__sheet {
+  position: absolute; inset: 0; display: grid; place-items: center; will-change: transform, opacity;
+  background:
+    repeating-linear-gradient(0deg, rgba(27, 42, 71, .035) 0 1px, transparent 1px 34px),
+    linear-gradient(90deg, #e9dfcb, #f6efe2 7%, #fbf7ee 40%, #f8f2e6);
+  box-shadow: 0 0 90px rgba(27, 42, 71, .4);
+}
+.flip__label { display: flex; align-items: center; gap: 14px; font-size: clamp(30px, 6vw, 72px); font-weight: 800; letter-spacing: -.01em; color: var(--dark); }
+.flip__label i { font-style: normal; color: var(--primary); }
+.flip__shade { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: linear-gradient(90deg, rgba(27, 42, 71, .5), transparent 60%); }
+
+/* кожен розділ при відкритті: блоки виїжджають по черзі */
+.screen-view.active:not(#screen-home) > .container > * { animation: fxUp .6s var(--ease-out) backwards; }
+.screen-view.active:not(#screen-home) > .container > *:nth-child(2) { animation-delay: .07s; }
+.screen-view.active:not(#screen-home) > .container > *:nth-child(3) { animation-delay: .14s; }
+.screen-view.active:not(#screen-home) > .container > *:nth-child(4) { animation-delay: .21s; }
+.screen-view.active:not(#screen-home) > .container > *:nth-child(5) { animation-delay: .28s; }
+
+/* ---------- 4. Меню: ковзна смужка ---------- */
+header nav { position: relative; }
+.nav-pill {
+  position: absolute; left: 0; top: 0; width: 0; height: 3px; border-radius: 3px; pointer-events: none;
+  background: var(--coral-grad);
+  transition: left .5s cubic-bezier(.3, 1.35, .5, 1), width .5s cubic-bezier(.3, 1.35, .5, 1), top .3s, opacity .3s;
+}
+.nav-pill.hover { opacity: .55; }
+header nav a.active::after { transform: scaleX(0); }      /* замість темної лінії — ковзна смужка */
+header nav a.active { color: var(--primary); }
+.fx2 header nav a { animation: navIn .55s var(--ease-out) backwards; }
+.fx2 header nav a:nth-child(1) { animation-delay: .10s; }
+.fx2 header nav a:nth-child(2) { animation-delay: .16s; }
+.fx2 header nav a:nth-child(3) { animation-delay: .22s; }
+.fx2 header nav a:nth-child(4) { animation-delay: .28s; }
+.fx2 header nav a:nth-child(5) { animation-delay: .34s; }
+.fx2 header nav a:nth-child(6) { animation-delay: .40s; }
+@keyframes navIn { from { opacity: 0; transform: translateY(-10px); } }
+
+/* ---------- 5. Hero: змінний шрифт і 3D-мапа ---------- */
+.vfl { font-variation-settings: 'wght' 800; animation: vfWave 3.4s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -110ms); transition: font-variation-settings .15s; }
+@keyframes vfWave { 0%, 100% { font-variation-settings: 'wght' 780; } 50% { font-variation-settings: 'wght' 900; } }
+.vf-live .vfl { animation: none; }
+.hero-h1 { white-space: normal; }
+
+#hero-map-container {
+  transform: translate(-50%, -50%) perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .2s ease-out;
+}
+
+/* цифра «Наш вплив» теж «дихає» товщиною шрифту */
+.impact__number { white-space: nowrap; font-variation-settings: 'wght' 800; animation: vfBig 4.2s ease-in-out infinite; }
+@keyframes vfBig { 0%, 100% { font-variation-settings: 'wght' 700; } 50% { font-variation-settings: 'wght' 1000; } }
+
+/* заголовки секцій товстішають, коли наводиш на секцію */
+.home-section__title { transition: font-variation-settings .4s; }
+.home-section:hover .home-section__title { font-variation-settings: 'wght' 1000; }
+
+/* ---------- 7. Курсор-кільце ---------- */
+.cursor-ring {
+  position: fixed; left: 0; top: 0; z-index: 9800; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+  border: 2px solid rgba(234, 86, 64, .65); border-radius: 50%; pointer-events: none; opacity: 0; will-change: transform;
+  transition: opacity .25s, width .25s, height .25s, margin .25s, background .25s, border-color .25s;
+}
+.cursor-ring.show { opacity: 1; }
+.cursor-ring.on { width: 56px; height: 56px; margin: -28px 0 0 -28px; background: rgba(234, 86, 64, .12); border-color: rgba(234, 86, 64, .9); }
+.cursor-ring.down { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+html.calm .cursor-ring { display: none; }
+
+/* ---------- 8. 3D-монета ---------- */
+.coin3d { position: absolute; right: 26px; top: 22px; z-index: 2; width: 70px; height: 70px; perspective: 500px; cursor: pointer; }
+.coin3d__in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: coinSpin 6s linear infinite; }
+.coin3d:hover .coin3d__in { animation-duration: 1.6s; }
+.coin3d.flipping .coin3d__in { animation: coinFlip 1s ease-out; }
+.coin3d__f {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; font-style: normal; font-weight: 800; font-size: 26px; color: #7a4b00;
+  background: radial-gradient(circle at 32% 28%, #fff2b0, #f5b82e 55%, #c98a06); border: 3px solid #e9a91a;
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .25), 0 6px 16px rgba(0, 0, 0, .3); backface-visibility: hidden;
+}
+.coin3d__b { transform: rotateY(180deg); font-size: 20px; }
+@keyframes coinSpin { to { transform: rotateY(360deg); } }
+@keyframes coinFlip { to { transform: rotateY(1080deg); } }
+
+/* ---------- 9. 3D-нахил і відблиск карток ---------- */
+.h-card { position: relative; }
+.h-card::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .7), transparent 62%);
+}
+.h-card:hover::before { opacity: .9; }
+.h-card.tilting { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px); transition: transform .08s linear, box-shadow .2s; }
+
+/* ---------- Спокійний режим / дотикові екрани ---------- */
+html.calm .flip, html.calm .coin3d { display: none; }
+html.calm .vfl, html.calm .impact__number, html.calm .logo-heart, html.calm .nav-pill { animation: none !important; }
+@media (hover: none) { .h-card.tilting { transform: none; } }
+@media (max-width: 1100px) { .nav-pill { display: none; } header nav a.active::after { transform: scaleX(1); } }
