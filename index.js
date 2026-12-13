@@ -547,17 +547,18 @@
   var fi = $('.footer-inner');
   if (fi) {
     var hearts = parseInt(store('hearts') || '0', 10) || 0;
-    var hb = el('button', 'heart-btn', '🌻 <span>' + hearts + '</span>');
+    var hb = el('button', 'heart-btn', '<em class="hb-ico">🚀</em> <span>' + hearts + '</span>');
     hb.type = 'button';
-    hb.title = 'Надіслати підтримку';
-    hb.setAttribute('aria-label', 'Надіслати підтримку');
+    hb.title = 'Додай енергії проєкту — запусти ракету!';
+    hb.setAttribute('aria-label', 'Запустити ракету підтримки');
     hb.onclick = function (e) {
       hearts++;
       store('hearts', String(hearts));
       $('span', hb).textContent = hearts;
       hb.classList.remove('beat'); void hb.offsetWidth; hb.classList.add('beat');
+      launchRocket(e.clientX, e.clientY);
       for (var i = 0; i < 6; i++) spark(e.clientX, e.clientY, rnd(-50, 50), rnd(-110, -50), 900);
-      if (hearts % 10 === 0) { flash('<span class="av">🌻</span><span><b>' + hearts + ' разів підтримки!</b><small>Дякуємо 🌼</small></span>'); confetti(24, ['🌻', '🌼', '✨']); }
+      if (hearts % 10 === 0) { flash('<span class="av av--navy">🚀</span><span><b>' + hearts + ' запусків!</b><small>Дякуємо за енергію 💪</small></span>'); confetti(24, ['🌻', '🌼', '✨']); }
     };
     var lastP = $('p', fi);
     fi.insertBefore(hb, lastP);
@@ -1071,4 +1072,158 @@
     wLink.onclick = showWelcome;
     footerLinks.appendChild(wLink);
   }
+
+  /* ======================================================================
+     13. НОВЕ: ракета в футері, сторінка ініціативи (дедлайн, календар, лайтбокс,
+         панель «Подати заявку»), сторінка «Про нас» (оплески команді)
+     ====================================================================== */
+  var st4 = el('style');
+  st4.textContent = [
+    '.rocket-fly,.float-emoji{position:fixed;z-index:6000;font-style:normal;pointer-events:none;line-height:1}',
+    '.rocket-fly{font-size:30px}',
+    '.hb-ico{display:inline-block;font-style:normal;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}',
+    '.heart-btn:hover .hb-ico{transform:translate(2px,-3px) rotate(-8deg) scale(1.25)}',
+    '.deadline-chip{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:6px 12px;border-radius:999px;background:var(--pink);color:var(--primary);font-size:12px;font-weight:800}',
+    '.deadline-chip[hidden]{display:none}',
+    '.deadline-chip.warn{background:#ffecbe;color:#965f00}',
+    '.deadline-chip.done{background:var(--gray-light);color:var(--gray-muted)}',
+    '#d-image{cursor:zoom-in}',
+    '.lightbox{position:fixed;inset:0;z-index:8000;display:grid;place-items:center;padding:20px;background:rgba(10,18,32,.84);cursor:zoom-out;animation:screenIn .2s ease-out}',
+    '.lightbox img{max-width:92vw;max-height:88vh;border-radius:16px;box-shadow:var(--shadow-lg);animation:fxZoom .25s ease-out}',
+    '.apply-bar{position:fixed;left:50%;bottom:20px;z-index:3600;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 20px;border-radius:16px;background:#fff;box-shadow:var(--shadow-lg);transform:translate(-50%,140px);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}',
+    '.apply-bar.show{transform:translate(-50%,0)}',
+    '.apply-bar b{max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}',
+    '.clap-btn{align-self:flex-start;margin-top:8px;padding:5px 12px;border:1px solid var(--gray-border);border-radius:999px;background:#fff;font-size:12px;font-weight:800;transition:border-color .2s,color .2s}',
+    '.clap-btn:hover{border-color:var(--primary);color:var(--primary)}',
+    '.clap-btn.pop{animation:fxWiggle .5s ease}',
+    'html.calm .apply-bar{transition:none}'
+  ].join('\n');
+  doc.head.appendChild(st4);
+
+  /* ракета злітає з кнопки у футері */
+  function launchRocket(x, y) {
+    if (calm || reduce) return;
+    var r = el('i', 'rocket-fly', '🚀');
+    r.style.left = x + 'px';
+    r.style.top = y + 'px';
+    doc.body.appendChild(r);
+    r.animate([
+      { transform: 'translate(-50%,-50%) rotate(-45deg) scale(1)', opacity: 1 },
+      { transform: 'translate(-50%,calc(-50% - 65vh)) rotate(-45deg) scale(1.6)', opacity: 0 }
+    ], { duration: 1200, easing: 'cubic-bezier(.5,0,.8,.4)' }).onfinish = function () { r.remove(); };
+    for (var k = 0; k < 8; k++) setTimeout(function () { spark(x + rnd(-8, 8), y - rnd(20, 300), rnd(-10, 10), 30, 600); }, k * 110);
+  }
+  function floatEmoji(x, y, ch) {
+    if (calm || reduce) return;
+    var f = el('i', 'float-emoji', ch);
+    f.style.cssText = 'left:' + x + 'px;top:' + y + 'px;font-size:' + rnd(18, 30) + 'px';
+    doc.body.appendChild(f);
+    f.animate([
+      { transform: 'translate(-50%,-50%) scale(.6)', opacity: 1 },
+      { transform: 'translate(calc(-50% + ' + rnd(-30, 30).toFixed(0) + 'px),-120px) scale(1.3)', opacity: 0 }
+    ], { duration: 900, easing: 'ease-out' }).onfinish = function () { f.remove(); };
+  }
+
+  /* --- сторінка ініціативи: чип «Залишилось N днів» за дедлайном --- */
+  var dDate = doc.getElementById('d-side-date'), dTitle = doc.getElementById('d-title');
+  function parseUaDate(str) {
+    var m = /(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(str || '');
+    return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
+  }
+  if (dDate && dTitle) {
+    var dChip = el('div', 'deadline-chip');
+    dChip.hidden = true;
+    dTitle.parentNode.insertBefore(dChip, dTitle);
+    var updDeadline = function () {
+      var d = parseUaDate(dDate.textContent);
+      if (!d) { dChip.hidden = true; return; }
+      var now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var days = Math.round((d - today) / 864e5);
+      dChip.className = 'deadline-chip';
+      if (days < 0) { dChip.classList.add('done'); dChip.textContent = '⌛ Дедлайн минув'; }
+      else if (days === 0) { dChip.classList.add('warn'); dChip.textContent = '🔥 Останній день — встигни сьогодні!'; }
+      else if (days <= 3) { dChip.classList.add('warn'); dChip.textContent = '⏳ Залишилось ' + days + ' дн.'; }
+      else dChip.textContent = '📅 Залишилось ' + days + ' дн.';
+      dChip.hidden = false;
+    };
+    new MutationObserver(updDeadline).observe(dDate, { childList: true, characterData: true, subtree: true });
+    updDeadline();
+  }
+
+  /* --- «У календар» (.ics, увесь день дедлайну) --- */
+  if (actRow) {
+    var calBtn = el('button', 'btn-outline', '📆 У календар');
+    calBtn.type = 'button';
+    calBtn.onclick = function () {
+      var d = parseUaDate((dDate && dDate.textContent) || ($('#d-date') || {}).textContent);
+      if (!d) { flash('<span class="av av--navy">📆</span><span><b>Дату не вказано</b><small>Немає що додавати в календар</small></span>', 3000); return; }
+      var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var ymd = function (x) { return x.getFullYear() + pad(x.getMonth() + 1) + pad(x.getDate()); };
+      var esc = function (t) { return String(t || '').replace(/\\/g, '\\\\').replace(/[;,]/g, '\\$&').replace(/\r?\n/g, '\\n'); };
+      var next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+      var now = new Date(), stamp = now.getUTCFullYear() + pad(now.getUTCMonth() + 1) + pad(now.getUTCDate()) + 'T' + pad(now.getUTCHours()) + pad(now.getUTCMinutes()) + pad(now.getUTCSeconds()) + 'Z';
+      var title = ($('#d-title') || {}).textContent || 'Волонтерська ініціатива';
+      var place = ($('#d-side-address') || {}).textContent || '';
+      var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//VOLOMAP//UK', 'BEGIN:VEVENT', 'UID:' + now.getTime() + '@volomap',
+        'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + ymd(d), 'DTEND;VALUE=DATE:' + ymd(next),
+        'SUMMARY:' + esc(title.trim()), 'LOCATION:' + esc(place.trim()), 'DESCRIPTION:' + esc('Волонтерська ініціатива на VOLOMAP'),
+        'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      var a = el('a');
+      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+      a.download = 'volomap-initiative.ics';
+      doc.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+      flash('<span class="av av--green">✓</span><span><b>Файл календаря збережено</b><small>Відкрий його, щоб додати подію</small></span>', 3500);
+    };
+    actRow.appendChild(calBtn);
+  }
+
+  /* --- збільшення фото ініціативи (лайтбокс) --- */
+  var dImg = doc.getElementById('d-image');
+  if (dImg) dImg.addEventListener('click', function () {
+    if (!dImg.src) return;
+    var lb = el('div', 'lightbox', '<img alt="">');
+    $('img', lb).src = dImg.src;
+    var off = function () { lb.remove(); doc.removeEventListener('keydown', onEsc); };
+    var onEsc = function (e) { if (e.key === 'Escape') off(); };
+    lb.onclick = off;
+    doc.addEventListener('keydown', onEsc);
+    doc.body.appendChild(lb);
+  });
+
+  /* --- плаваюча панель «Подати заявку», коли головна кнопка вже зникла з екрана --- */
+  var applyBtn = doc.getElementById('btn-apply-detail');
+  if (applyBtn && dTitle && 'IntersectionObserver' in window) {
+    var bar2 = el('div', 'apply-bar', '<b></b><button type="button" class="btn-coral">Подати заявку →</button>');
+    $('button', bar2).onclick = function () { if (typeof goToApplyCurrent === 'function') goToApplyCurrent(); };
+    doc.body.appendChild(bar2);
+    var btnVisible = true;
+    var updBar = function () {
+      var on = !btnVisible && !!$('#screen-detail.active');
+      if (on) $('b', bar2).textContent = dTitle.textContent.trim();
+      bar2.classList.toggle('show', on);
+    };
+    new IntersectionObserver(function (es) { btnVisible = es[0].isIntersecting; updBar(); }).observe(applyBtn);
+    addEventListener('scroll', updBar, { passive: true });
+  }
+
+  /* --- «Про нас»: оплески команді (особистий лічильник у браузері) --- */
+  $$('.team-member-card').forEach(function (c) {
+    var info = $('.team-info', c), nm = $('b', info || c);
+    if (!info || !nm) return;
+    var key = 'clap_' + nm.textContent.trim();
+    var n = parseInt(store(key) || '0', 10) || 0;
+    var b = el('button', 'clap-btn', '👏 <span>' + n + '</span>');
+    b.type = 'button';
+    b.title = 'Подякувати';
+    b.onclick = function (e) {
+      n++;
+      store(key, String(n));
+      $('span', b).textContent = n;
+      b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+      floatEmoji(e.clientX, e.clientY, '👏');
+    };
+    info.appendChild(b);
+  });
 })();
