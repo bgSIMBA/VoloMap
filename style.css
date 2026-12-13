@@ -8,7 +8,7 @@
     6 Картки · 7 Бейджі · 8 Мапа · 9 Ініціатива · 10 Форми · 11 Кабінет · 12 Бонуси
    13 Спонсори · 14 Про нас · 15 Реєстрація/Контакти · 16 Модалки · 17 Футер
    18 Адмін/таблиці/ролі · 19 Секції головної · 20 Анімації та ефекти
-   21 Фон · 22 Літачок на орбіті · 23 Нові фішки · 24 Адаптив · 25 Спокійний режим
+   21 Фон · 22 Літачок на орбіті · 23 Нові фішки · 23а Додаткові фішки (CSS) · 24 Адаптив · 25 Спокійний режим
    ========================================================================== */
 
 /* ==========================================================================
@@ -796,7 +796,7 @@ footer::before { content: ''; position: absolute; left: 0; right: 0; top: -39px;
 .hero-map-decor::before, .hero-map-decor::after { content: ""; position: absolute; left: 46%; top: 50%; border-radius: 50%; pointer-events: none; user-select: none; }
 .hero-map-decor::before { z-index: 0; width: var(--orbit); height: var(--orbit); margin: calc(var(--orbit) / -2) 0 0 calc(var(--orbit) / -2); border: 2px dashed rgba(234, 86, 64, .55); animation: orbitSpin 60s linear infinite reverse; }
 .hero-map-decor::after {
-  z-index: 8; width: calc(var(--orbit) + var(--P)); height: calc(var(--orbit) + var(--P));
+  z-index: 2; width: calc(var(--orbit) + var(--P)); height: calc(var(--orbit) + var(--P));
   margin: calc((var(--orbit) + var(--P)) / -2) 0 0 calc((var(--orbit) + var(--P)) / -2);
   border-radius: 0;
   background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60'><defs><linearGradient id='g' x1='0' x2='1' y1='0' y2='0'><stop offset='0' stop-color='%23ea5640' stop-opacity='0'/><stop offset='1' stop-color='%23ea5640' stop-opacity='.6'/></linearGradient></defs><rect x='0' y='28.5' width='62' height='3' rx='1.5' fill='url(%23g)'/><path d='M66 27 62 17 71 17 76 27Z' fill='%23ea5640' stroke='%231b2a47' stroke-width='2' stroke-linejoin='round'/><path d='M66 33 62 43 71 43 76 33Z' fill='%23ea5640' stroke='%231b2a47' stroke-width='2' stroke-linejoin='round'/><path d='M82 26 91 3 100 3 96 26Z' fill='%23ea5640' stroke='%231b2a47' stroke-width='2' stroke-linejoin='round'/><path d='M82 34 91 57 100 57 96 34Z' fill='%23ea5640' stroke='%231b2a47' stroke-width='2' stroke-linejoin='round'/><path d='M64 30C64 26 72 25 84 25H108C115 26 119 29 119 30C119 31 115 34 108 35H84C72 35 64 34 64 30Z' fill='%23fff' stroke='%231b2a47' stroke-width='2' stroke-linejoin='round'/><ellipse cx='107' cy='30' rx='4.5' ry='3' fill='%23bcd4ee' stroke='%231b2a47' stroke-width='1.5'/></svg>") no-repeat calc(50% - var(--P) / 2) 0 / calc(var(--P) * 2) auto;
@@ -851,6 +851,87 @@ footer::before { content: ''; position: absolute; left: 0; right: 0; top: -39px;
 .deed-text { min-height: 48px; margin: 6px 0 12px; font-size: 16px; font-weight: 800; }
 .deed-card .btn-coral { width: 100%; justify-content: center; }
 .deed-done .deed-icon { animation: beat .7s ease 2; }
+
+/* ==========================================================================
+   23а. ДОДАТКОВІ ФІШКИ (чистий CSS — JS не потрібен)
+   ========================================================================== */
+html { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--primary) #efe9e0; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #efe9e0; }
+::-webkit-scrollbar-thumb { background: linear-gradient(var(--primary), #ff8c60); border-radius: 10px; border: 2px solid #efe9e0; }
+::-webkit-scrollbar-thumb:hover { background: var(--primary-dark); }
+
+body { caret-color: var(--primary); }
+input, select, textarea { accent-color: var(--primary); }
+h1, h2, h3 { text-wrap: balance; }
+p, .hero-sub, .step__text, .quote__text, .newsletter__desc { text-wrap: pretty; }
+.hero-box, .home-section { scroll-margin-top: 90px; }
+
+/* останнє слово заголовка переливається */
+@keyframes gradFlow { to { background-position: 300% 0; } }
+.hero-h1 .fx-w:last-child {
+  background: linear-gradient(90deg, #ea5640, #f5b82e, #5a82c8, #ea5640) 0 0 / 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  animation: wordIn .7s cubic-bezier(.2, .8, .2, 1) backwards, gradFlow 6s linear infinite;
+}
+
+/* підкреслення, що «виростає» під посиланнями */
+.home-section__link, .footer-links a, .back-link {
+  padding-bottom: 2px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  transition: background-size .25s ease, color .15s;
+}
+.home-section__link:hover, .footer-links a:hover, .back-link:hover { background-size: 100% 2px; }
+
+/* скелетон-завантаження, поки script.js ще не намалював картки */
+@keyframes shimmer { to { background-position: -150% 0; } }
+#popular-cards-box:empty, #map-cards-list:empty, #discounts-public-grid:empty {
+  min-height: 240px; border-radius: 14px;
+  background: linear-gradient(100deg, rgba(239, 233, 224, .85) 30%, rgba(255, 255, 255, .9) 50%, rgba(239, 233, 224, .85) 70%) 0 0 / 250% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+.card-v-img { background: var(--gray-light); }
+
+/* поточний рівень волонтера: переливається рамка (@property) */
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes borderSpin { to { --ang: 360deg; } }
+.level-card--now {
+  border: 2px solid transparent;
+  background: linear-gradient(#fff, #fff) padding-box, conic-gradient(from var(--ang), #ea5640, #f5b82e, #5a82c8, #ea5640) border-box;
+  animation: borderSpin 4s linear infinite;
+}
+.js-fx .level-card--now.fx-reveal.fx-in { animation: fxUp .65s cubic-bezier(.2, .8, .2, 1) var(--fx-delay, 0ms) backwards, borderSpin 4s linear infinite; }
+.pill--now { position: relative; }
+.pill--now::after { content: ""; position: absolute; inset: 0; border-radius: 12px; border: 2px solid var(--primary); pointer-events: none; animation: ringOut 2.2s ease-out infinite; }
+
+/* дрібні ховери та «оживлялки» */
+.stat-single { transition: transform .25s; }
+.stat-single:hover { transform: translateY(-3px); }
+.podium__card--first .podium__medal { animation: fxBob 2.4s ease-in-out infinite; }
+.quote { transition: transform .3s, box-shadow .3s; }
+.quote:hover { transform: translateY(-4px) rotate(-.5deg); box-shadow: var(--shadow-md); }
+.cat-tile:hover { border-color: var(--primary); }
+.event-card:hover .btn-navy { background: var(--primary); }
+.sponsor-logo-placeholder { transition: transform .3s; }
+.sponsor-card:hover .sponsor-logo-placeholder { transform: scale(1.04); }
+.discount-card:hover h3 { color: var(--primary); }
+.achieve-card:hover .achieve-icon { animation: fxWiggle .6s ease; }
+.bonus-balance-val { text-shadow: 0 0 24px rgba(255, 140, 96, .45); }
+
+/* кнопка «Вибрати файл» у формах */
+.input-volo::file-selector-button { margin-right: 12px; padding: 7px 14px; border: 0; border-radius: 8px; background: var(--dark); color: #fff; font-weight: 700; cursor: pointer; transition: background .15s; }
+.input-volo::file-selector-button:hover { background: var(--primary); }
+
+/* друк: лише корисний вміст, без декору */
+@media print {
+  header, footer, .bg-layer, .bubbles, .net-bg, .cursor-glow, .fab, .deed-btn, .deed-card, .to-top, .sec-dots,
+  .live-toast, .snow, .ticker, .palette, .map-zoom, .fx-spark, .confetti { display: none !important; }
+  body { background: #fff; }
+  body::before, body::after { display: none; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js-fx .fx-reveal:not(.fx-in) { opacity: 1; }
+  .h-card, .card-v, .achieve-card, .side-info-card { box-shadow: none; break-inside: avoid; }
+}
 
 /* ==========================================================================
    24. АДАПТИВ (усі media — в кінці, щоб перекривати базові стилі)
@@ -922,139 +1003,6 @@ footer::before { content: ''; position: absolute; left: 0; right: 0; top: -39px;
 /* ==========================================================================
    25. СПОКІЙНИЙ РЕЖИМ (кнопка у футері; вмикається і сам на слабких ПК)
    ========================================================================== */
-html.calm *, html.calm *::before, html.calm *::after { animation: none !important; transition: none !important; }
-html.calm .net-bg, html.calm .bubbles, html.calm .fx-spark, html.calm .live-toast, html.calm .cursor-glow { display: none !important; }
-html.calm .js-fx .fx-reveal:not(.fx-in) { opacity: 1; }@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@600&display=swap');
-/* ==========================================================================
-   VOLOMAP — extras.css (підключати ПІСЛЯ style.css)
-   Літачок по орбіті, стрічка хвилькою, оптимізація, стилі нових фішок.
-   Розділи 33–34 у style.css (якщо ти їх додавав) можна видалити — тут вони є.
-   ========================================================================== */
-
-/* ---------- ЛІТАЧОК: їде лише по пунктирному колу, мишею його не зачепити ----------
-   --orbit — діаметр кола (має бути менший за висоту мапи 480px), --P — висота літачка */
-.hero-map-decor { --orbit: 432px; --P: 44px; }
-.hero-map-decor::before,
-.hero-map-decor::after {
-  content: ""; position: absolute; left: 46%; top: 50%;
-  border-radius: 50%; pointer-events: none; user-select: none;
-}
-.hero-map-decor::before {
-  z-index: 0;
-  width: var(--orbit); height: var(--orbit);
-  margin: calc(var(--orbit) / -2) 0 0 calc(var(--orbit) / -2);
-  border: 2px dashed rgba(234, 86, 64, .55);
-  background: none; filter: none;
-  animation: orbitSpin 60s linear infinite reverse;
-}
-.hero-map-decor::after {
-  z-index: 8;
-  width: calc(var(--orbit) + var(--P)); height: calc(var(--orbit) + var(--P));
-  margin: calc((var(--orbit) + var(--P)) / -2) 0 0 calc((var(--orbit) + var(--P)) / -2);
-  border: 0; border-radius: 0; filter: none; mix-blend-mode: normal;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 60'><defs><linearGradient id='g' x1='0' x2='1' y1='0' y2='0'><stop offset='0' stop-color='%23ea5640' stop-opacity='0'/><stop offset='1' stop-color='%23ea5640' stop-opacity='.6'/></linearGradient></defs><rect x='0' y='28.5' width='62' height='3' rx='1.5' fill='url(%23g)'/><path d='M66 27 62 17 71 17 76 27Z' fill='%23ea5640' stroke='%231b2a47' stroke-width='2' stroke-linejoin='round'/><path d='M66 33 62 43 71 43 76 33Z' fill='%23ea5640' stroke='%231b2a47' stroke-width='2' stroke-linejoin='round'/><path d='M82 26 91 3 100 3 96 26Z' fill='%23ea5640' stroke='%231b2a47' stroke-width='2' stroke-linejoin='round'/><path d='M82 34 91 57 100 57 96 34Z' fill='%23ea5640' stroke='%231b2a47' stroke-width='2' stroke-linejoin='round'/><path d='M64 30C64 26 72 25 84 25H108C115 26 119 29 119 30C119 31 115 34 108 35H84C72 35 64 34 64 30Z' fill='%23fff' stroke='%231b2a47' stroke-width='2' stroke-linejoin='round'/><ellipse cx='107' cy='30' rx='4.5' ry='3' fill='%23bcd4ee' stroke='%231b2a47' stroke-width='1.5'/></svg>")
-    no-repeat calc(50% - var(--P) / 2) 0 / calc(var(--P) * 2) auto;
-  animation: orbitSpin 16s linear infinite;
-  will-change: transform;
-}
-.hero-map-decor:hover::after { animation-duration: 16s; }
-@keyframes orbitSpin { to { transform: rotate(360deg); } }
-@media (max-width: 760px) {
-  .hero-map-decor { --orbit: 320px; --P: 36px; }
-  .hero-map-decor::before, .hero-map-decor::after { left: 50%; }
-}
-
-/* ---------- СТРІЧКА ХВИЛЬКОЮ (дешева: хвиля їде через transform) ---------- */
-.ticker {
-  -webkit-mask: none; mask: none; animation: none; background: none;
-  position: relative; overflow: hidden; height: 60px; margin: 6px 0;
-  display: flex; align-items: center; color: #fff;
-  font-family: 'Unbounded', 'Nunito', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: .01em; text-shadow: none;
-}
-.ticker::before {
-  content: ""; position: absolute; top: 0; left: 0; z-index: 0;
-  width: calc(100% + 240px); height: 100%;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='60' viewBox='0 0 240 60'><path d='M0 10Q60 0 120 10T240 10V50Q180 60 120 50T0 50Z' fill='%23ea5640'/></svg>") repeat-x 0 0 / 240px 100%;
-  animation: waveSlide 6s linear infinite; will-change: transform;
-}
-.ticker::after { display: none; }
-.ticker__track { position: relative; z-index: 1; }
-.ticker__track span, .ticker__track b { animation: none; }
-@keyframes waveSlide { to { transform: translateX(-240px); } }
-
-/* ---------- ОПТИМІЗАЦІЯ: прибираємо важке ---------- */
-.card-v, .h-card, .discount-card, .team-member-card, .sponsor-card, .map-card-sm { will-change: auto; }
-.glass { backdrop-filter: none; background: rgba(255, 255, 254, .97); }
-.leaflet-marker-icon { filter: hue-rotate(160deg) saturate(1.5); }
-.bg-layer::before, .bg-layer::after { filter: none; }
-.bg-layer .circle, .bg-layer .dashed { transform: none; }
-.cta-banner, .impact, .bonus-balance-card, .sponsor-cta-banner { animation: none; }
-.js-fx .cta-banner.fx-reveal.fx-in,
-.js-fx .impact.fx-reveal.fx-in { animation: fxUp .65s cubic-bezier(.2, .8, .2, 1) backwards; }
-.level-card--now { animation: none; box-shadow: 0 0 0 4px rgba(234, 86, 64, .16), var(--shadow-md); }
-.fab { animation: none; }
-.fab::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(234, 86, 64, .5); pointer-events: none; animation: ringOut 2.6s ease-out infinite; }
-@keyframes ringOut { to { transform: scale(1.7); opacity: 0; } }
-.fx-spark { animation: none !important; opacity: 0; will-change: transform, opacity; }
-
-/* ---------- ТОСТ, «ВГОРУ», КОНФЕТІ, КОНАМІ ---------- */
-.live-toast { position: fixed; left: 24px; bottom: 88px; z-index: 4000; max-width: 300px; display: flex; align-items: center; gap: 10px; padding: 10px 16px 10px 10px; border-radius: 16px; background: #fff; box-shadow: var(--shadow-lg); font-size: 12px; font-weight: 700; line-height: 1.35; opacity: 0; transform: translateX(-24px); pointer-events: none; transition: opacity .35s, transform .35s cubic-bezier(.3, 1.4, .5, 1); }
-.live-toast.show { opacity: 1; transform: none; }
-.live-toast .av { --s: 34px; }
-.live-toast small { display: block; font-weight: 600; color: var(--gray-muted); }
-@media (max-width: 760px) { .live-toast { display: none; } }
-
-.to-top { position: fixed; left: 24px; bottom: 24px; z-index: 4000; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #fff; box-shadow: var(--shadow-md); display: grid; place-items: center; font-size: 18px; font-weight: 800; color: var(--dark); opacity: 0; transform: translateY(16px) scale(.8); pointer-events: none; transition: opacity .25s, transform .25s, background .2s, color .2s; }
-.to-top.show { opacity: 1; transform: none; pointer-events: auto; }
-.to-top:hover { background: var(--primary); color: #fff; }
-.to-top svg { position: absolute; inset: 2px; width: 44px; height: 44px; transform: rotate(-90deg); pointer-events: none; }
-.to-top circle { fill: none; stroke: var(--primary); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 119.4; stroke-dashoffset: 119.4; }
-.to-top:hover circle { stroke: #fff; }
-
-.confetti { position: fixed; top: -30px; z-index: 6000; pointer-events: none; font-style: normal; line-height: 1; }
-.konami-plane { position: fixed; left: 0; bottom: 18vh; z-index: 6000; font-size: 54px; font-style: normal; pointer-events: none; filter: drop-shadow(0 6px 6px rgba(27, 42, 71, .25)); }
-
-/* ---------- НОВІ ФІШКИ ---------- */
-/* світло за курсором */
-.cursor-glow { position: fixed; left: 0; top: 0; z-index: -1; width: 420px; height: 420px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, rgba(234, 86, 64, .13), rgba(245, 184, 46, .06) 45%, transparent 70%); will-change: transform; }
-
-/* магнітні кнопки */
-.hero-btns .btn-coral, .hero-btns .btn-outline, .btn-header-vol, .cta-banner button, .newsletter .btn-coral { transition: translate .25s cubic-bezier(.2, .8, .2, 1), background .18s, color .18s, box-shadow .18s, transform .18s; }
-
-/* точки-навігація по секціях */
-.sec-dots { position: fixed; right: 14px; top: 50%; z-index: 3500; display: flex; flex-direction: column; gap: 4px; transform: translateY(-50%) translateX(30px); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; }
-.sec-dots.show { opacity: 1; transform: translateY(-50%); pointer-events: auto; }
-.sec-dots button { position: relative; width: 22px; height: 22px; padding: 0; border: 0; background: none; }
-.sec-dots button::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: rgba(27, 42, 71, .28); transition: .2s; }
-.sec-dots button:hover::before { background: var(--primary); }
-.sec-dots button.on::before { inset: 4px; background: var(--primary); box-shadow: 0 0 0 3px rgba(234, 86, 64, .2); }
-.sec-dots span { position: absolute; right: 28px; top: 50%; transform: translateY(-50%) translateX(6px); padding: 4px 10px; border-radius: 8px; background: var(--dark); color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap; opacity: 0; pointer-events: none; transition: .2s; }
-.sec-dots button:hover span, .sec-dots button:focus-visible span { opacity: 1; transform: translateY(-50%); }
-@media (max-width: 1100px) { .sec-dots { display: none; } }
-
-/* швидкий пошук (/ або Ctrl+K) */
-.palette { position: fixed; inset: 0; z-index: 7000; display: flex; justify-content: center; align-items: flex-start; padding-top: 14vh; background: rgba(18, 29, 44, .45); }
-.palette[hidden] { display: none; }
-.palette__box { width: min(560px, 92vw); padding: 14px; border-radius: 20px; background: #fff; box-shadow: var(--shadow-lg); animation: fxZoom .18s ease-out; }
-.palette input { width: 100%; padding: 14px 16px; border: 1px solid var(--gray-border); border-radius: 12px; outline: none; font-size: 16px; }
-.palette input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(234, 86, 64, .14); }
-.palette ul { list-style: none; margin: 10px 0 8px; padding: 0; max-height: 46vh; overflow-y: auto; }
-.palette li { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; }
-.palette li span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--pink); font-size: 16px; }
-.palette li.on { background: var(--primary-soft); color: var(--primary); }
-.palette li.empty { color: var(--gray-muted); cursor: default; }
-.palette small { display: block; padding: 4px 6px 0; }
-
-/* кнопка 💙 у футері */
-.heart-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px; background: rgba(255, 255, 255, .08); color: #fff; font-size: 13px; font-weight: 800; }
-.heart-btn:hover { background: var(--primary); border-color: var(--primary); }
-.heart-btn.beat { animation: fxWiggle .5s ease; }
-
-/* копіювання контактів */
-.contact-info-card.copyable { cursor: pointer; transition: border-color .2s, transform .2s; }
-.contact-info-card.copyable:hover { border-color: var(--primary); transform: translateX(4px); }
-
-/* ---------- спокійний режим (кнопка у футері; вмикається і на слабких ПК) ---------- */
 html.calm *, html.calm *::before, html.calm *::after { animation: none !important; transition: none !important; }
 html.calm .net-bg, html.calm .bubbles, html.calm .fx-spark, html.calm .live-toast, html.calm .cursor-glow { display: none !important; }
 html.calm .js-fx .fx-reveal:not(.fx-in) { opacity: 1; }
