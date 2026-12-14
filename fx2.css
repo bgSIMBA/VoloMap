@@ -122,3 +122,4 @@ html.calm .vfl, html.calm .impact__number, html.calm .logo-heart, html.calm .nav
 @media (hover: none) { .h-card.tilting { transform: none; } }
 @media (max-width: 1100px) { .nav-pill { display: none; } header nav a.active::after { transform: scaleX(1); } }
 .cursor-ring { display: none !important; }
+.fx4-ring { display: none !important; }
