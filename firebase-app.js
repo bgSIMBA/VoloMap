@@ -467,7 +467,7 @@ window.firebaseRocket = (n) => {
   if (!document.getElementById('team-like-css')) {
     const st = document.createElement('style'); st.id = 'team-like-css';
     st.textContent = '.team-like-btn{margin:0 14px 14px;padding:7px 14px;border:1px solid var(--gray-border,#ddd);border-radius:999px;background:#fff;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;align-self:flex-start;transition:.2s}'
-      + '.team-like-btn:hover{border-color:var(--primary,#e65135)}.team-like-btn.liked{background:var(--primary,#e65135);border-color:var(--primary,#e65135);color:#fff;cursor:default}'
+      + '.team-like-btn:hover{border-color:var(--primary,#e65135)}.team-like-btn.liked{background:var(--primary,#e65135);border-color:var(--primary,#e65135);color:#fff}'
       + '.team-member-card{display:flex;flex-direction:column}';
     document.head.appendChild(st);
   }
@@ -481,7 +481,7 @@ window.firebaseRocket = (n) => {
     const liked = mine.has(id);
     b.classList.toggle('liked', liked);
     b.textContent = (liked ? '❤️ ' : '🤍 ') + (counts[id] || 0);
-    b.title = liked ? 'Ви вже поставили лайк' : 'Поставити лайк';
+    b.title = liked ? 'Натисніть, щоб забрати лайк' : 'Поставити лайк';
   });
   async function load() {
     try {
@@ -501,11 +501,17 @@ window.firebaseRocket = (n) => {
     const msg = (t) => (window.showToast ? window.showToast(t) : alert(t));
     const u = auth.currentUser;
     if (!u) { msg('Увійдіть в акаунт, щоб поставити лайк'); return; }
-    if (mine.has(id)) return;
     const likeRef = doc(db, 'teamLikes', u.uid + '_' + id);
     const statRef = doc(db, 'teamStats', id);
     try {
       const b = writeBatch(db);
+      if (mine.has(id)) {
+        b.delete(likeRef);
+        b.set(statRef, { count: increment(-1) }, { merge: true });
+        await b.commit();
+        mine.delete(id); counts[id] = Math.max(0, (counts[id] || 1) - 1); paint();
+        return;
+      }
       b.set(likeRef, { userId: u.uid, memberId: id, createdAt: serverTimestamp() });
       b.set(statRef, { count: increment(1) }, { merge: true });
       await b.commit();
