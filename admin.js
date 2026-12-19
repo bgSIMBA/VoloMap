@@ -8,6 +8,39 @@ import {
   increment, serverTimestamp, onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
 
+function parseCoords(v) {
+  if (v == null || v === '') return null;
+  let lat, lng;
+  if (Array.isArray(v)) { lat = v[0]; lng = v[1]; }
+  else if (typeof v === 'string') {
+    let t = v.replace(/[()\[\]]/g, ' ').trim();
+    if (!t) return null;
+    if (t.includes(';')) t = t.split(';').map(x => x.trim().replace(',', '.')).join(' ');
+    else if (/^-?\d+,\d+\s+-?\d+,\d+$/.test(t)) t = t.replace(/,/g, '.');
+    const m = t.match(/-?\d+(?:\.\d+)?/g);
+    if (!m || m.length !== 2) return null;
+    lat = m[0]; lng = m[1];
+  } else if (typeof v === 'object') {
+    lat = v.lat !== undefined ? v.lat : v.latitude;
+    lng = v.lng !== undefined ? v.lng : (v.lon !== undefined ? v.lon : v.longitude);
+  }
+  lat = Number(lat); lng = Number(lng);
+  if (!isFinite(lat) || !isFinite(lng)) return null;
+  if (Math.abs(lat) > 90 && Math.abs(lng) <= 90) { const t = lat; lat = lng; lng = t; }
+  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  return [lat, lng];
+}
+// Координати беремо прямо з поля форми, щоб значок на мапі з'являвся завжди
+function applyCoordsFromForm(payload, prefix) {
+  const inp = document.getElementById(prefix + 'coords');
+  const raw = inp ? inp.value.trim() : '';
+  if (!raw) { payload.coords = null; return payload; }
+  const c = parseCoords(raw);
+  if (!c) throw new Error('Координати мають бути у форматі: 49.2331, 28.4682');
+  payload.coords = c;
+  return payload;
+}
+
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g,
   c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -517,6 +550,7 @@ $('admin-init-form').addEventListener('submit', async (e) => {
   let payload;
   try {
     payload = buildInitiativePayload('ai-', { allowPast: !!editingId });   // initiative-tools.js
+    applyCoordsFromForm(payload, 'ai-');
   } catch (err) {
     showInitMsg(err.message, false);
     return;
