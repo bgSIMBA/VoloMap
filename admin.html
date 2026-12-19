@@ -42,6 +42,7 @@
         <button class="toggle-cap-btn active" id="tab-users" data-tab="users">Користувачі</button>
         <button class="toggle-cap-btn" id="tab-apps" data-tab="apps">Заявки та бонуси</button>
         <button class="toggle-cap-btn" id="tab-discounts" data-tab="discounts">Знижки</button>
+        <button class="toggle-cap-btn" id="tab-promocodes" data-tab="promocodes">Промокоди</button>
         <button class="toggle-cap-btn" id="tab-sponsors" data-tab="sponsors">Спонсори</button>
         <button class="toggle-cap-btn" id="tab-messages" data-tab="messages">Звернення</button>
         <button class="toggle-cap-btn" id="tab-tools" data-tab="tools">Інструменти</button>
@@ -114,6 +115,7 @@
                 <input type="number" id="ad-cost" class="input-volo" min="1" max="100000" step="1" required placeholder="200">
               </div>
             </div>
+            <div class="form-group-item"><label for="ad-link">Посилання на сайт партнера (необов’язково)</label><input type="url" id="ad-link" class="input-volo" placeholder="https://example.com"></div>
             <div class="checkbox-agree" style="margin-top: 0;">
               <input type="checkbox" id="ad-active" checked>
               <label for="ad-active">Показувати на сайті</label>
@@ -133,6 +135,7 @@
         </div>
       </section>
 
+      <section id="pane-promocodes" style="display:none"><h2>🎟️ Видано промокоди</h2><p>Всі обміни користувачів. Можна фільтрувати за email, ім’ям або кодом.</p><input id="promo-search" class="input-volo" placeholder="Пошук користувача або промокоду" style="max-width:420px;margin:12px 0"><div class="table-wrap"><table><thead><tr><th>Користувач</th><th>Знижка</th><th>Промокод</th><th>Бали</th><th>Дата</th><th>Посилання</th></tr></thead><tbody id="promo-body"></tbody></table></div></section>
       <!-- СПОНСОРИ -->
       <section id="pane-sponsors" style="display: none;">
         <div class="admin-card" style="max-width: 760px; margin-bottom: 24px;">
