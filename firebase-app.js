@@ -1,6 +1,6 @@
 // firebase-app.js — зв'язок сайту (script.js) із Firebase.
 // Підключається в index.html:  <script type="module" src="firebase-app.js"></script>
-import { auth, db } from "./firebase-config.js";
+import { app, auth, db } from "./firebase-config.js";
 import {
   collection, doc, addDoc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch,
   query, where, onSnapshot, serverTimestamp, increment
@@ -386,3 +386,31 @@ window.firebaseSaveMessage = async (m) => {
     createdAt: serverTimestamp()
   });
 };
+
+
+// Обмін бонусів відбувається виключно в серверній транзакції.
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-functions.js";
+const redeemCallable = httpsCallable(getFunctions(app), 'redeemDiscount');
+window.firebaseRedeem = async (discountId) => (await redeemCallable({ discountId })).data;
+let unsubPromo = null;
+onAuthStateChanged(auth, user => {
+ if (unsubPromo) {unsubPromo();unsubPromo=null;}
+ const box = document.getElementById('my-promocodes');
+ if (!box) return;
+ if (!user) {box.textContent='Увійдіть, щоб переглянути промокоди.';return;}
+ unsubPromo = onSnapshot(query(collection(db,'redemptions'),where('userId','==',user.uid)), snap => {
+  const items=snap.docs.map(d=>d.data()).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+  box.replaceChildren();
+  if (!items.length) {box.textContent='Ви ще не обмінювали бали на знижки.';return;}
+  for(const p of items) {
+   const card=document.createElement('div');card.className='discount-card';
+   const title=document.createElement('h3');title.textContent=p.title||'Знижка';card.append(title);
+   const code=document.createElement('strong');code.textContent=p.code;card.append(code);
+   const info=document.createElement('p');info.textContent=`Витрачено ${p.cost||0} балів`;card.append(info);
+   const copy=document.createElement('button');copy.type='button';copy.className='btn-coral';copy.textContent='📋 Скопіювати код';
+   copy.onclick=()=>navigator.clipboard.writeText(p.code).then(()=>copy.textContent='✓ Скопійовано').catch(()=>alert('Скопіюйте код вручну'));card.append(copy);
+   if (/^https:\/\/[^\s]+$/i.test(p.link||'')) {const a=document.createElement('a');a.href=p.link;a.target='_blank';a.rel='noopener noreferrer';a.textContent='🔗 Перейти на сайт партнера ↗';a.style.display='block';a.style.marginTop='12px';card.append(a);}
+   box.append(card);
+  }
+ },err=>box.textContent='Не вдалося завантажити промокоди: '+err.message);
+});
