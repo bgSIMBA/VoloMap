@@ -67,6 +67,39 @@ let volunteerApplications = [];
 // ==========================================
 // ДАНІ З FIRESTORE
 // ==========================================
+function parseCoords(v) {
+  if (v == null || v === '') return null;
+  let lat, lng;
+  if (Array.isArray(v)) { lat = v[0]; lng = v[1]; }
+  else if (typeof v === 'string') {
+    let t = v.replace(/[()\[\]]/g, ' ').trim();
+    if (!t) return null;
+    if (t.includes(';')) t = t.split(';').map(x => x.trim().replace(',', '.')).join(' ');
+    else if (/^-?\d+,\d+\s+-?\d+,\d+$/.test(t)) t = t.replace(/,/g, '.');
+    const m = t.match(/-?\d+(?:\.\d+)?/g);
+    if (!m || m.length !== 2) return null;
+    lat = m[0]; lng = m[1];
+  } else if (typeof v === 'object') {
+    lat = v.lat !== undefined ? v.lat : v.latitude;
+    lng = v.lng !== undefined ? v.lng : (v.lon !== undefined ? v.lon : v.longitude);
+  }
+  lat = Number(lat); lng = Number(lng);
+  if (!isFinite(lat) || !isFinite(lng)) return null;
+  if (Math.abs(lat) > 90 && Math.abs(lng) <= 90) { const t = lat; lat = lng; lng = t; }
+  if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  return [lat, lng];
+}
+// Координати беремо прямо з поля форми, щоб значок на мапі з'являвся завжди
+function applyCoordsFromForm(payload, prefix) {
+  const inp = document.getElementById(prefix + 'coords');
+  const raw = inp ? inp.value.trim() : '';
+  if (!raw) { payload.coords = null; return payload; }
+  const c = parseCoords(raw);
+  if (!c) throw new Error('Координати мають бути у форматі: 49.2331, 28.4682');
+  payload.coords = c;
+  return payload;
+}
+
 function mapInitiative(x) {
   const ua = isoToUa(x.deadline);
   return {
@@ -88,7 +121,7 @@ function mapInitiative(x) {
     contactPhone: x.contactPhone || '',
     contactEmail: x.contactEmail || '',
     image: x.image || DEFAULT_IMG,
-    coords: (Array.isArray(x.coords) && x.coords.length === 2) ? x.coords : null,
+    coords: parseCoords(x.coords !== undefined ? x.coords : (x.coordinates !== undefined ? x.coordinates : (x.latlng !== undefined ? x.latlng : (x.location !== undefined ? x.location : (x.lat !== undefined ? { lat: x.lat, lng: x.lng !== undefined ? x.lng : x.lon } : null))))),
     deadline: x.deadline || '',
     date: ua ? `До ${ua}` : '',
     targetDate: ua
@@ -632,6 +665,7 @@ async function handleCreateInitiative(e) {
   let payload;
   try {
     payload = buildInitiativePayload('org-init-');   // initiative-tools.js
+    applyCoordsFromForm(payload, 'org-init-');
   } catch (err) {
     alert(err.message);
     return;
