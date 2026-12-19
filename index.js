@@ -543,6 +543,22 @@
     })();
   }
 
+  /* глобальний лічильник ракет: пачками раз на 2 с (Firestore: stats/rockets) */
+  var rocketPending = 0, rocketTimer = null;
+  function flushRockets() {
+    rocketTimer = null;
+    if (!rocketPending || typeof window.firebaseRocket !== 'function') return;
+    var n = Math.min(rocketPending, 50);
+    rocketPending -= n;
+    Promise.resolve(window.firebaseRocket(n)).catch(function () { rocketPending += n; });
+    if (rocketPending) rocketTimer = setTimeout(flushRockets, 2000);
+  }
+  function queueRocket() {
+    rocketPending++;
+    if (!rocketTimer) rocketTimer = setTimeout(flushRockets, 2000);
+  }
+  window.addEventListener('pagehide', function () { if (rocketPending) flushRockets(); });
+
   /* футер: «Надіслати 💙» — особистий лічильник */
   var fi = $('.footer-inner');
   if (fi) {
@@ -554,6 +570,7 @@
     hb.onclick = function (e) {
       hearts++;
       store('hearts', String(hearts));
+      queueRocket();
       $('span', hb).textContent = hearts;
       hb.classList.remove('beat'); void hb.offsetWidth; hb.classList.add('beat');
       launchRocket(e.clientX, e.clientY);
