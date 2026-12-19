@@ -3,7 +3,7 @@
 import { app, auth, db } from "./firebase-config.js";
 import {
   collection, doc, addDoc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch,
-  query, where, onSnapshot, serverTimestamp, increment, runTransaction
+  query, where, onSnapshot, serverTimestamp, increment, runTransaction, getDocs
 } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
 import {
   createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged,
@@ -453,3 +453,65 @@ onAuthStateChanged(auth, user => {
   }
  },err=>box.textContent='Не вдалося завантажити промокоди: '+err.message);
 });
+
+
+// ===== Глобальний лічильник ракет (stats/rockets) =====
+window.firebaseRocket = (n) => {
+  n = Math.max(1, Math.min(50, Math.floor(Number(n) || 1)));
+  return setDoc(doc(db, 'stats', 'rockets'), { count: increment(n) }, { merge: true });
+};
+
+// ===== Лайки команди «Про нас»: 1 лайк від акаунта на кожного учасника =====
+(function teamLikes() {
+  const cards = () => Array.from(document.querySelectorAll('.team-member-card[data-member]'));
+  if (!document.getElementById('team-like-css')) {
+    const st = document.createElement('style'); st.id = 'team-like-css';
+    st.textContent = '.team-like-btn{margin:0 14px 14px;padding:7px 14px;border:1px solid var(--gray-border,#ddd);border-radius:999px;background:#fff;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;align-self:flex-start;transition:.2s}'
+      + '.team-like-btn:hover{border-color:var(--primary,#e65135)}.team-like-btn.liked{background:var(--primary,#e65135);border-color:var(--primary,#e65135);color:#fff;cursor:default}'
+      + '.team-member-card{display:flex;flex-direction:column}';
+    document.head.appendChild(st);
+  }
+  const counts = {}; const mine = new Set();
+  const paint = () => cards().forEach(c => {
+    const id = c.dataset.member; let b = c.querySelector('.team-like-btn');
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.className = 'team-like-btn';
+      b.addEventListener('click', () => like(id)); c.appendChild(b);
+    }
+    const liked = mine.has(id);
+    b.classList.toggle('liked', liked);
+    b.textContent = (liked ? '❤️ ' : '🤍 ') + (counts[id] || 0);
+    b.title = liked ? 'Ви вже поставили лайк' : 'Поставити лайк';
+  });
+  async function load() {
+    try {
+      const s = await getDocs(collection(db, 'teamStats'));
+      s.forEach(d => { counts[d.id] = Number(d.data().count) || 0; });
+    } catch (e) { console.warn('teamStats', e.code); }
+    mine.clear();
+    if (auth.currentUser) {
+      try {
+        const l = await getDocs(query(collection(db, 'teamLikes'), where('userId', '==', auth.currentUser.uid)));
+        l.forEach(d => mine.add(d.data().memberId));
+      } catch (e) { console.warn('teamLikes', e.code); }
+    }
+    paint();
+  }
+  async function like(id) {
+    const msg = (t) => (window.showToast ? window.showToast(t) : alert(t));
+    const u = auth.currentUser;
+    if (!u) { msg('Увійдіть в акаунт, щоб поставити лайк'); return; }
+    if (mine.has(id)) return;
+    const likeRef = doc(db, 'teamLikes', u.uid + '_' + id);
+    const statRef = doc(db, 'teamStats', id);
+    try {
+      const b = writeBatch(db);
+      b.set(likeRef, { userId: u.uid, memberId: id, createdAt: serverTimestamp() });
+      b.set(statRef, { count: increment(1) }, { merge: true });
+      await b.commit();
+      mine.add(id); counts[id] = (counts[id] || 0) + 1; paint();
+    } catch (e) { console.error(e); msg('Не вдалося поставити лайк'); }
+  }
+  onAuthStateChanged(auth, () => load());
+  document.addEventListener('DOMContentLoaded', load);
+})();
