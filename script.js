@@ -222,13 +222,40 @@ async function redeemDiscount(btn, cost, title, id) {
   try {
     const res = await window.firebaseRedeem(id);
     flash('Обміняно ✓', 'var(--badge-green-text)');
-    if (res && res.code) { alert(`${title}\nВаш код знижки: ${res.code}`); navigateTo('screen-cabinet'); switchCabTab('promocodes'); }
+    if (res && res.code) showPromoModal(title, res.code);
   } catch (err) {
     console.error(err);
-    flash('Помилка обміну', '#e65135');
+    flash(err && err.userMessage ? err.userMessage : (err && err.code === 'permission-denied' ? 'Немає дозволу (перевірте правила)' : 'Помилка обміну'), '#e65135');
   } finally {
     btn.disabled = false;
   }
+}
+
+
+function showPromoModal(title, code) {
+  const old = document.getElementById('promo-modal'); if (old) old.remove();
+  const ov = document.createElement('div');
+  ov.id = 'promo-modal';
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
+  const box = document.createElement('div');
+  box.style.cssText = 'background:#fff;color:#222;border-radius:20px;max-width:420px;width:100%;padding:28px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);';
+  const h = document.createElement('h3'); h.textContent = '🎉 Ваш промокод'; h.style.margin = '0 0 6px';
+  const t = document.createElement('p'); t.textContent = title; t.style.cssText = 'margin:0 0 16px;color:#555;';
+  const c = document.createElement('div'); c.textContent = code;
+  c.style.cssText = 'font:700 22px monospace;letter-spacing:1px;background:#f4f1ec;border-radius:12px;padding:14px;word-break:break-all;user-select:all;';
+  const hint = document.createElement('p'); hint.textContent = 'Код збережено у кабінеті → Промокоди.'; hint.style.cssText = 'font-size:13px;color:#777;margin:14px 0;';
+  const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'btn-coral'; copy.textContent = '📋 Скопіювати код';
+  copy.style.cssText = 'width:100%;justify-content:center;margin-bottom:10px;';
+  copy.onclick = () => navigator.clipboard.writeText(code).then(() => copy.textContent = '✓ Скопійовано').catch(() => alert('Скопіюйте код вручну'));
+  const go = document.createElement('button'); go.type = 'button'; go.className = 'btn-navy'; go.textContent = 'Перейти до кабінету';
+  go.style.cssText = 'width:100%;justify-content:center;margin-bottom:10px;';
+  go.onclick = () => { ov.remove(); navigateTo('screen-cabinet'); switchCabTab('promocodes'); };
+  const close = document.createElement('button'); close.type = 'button'; close.textContent = 'Закрити';
+  close.style.cssText = 'background:none;border:0;color:#777;cursor:pointer;padding:6px;';
+  close.onclick = () => ov.remove();
+  box.append(h, t, c, hint, copy, go, close); ov.append(box);
+  ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+  document.body.append(ov);
 }
 
 function redeemFromBtn(btn) {
