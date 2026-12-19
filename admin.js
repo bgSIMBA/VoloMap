@@ -147,7 +147,7 @@ document.querySelectorAll('.admin-tabs button').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.admin-tabs button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    ['users', 'apps', 'discounts', 'sponsors', 'messages', 'tools'].forEach(t => {
+    ['users', 'apps', 'discounts', 'promocodes', 'sponsors', 'messages', 'tools'].forEach(t => {
       $('pane-' + t).style.display = (t === btn.dataset.tab) ? 'block' : 'none';
     });
   });
@@ -664,7 +664,9 @@ $('admin-disc-form').addEventListener('submit', async (e) => {
   if (!title) { showDiscMsg('Вкажіть назву знижки.', false); return; }
   if (!Number.isInteger(cost) || cost < 1 || cost > 100000) { showDiscMsg('Вартість має бути цілим числом від 1 до 100000.', false); return; }
 
-  const data = { title, description, tag, cost, active: $('ad-active').checked };
+  const link = $('ad-link').value.trim();
+  if (link && !/^https:\/\/[^\s]+$/i.test(link)) { alert('Вкажіть коректне HTTPS-посилання'); return; }
+  const data = { title, description, tag, cost, link, active: $('ad-active').checked };
   const wasEditing = !!editingDiscountId;
   const btn = $('ad-submit');
   btn.disabled = true;
@@ -712,6 +714,7 @@ $('discs-body').addEventListener('click', async (e) => {
   if (btn.dataset.a === 'edit') {
     $('ad-title').value = d.title || '';
     $('ad-desc').value = d.description || '';
+    $('ad-link').value = d.link || '';
     $('ad-tag').value = d.tag || '';
     $('ad-cost').value = d.cost || '';
     $('ad-active').checked = d.active !== false;
@@ -977,4 +980,24 @@ $('messages-body').addEventListener('click', async (e) => {
     console.error(err);
     alert('Помилка: ' + (err.code || err.message));
   }
+});
+
+// Історія виданих промокодів (тільки адміністратор)
+let promoItems = [];
+function promoRender() {
+ const q = ($('promo-search')?.value || '').toLowerCase().trim();
+ const rows = promoItems.filter(p => [p.userEmail,p.userName,p.code,p.title].some(x => String(x||'').toLowerCase().includes(q)));
+ $('promo-body').innerHTML = rows.length ? rows.map(p => {
+ const date = p.createdAt?.toDate?.().toLocaleString('uk-UA') || '—';
+ const link = /^https:\/\//i.test(p.link||'') ? `<a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">Перейти ↗</a>` : '—';
+ return `<tr><td>${esc(p.userName || '')}<br><small>${esc(p.userEmail || p.userId)}</small></td><td>${esc(p.title)}</td><td><code>${esc(p.code)}</code></td><td>${Number(p.cost)||0}</td><td>${esc(date)}</td><td>${link}</td></tr>`;
+ }).join('') : '<tr><td colspan="6">Промокодів немає</td></tr>';
+}
+$('promo-search').addEventListener('input', promoRender);
+onAuthStateChanged(auth, async user => {
+ if (!user || !(await checkAdmin(user)).ok) return;
+ const unsub = onSnapshot(collection(db,'redemptions'), snap => {
+   promoItems = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));promoRender();
+ },err=>{ $('promo-body').innerHTML = `<tr><td colspan="6">${esc(err.message)}</td></tr>`; });
+ const stop = onAuthStateChanged(auth, u => {if (!u) {unsub();stop();}});
 });
