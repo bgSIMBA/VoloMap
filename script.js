@@ -555,8 +555,19 @@ function updateProfileDisplay() {
 
   setText('cab-profile-name', fullName);
   setText('cab-profile-email', user.email || 'Увійдіть, щоб переглянути профіль');
-  setText('cab-sidebar-avatar', initials);
-  setText('settings-avatar', initials);
+  ['cab-sidebar-avatar', 'settings-avatar'].forEach(id => {
+    const a = document.getElementById(id);
+    if (!a) return;
+    if (user.avatar) {
+      a.textContent = '';
+      a.style.backgroundImage = `url("${user.avatar}")`;
+      a.style.backgroundSize = 'cover';
+      a.style.backgroundPosition = 'center';
+    } else {
+      a.textContent = initials;
+      a.style.backgroundImage = '';
+    }
+  });
 
   const fields = { 'set-name': user.name, 'set-surname': user.surname, 'set-email': user.email, 'set-city': user.city, 'set-bio': user.bio, 'set-phone': user.phone };
   Object.keys(fields).forEach(id => {
@@ -2127,3 +2138,53 @@ function initContactForms() {
 }
 
 init();
+
+
+// ==========================================
+// АВАТАРКА ПРОФІЛЮ
+// ==========================================
+function resizeImageToDataUrl(file, size) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const side = Math.min(img.width, img.height);
+      const sx = (img.width - side) / 2, sy = (img.height - side) / 2;
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      c.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Не вдалося прочитати зображення')); };
+    img.src = url;
+  });
+}
+
+async function saveAvatar(dataUrl) {
+  const user = getCurrentUser();
+  if (!user || !window.firebaseSaveAvatar) { alert('Спочатку увійдіть у свій акаунт.'); return; }
+  try {
+    await window.firebaseSaveAvatar(dataUrl);
+    setAuthenticatedUser(Object.assign({}, user, { avatar: dataUrl }));
+  } catch (err) {
+    console.error('Помилка збереження аватарки:', err);
+    alert('Не вдалося зберегти фото. Перевірте правила Firestore.');
+  }
+}
+
+async function pickAvatar(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  if (!/^image\//.test(file.type)) { alert('Оберіть файл із зображенням (JPG, PNG, WebP).'); return; }
+  if (file.size > 15 * 1024 * 1024) { alert('Файл завеликий (максимум 15 МБ).'); return; }
+  try {
+    await saveAvatar(await resizeImageToDataUrl(file, 256));
+  } catch (err) { alert(err.message); }
+}
+
+async function removeAvatar() {
+  if (!getCurrentUser() || !getCurrentUser().avatar) return;
+  await saveAvatar('');
+}
