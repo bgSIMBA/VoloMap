@@ -1225,22 +1225,4 @@
     addEventListener('scroll', updBar, { passive: true });
   }
 
-  /* --- «Про нас»: оплески команді (особистий лічильник у браузері) --- */
-  $$('.team-member-card').forEach(function (c) {
-    var info = $('.team-info', c), nm = $('b', info || c);
-    if (!info || !nm) return;
-    var key = 'clap_' + nm.textContent.trim();
-    var n = parseInt(store(key) || '0', 10) || 0;
-    var b = el('button', 'clap-btn', '👏 <span>' + n + '</span>');
-    b.type = 'button';
-    b.title = 'Подякувати';
-    b.onclick = function (e) {
-      n++;
-      store(key, String(n));
-      $('span', b).textContent = n;
-      b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
-      floatEmoji(e.clientX, e.clientY, '👏');
-    };
-    info.appendChild(b);
-  });
 })();
