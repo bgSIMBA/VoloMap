@@ -631,7 +631,9 @@ $('inits-body').addEventListener('click', async (e) => {
   if (!i) return;
   if (btn.dataset.a === 'edit') { startEdit(i); return; }
   try {
-    if (btn.dataset.a === 'toggle') {
+    if (btn.dataset.a === 'reply') {
+      showReplyModal(m);
+    } else if (btn.dataset.a === 'toggle') {
       await updateDoc(doc(db, "initiatives", i.id), { status: i.status === 'active' ? 'closed' : 'active' });
     } else if (btn.dataset.a === 'delete') {
       if (!confirm(`Видалити ініціативу «${i.title}» назавжди?`)) return;
@@ -960,6 +962,48 @@ $('seed-ds-btn').addEventListener('click', async () => {
 let allMessages = [];
 const MSG_TYPES = { contact: "Зв'язок", sponsor: 'Спонсор', subscribe: 'Підписка' };
 
+function replyAddress(m) {
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (m.email && re.test(String(m.email).trim())) return String(m.email).trim();
+  if (m.contact && re.test(String(m.contact).trim())) return String(m.contact).trim();
+  return '';
+}
+
+// Вікно відповіді: працює і без налаштованої поштової програми (Gmail у браузері, копіювання)
+function showReplyModal(m) {
+  const to = replyAddress(m);
+  const subject = 'Відповідь: ' + (m.subject || 'VOLOMAP');
+  const old = $('reply-modal'); if (old) old.remove();
+  const ov = document.createElement('div');
+  ov.id = 'reply-modal';
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
+  ov.innerHTML = `
+    <div style="background:#fff;border-radius:20px;max-width:560px;width:100%;padding:26px;max-height:92vh;overflow:auto">
+      <h3 style="margin:0 0 4px">Відповідь на звернення</h3>
+      <p style="margin:0 0 14px;color:#666;font-size:14px">Кому: <b>${esc(to)}</b></p>
+      ${m.message ? `<div style="background:#f4f1ec;border-radius:12px;padding:12px;font-size:13px;white-space:pre-wrap;max-height:140px;overflow:auto;margin-bottom:14px"><b>${esc(m.subject || '')}</b>\n${esc(m.message)}</div>` : ''}
+      <textarea id="reply-text" class="input-volo" rows="6" placeholder="Текст відповіді…" style="width:100%;box-sizing:border-box"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn-coral" id="rp-gmail" type="button">Відкрити в Gmail</button>
+        <button class="btn-outline" id="rp-mailto" type="button">Поштова програма</button>
+        <button class="btn-outline" id="rp-copy-mail" type="button">Скопіювати email</button>
+        <button class="btn-outline" id="rp-copy-text" type="button">Скопіювати текст</button>
+        <button class="btn-outline" id="rp-close" type="button" style="margin-left:auto">Закрити</button>
+      </div>
+    </div>`;
+  document.body.append(ov);
+  const body = () => $('reply-text').value;
+  const flashBtn = (b, t) => { const o = b.textContent; b.textContent = t; setTimeout(() => b.textContent = o, 1500); };
+  const copy = (b, txt) => navigator.clipboard.writeText(txt).then(() => flashBtn(b, '✓ Скопійовано')).catch(() => prompt('Скопіюйте вручну:', txt));
+  $('rp-gmail').onclick = () => window.open(
+    `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body())}`, '_blank', 'noopener');
+  $('rp-mailto').onclick = () => { location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body())}`; };
+  $('rp-copy-mail').onclick = (e) => copy(e.currentTarget, to);
+  $('rp-copy-text').onclick = (e) => copy(e.currentTarget, body());
+  $('rp-close').onclick = () => ov.remove();
+  ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+}
+
 function renderMessages() {
   const fs = $('msg-filter-status').value;
   const ft = $('msg-filter-type').value;
@@ -987,8 +1031,8 @@ function renderMessages() {
     const body = m.message
       ? `<details><summary><b>${esc(m.subject || 'Без теми')}</b></summary><div style="white-space: pre-wrap; margin-top: 6px; max-width: 420px;">${esc(m.message)}</div></details>`
       : `<b>${esc(m.subject || '—')}</b>`;
-    const reply = m.email
-      ? `<a class="btn-coral" href="mailto:${esc(m.email)}?subject=${encodeURIComponent('Відповідь: ' + (m.subject || 'VOLOMAP'))}">Відповісти</a>`
+    const reply = replyAddress(m)
+      ? `<button class="btn-coral" data-a="reply" data-id="${esc(m.id)}">Відповісти</button>`
       : '';
     return `<tr>
       <td style="white-space: nowrap;">${esc(date)}</td>
