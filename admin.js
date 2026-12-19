@@ -128,6 +128,17 @@ function startWatching() {
     renderSponsors();
   }, (err) => watchError('sponsors-body', 6, 'спонсорів', err)));
 
+  unsubs.push(onSnapshot(doc(db, "stats", "rockets"), (d) => {
+    $('stat-rockets').textContent = ((d.exists() && Number(d.data().count)) || 0).toLocaleString('uk-UA');
+  }, (err) => { $('stat-rockets').textContent = '—'; console.error(err); }));
+
+  unsubs.push(onSnapshot(collection(db, "teamStats"), (snap) => {
+    const names = { angelina: 'Борецька Ангеліна', dariia: 'Вертепна Дарія', valentyn: 'Опря Валентин', vladyslav: 'Рибка Владислав' };
+    const c = {}; snap.forEach(d => { c[d.id] = Number(d.data().count) || 0; });
+    $('stat-team-body').innerHTML = Object.keys(names).map(k =>
+      `<tr><td>${esc(names[k])}</td><td><b>${c[k] || 0}</b></td></tr>`).join('');
+  }, (err) => console.error(err)));
+
   unsubs.push(onSnapshot(collection(db, "messages"), (snap) => {
     allMessages = snap.docs.map(d => ({ id: d.id, ...d.data() }))
       .sort((a, b) => ((b.createdAt && b.createdAt.seconds) || 0) - ((a.createdAt && a.createdAt.seconds) || 0));
@@ -147,7 +158,7 @@ document.querySelectorAll('.admin-tabs button').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.admin-tabs button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    ['users', 'apps', 'discounts', 'promocodes', 'sponsors', 'messages', 'tools'].forEach(t => {
+    ['users', 'apps', 'discounts', 'promocodes', 'sponsors', 'messages', 'stats', 'tools'].forEach(t => {
       $('pane-' + t).style.display = (t === btn.dataset.tab) ? 'block' : 'none';
     });
   });
