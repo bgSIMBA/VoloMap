@@ -521,3 +521,11 @@ window.firebaseRocket = (n) => {
   onAuthStateChanged(auth, () => load());
   document.addEventListener('DOMContentLoaded', load);
 })();
+
+
+// Аватарка профілю: стиснуте фото (data URL, до ~150 КБ) у полі users/{uid}.avatar
+window.firebaseSaveAvatar = async (dataUrl) => {
+  const u = auth.currentUser;
+  if (!u) throw new Error("Користувач не авторизований.");
+  await updateDoc(doc(db, "users", u.uid), { avatar: dataUrl || "", updatedAt: serverTimestamp() });
+};
