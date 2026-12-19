@@ -192,6 +192,7 @@ function updateBonusUI(user) {
 }
 
 async function redeemDiscount(btn, cost, title, id) {
+  if (btn.disabled) return;
   const user = getCurrentUser();
   if (!user) {
     alert('Увійдіть в акаунт, щоб обміняти бонуси.');
@@ -217,13 +218,16 @@ async function redeemDiscount(btn, cost, title, id) {
     flash(`Недостатньо (${userBonusCount}/${cost})`, '#e65135');
     return;
   }
+  btn.disabled = true;
   try {
     const res = await window.firebaseRedeem(id);
     flash('Обміняно ✓', 'var(--badge-green-text)');
-    if (res && res.code) alert(`${title}\nВаш код знижки: ${res.code}\nПокажіть його партнеру.`);
+    if (res && res.code) { alert(`${title}\nВаш код знижки: ${res.code}`); navigateTo('screen-cabinet'); switchCabTab('promocodes'); }
   } catch (err) {
     console.error(err);
     flash('Помилка обміну', '#e65135');
+  } finally {
+    btn.disabled = false;
   }
 }
 
@@ -256,7 +260,7 @@ function setDiscounts(list) {
     description: x.description || '',
     tag: x.tag || '',
     cost: Number(x.cost) || 0,
-    active: x.active !== false
+    active: x.active !== false, link: x.link || ''
   })).filter(d => d.active && d.cost > 0).sort((a, b) => a.cost - b.cost);
   renderDiscounts();
 }
