@@ -3,7 +3,7 @@
 import { app, auth, db } from "./firebase-config.js";
 import {
   collection, doc, addDoc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch,
-  query, where, onSnapshot, serverTimestamp, increment
+  query, where, onSnapshot, serverTimestamp, increment, runTransaction
 } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
 import {
   createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged,
@@ -388,10 +388,49 @@ window.firebaseSaveMessage = async (m) => {
 };
 
 
-// Обмін бонусів відбувається виключно в серверній транзакції.
-import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-functions.js";
-const redeemCallable = httpsCallable(getFunctions(app), 'redeemDiscount');
-window.firebaseRedeem = async (discountId) => (await redeemCallable({ discountId })).data;
+// Обмін балів на знижку: одна атомарна транзакція Firestore (списання балів + створення промокоду).
+// Суму списання, вартість знижки та формат коду жорстко перевіряють правила Firestore (див. firestore.rules).
+function makePromoCode() {
+  const b = crypto.getRandomValues(new Uint8Array(12));
+  return 'VM-' + Array.from(b, x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+function redeemError(msg, code) { const e = new Error(msg); e.userMessage = msg; e.code = code || 'redeem'; return e; }
+
+window.firebaseRedeem = async (discountId) => {
+  const user = auth.currentUser;
+  if (!user) throw redeemError('Увійдіть в акаунт', 'unauth');
+  if (typeof discountId !== 'string' || !discountId || discountId.startsWith('seed-')) {
+    throw redeemError('Знижка ще не додана в базу', 'no-discount');
+  }
+  const userRef = doc(db, 'users', user.uid);
+  const discRef = doc(db, 'discounts', discountId);
+  const code = makePromoCode();
+  const redRef = doc(db, 'redemptions', code);
+  await runTransaction(db, async (tx) => {
+    const [us, ds] = await Promise.all([tx.get(userRef), tx.get(discRef)]);
+    if (!us.exists()) throw redeemError('Профіль не знайдено', 'no-profile');
+    if (!ds.exists() || ds.get('active') === false) throw redeemError('Знижка недоступна', 'no-discount');
+    const cost = ds.get('cost');
+    const bonus = Number(us.get('bonus')) || 0;
+    if (!Number.isInteger(cost) || cost <= 0) throw redeemError('Некоректна вартість знижки', 'bad-cost');
+    if (bonus < cost) throw redeemError('Недостатньо балів', 'no-bonus');
+    tx.update(userRef, { bonus: bonus - cost, lastRedemption: code });
+    tx.set(redRef, {
+      userId: user.uid,
+      userEmail: String(user.email || '').slice(0, 120),
+      userName: String(us.get('name') || '').slice(0, 80),
+      discountId,
+      title: ds.get('title') || 'Знижка',
+      description: ds.get('description') || '',
+      cost,
+      link: ds.get('link') || '',
+      code,
+      status: 'issued',
+      createdAt: serverTimestamp()
+    });
+  });
+  return { ok: true, code };
+};
 let unsubPromo = null;
 onAuthStateChanged(auth, user => {
  if (unsubPromo) {unsubPromo();unsubPromo=null;}
