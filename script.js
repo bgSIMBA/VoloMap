@@ -235,6 +235,11 @@ async function redeemDiscount(btn, cost, title, id) {
   if (!btn.dataset.defaultText) btn.dataset.defaultText = btn.innerText;
   const defaultText = btn.dataset.defaultText;
 
+  if (isApprovedOrganizer(user)) {
+    alert('Ви організатор і не можете обмінювати бонуси на знижки. Ця функція доступна лише волонтерам.');
+    return;
+  }
+
   const flash = (text, bg) => {
     btn.innerText = text;
     btn.style.background = bg;
@@ -1492,6 +1497,11 @@ function goToApplyCurrent() {
   const item = allInitiatives.find(i => i.id === selectedInitId);
   if (!item) return;
 
+  if (isApprovedOrganizer(user)) {
+    alert('Ви організатор і не можете подавати заявки на ініціативи. Це доступно лише волонтерам.');
+    return;
+  }
+
   if (item.ownerId === user.uid) {
     alert('Ви не можете подати заявку на власну ініціативу.');
     return;
@@ -1519,6 +1529,12 @@ async function handleApplySubmit(e) {
   const btn = form.querySelector('button[type="submit"]');
   const errorBox = document.getElementById('apply-error-box');
   errorBox.style.display = 'none';
+
+  if (isApprovedOrganizer(getCurrentUser())) {
+    errorBox.textContent = 'Ви організатор і не можете подавати заявки на ініціативи.';
+    errorBox.style.display = 'block';
+    return;
+  }
 
   const item = allInitiatives.find(i => i.id === selectedInitId);
   if (!item) {
@@ -2188,3 +2204,23 @@ async function removeAvatar() {
   if (!getCurrentUser() || !getCurrentUser().avatar) return;
   await saveAvatar('');
 }
+
+
+// ==========================================
+// МОБІЛЬНЕ МЕНЮ
+// ==========================================
+function toggleMobileNav(force) {
+  const header = document.querySelector('header');
+  const btn = document.getElementById('nav-toggle');
+  if (!header || !btn) return;
+  const open = typeof force === 'boolean' ? force : !header.classList.contains('nav-open');
+  header.classList.toggle('nav-open', open);
+  btn.setAttribute('aria-expanded', String(open));
+}
+document.addEventListener('click', (e) => {
+  const header = document.querySelector('header');
+  if (!header || !header.classList.contains('nav-open')) return;
+  if (e.target.closest('#main-nav a, .brand-logo, .btn-header-vol') || !e.target.closest('header')) toggleMobileNav(false);
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleMobileNav(false); });
+window.addEventListener('resize', () => { if (window.innerWidth > 900) toggleMobileNav(false); });
