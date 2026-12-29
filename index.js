@@ -95,8 +95,11 @@
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         var n = e.target;
-        if (e.isIntersecting && e.intersectionRatio >= 0.12) { n.classList.add('fx-in'); countUp(n); }
-        else if (!e.isIntersecting) { n.classList.remove('fx-in'); resetCounters(n); }
+                if (e.isIntersecting && e.intersectionRatio >= 0.12) {
+          n.classList.add('fx-in');
+          countUp(n);
+          io.unobserve(n); // анимируем только один раз
+        }
       });
     }, { threshold: [0, 0.12], rootMargin: '0px 0px -40px 0px' });
 
