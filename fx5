@@ -1,0 +1,126 @@
+/* ==========================================================================
+   VOLOMAP — fx5.css  (підключати ПІСЛЯ style.css і fx2.css)
+   1  Плавність: вимикає все, що змушувало браузер перераховувати розмітку щокадру
+   2  Focus Nav: при наведенні на пункт меню решта затемнюється й розмивається
+   3  Конфеті замість ракет і феєрверків
+   4  Інтерактивні 3D-моделі (кубик, серце, глобус, монети)
+   5  Ефект «світловий промінь» навколо тексту
+   6  Легкий режим (html.lite) — вмикається сам, якщо сайт лагає
+   ========================================================================== */
+
+/* ---------- 1. ПЛАВНІСТЬ ---------- */
+/* літери заголовка більше не анімують товщину шрифту (це перераховує розмітку кожен кадр) */
+.vfl { animation: none !important; font-variation-settings: normal !important; transition: none !important; }
+.impact__number { animation: none !important; font-variation-settings: normal !important; }
+.home-section:hover .home-section__title { font-variation-settings: normal !important; }
+.home-section__title { transition: none; }
+
+/* мапа в hero не нахиляється в 3D (перемальовувала тайли щоразу при русі миші) */
+#hero-map-container { transform: translate(-50%, -50%) !important; transition: none !important; }
+
+/* пульс через box-shadow перемальовує елемент щокадру — замінюємо на «дихання» через scale */
+@keyframes volBreath { 0%, 100% { scale: 1; } 50% { scale: 1.035; } }
+.hero-btns .btn-coral { animation: volBreath 3.2s ease-in-out infinite !important; }
+.fab { animation: none !important; }
+.deed-btn { animation: none !important; }
+
+/* рамка поточного рівня: замість конусного градієнта, що перемальовується, — статична */
+.level-card--now, .js-fx .level-card--now.fx-reveal.fx-in {
+  animation: none !important; background: #fff !important; border: 2px solid var(--primary) !important;
+}
+.js-fx .level-card--now.fx-reveal.fx-in { animation: fxUp .65s cubic-bezier(.2, .8, .2, 1) var(--fx-delay, 0ms) backwards !important; }
+
+/* переливання градієнта на останньому слові заголовка — статичне */
+.hero-h1 .fx-w:last-child { animation: wordIn .7s cubic-bezier(.2, .8, .2, 1) backwards !important; }
+
+/* зайве, що навантажувало: стрічка-3D з fx4, слід із зірок, ракети, іскри-салюти */
+.fx4-ring, .fx3, .fx3-sky, .fx3-ride, .rocket-fly, .fx-spark, .cursor-glow { display: none !important; }
+
+/* картки та шари, що рухаються, виносимо на окремий шар GPU (лише там, де це справді потрібно) */
+.card-v, .h-card, .discount-card { backface-visibility: hidden; }
+.bg-layer, .bubbles, .net-bg { contain: strict; }
+
+/* ---------- 2. FOCUS NAV ---------- */
+@media (min-width: 901px) {
+  /* відступи замість gap: курсор не «губить» ефект між пунктами */
+  header .nav-wrapper nav { gap: 0 !important; }
+  header .nav-wrapper nav a { padding: 8px 16px !important; transition: opacity .28s ease, filter .28s ease, transform .28s cubic-bezier(.2, .8, .2, 1), color .18s; }
+  header .nav-wrapper nav:has(a:hover) a:not(:hover),
+  header .nav-wrapper nav:has(a:focus-visible) a:not(:focus-visible) { opacity: .38; filter: blur(.7px); }
+  header .nav-wrapper nav a:hover, header .nav-wrapper nav a:focus-visible { transform: translateY(-1px); color: var(--primary); }
+  /* те саме для посилань у футері */
+  .footer-links { gap: 0; }
+  .footer-links a { padding: 6px 12px; transition: opacity .25s, filter .25s; }
+  .footer-links:has(a:hover) a:not(:hover) { opacity: .45; filter: blur(.5px); }
+}
+
+/* ---------- 3. КОНФЕТІ ---------- */
+.vc-canvas { position: fixed; left: 0; top: 0; z-index: 9000; pointer-events: none; }
+
+/* ---------- 4. ІНТЕРАКТИВНІ 3D-МОДЕЛІ ---------- */
+.m3d-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.m3d-card { padding: 14px 14px 18px; text-align: center; }
+.m3d-stage { position: relative; height: 210px; display: grid; place-items: center; perspective: 700px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.m3d-stage.grab { cursor: grabbing; }
+.m3d__drag, .m3d__idle { position: relative; width: 120px; height: 120px; transform-style: preserve-3d; }
+.m3d__drag { transform: rotateX(-18deg) rotateY(28deg); will-change: transform; }
+.m3d__idle { animation: m3dSpin 16s linear infinite; }
+.m3d__idle.no-idle { animation: none; }
+.m3d-stage.paused .m3d__idle, .m3d-stage.grab .m3d__idle { animation-play-state: paused; }
+@keyframes m3dSpin { to { transform: rotateY(360deg); } }
+.m3d-card h3 { margin: 4px 0 2px; font-size: 17px; font-weight: 800; }
+.m3d-card p { font-size: 12px; color: var(--gray-muted); }
+.m3d-hint { margin-top: 10px; font-size: 12px; color: var(--gray-muted); }
+
+/* кубик */
+.cube__f { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 2px; border-radius: 14px; border: 2px solid rgba(255, 255, 255, .75); backface-visibility: hidden;
+  background: linear-gradient(135deg, var(--c1), var(--c2)); box-shadow: inset 0 0 22px rgba(255, 255, 255, .25); color: #fff; text-align: center; }
+.cube__f i { font-style: normal; font-size: 38px; line-height: 1; }
+.cube__f b { font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+.cube__f:nth-child(1) { transform: translateZ(60px); --c1: #ea5640; --c2: #ff8c60; }
+.cube__f:nth-child(2) { transform: rotateY(180deg) translateZ(60px); --c1: #1b2a47; --c2: #465f8c; }
+.cube__f:nth-child(3) { transform: rotateY(90deg) translateZ(60px); --c1: #2f9a6e; --c2: #82d2aa; }
+.cube__f:nth-child(4) { transform: rotateY(-90deg) translateZ(60px); --c1: #7c5cd6; --c2: #b9a3f0; }
+.cube__f:nth-child(5) { transform: rotateX(90deg) translateZ(60px); --c1: #f5a524; --c2: #ffd36b; }
+.cube__f:nth-child(6) { transform: rotateX(-90deg) translateZ(60px); --c1: #366ec8; --c2: #78aaf0; }
+
+/* серце з шарів */
+.heart3d { position: absolute; left: 0; top: 6px; width: 120px; height: 108px; transform-style: preserve-3d; }
+.heart3d svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* глобус з меридіанів + супутник */
+.globe3d { position: absolute; inset: 0; transform-style: preserve-3d; }
+.globe3d__c { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid rgba(90, 130, 200, .8); transform: rotateY(var(--r, 0deg)); }
+.globe3d__eq { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(234, 86, 64, .9); transform: rotateX(90deg); }
+.globe3d__core { position: absolute; inset: 26%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe08a, #ea5640 70%); box-shadow: 0 0 30px rgba(234, 86, 64, .55); }
+.globe3d__orb { position: absolute; inset: -18px; transform-style: preserve-3d; transform: rotateX(72deg) rotateY(18deg); }
+.globe3d__orb::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1.5px dashed rgba(27, 42, 71, .45); }
+.globe3d__sat { position: absolute; inset: 0; transform-style: preserve-3d; animation: satSpin 5s linear infinite; }
+.globe3d__sat i { position: absolute; left: 50%; top: -6px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #1b2a47; box-shadow: 0 0 0 3px #fff, 0 0 12px rgba(27, 42, 71, .5); }
+@keyframes satSpin { to { transform: rotateZ(360deg); } }
+
+/* стос монет */
+.stack3d { position: absolute; left: 5px; top: 28px; width: 110px; height: 110px; transform-style: preserve-3d; transform: rotateX(66deg); }
+.stack3d__spin { position: absolute; inset: 0; transform-style: preserve-3d; animation: stackSpin 7s linear infinite; }
+.stack3d__coin { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; transform: translateZ(calc(var(--i) * 9px));
+  background: radial-gradient(circle at 32% 28%, #fff2b0, #f5b82e 55%, #c98a06); border: 3px solid #e9a91a; box-shadow: 0 3px 0 #b9770a; font-size: 34px; font-weight: 800; color: #7a4b00; }
+.m3d-stage.paused .stack3d__spin, .m3d-stage.grab .stack3d__spin { animation-play-state: paused; }
+@keyframes stackSpin { to { transform: rotateZ(360deg); } }
+
+@media (max-width: 1100px) { .m3d-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .m3d-grid { grid-template-columns: 1fr; } }
+
+/* ---------- 5. СВІТЛОВИЙ ПРОМІНЬ ---------- */
+.lb { position: relative; display: inline-block; isolation: isolate; }
+.lb__cv { position: absolute; z-index: -1; pointer-events: none; }
+.lb { text-shadow: 0 0 18px rgba(255, 214, 120, .55), 0 0 44px rgba(255, 140, 96, .35); }
+
+/* ---------- 6. ЛЕГКИЙ РЕЖИМ (html.lite) ---------- */
+html.lite .net-bg, html.lite .bubbles, html.lite .landscape, html.lite .lb__cv, html.lite .vc-canvas { display: none !important; }
+html.lite .circle, html.lite .deco, html.lite .dashed, html.lite .badge-pop, html.lite .social-proof,
+html.lite .stat-ico, html.lite .chart__bars i, html.lite .ticker::before, html.lite .newsletter__icon { animation: none !important; }
+html.lite .bg-layer::before, html.lite .bg-layer::after { animation: none !important; }
+html.lite .hero-btns .btn-coral { animation: none !important; }
+html.lite .m3d__idle, html.lite .stack3d__spin, html.lite .globe3d__sat { animation: none !important; }
+html.lite header nav a { filter: none !important; }
+html.lite .home-section { content-visibility: auto; contain-intrinsic-size: auto 560px; }
