@@ -1,10 +1,8 @@
 /* ==========================================================================
-   VOLOMAP — index.js (TRENDY 3D & GLASSMORPHISM EDITION — 100% ФУНКЦІОНАЛУ)
-   Усе в одному файлі: 3D-іконки меню, 3D-картки напрямків та бонусів,
-   3D-конфеті та зірочки замість квіточок, діагональний зліт 3D-ракети,
-   глянцева преміум-стрічка, інтерактивний заголовок Hero, світлові картки,
-   мережа на фоні, швидкий пошук, калькулятор бонусів, вітальний маскот,
-   пейзаж (день/ніч) та стильний футер.
+   VOLOMAP — index.js (CLEAN 3D & ARCHITECTURAL GLASS EDITION — 100% ФУНКЦІОНАЛУ)
+   Лаконічний дизайн у фірмовій гамі Navy + Coral, інтерактивні 3D-елементи
+   з глибиною та перспективою, чисте меню без жовтого підсвічування,
+   оновлена сторінка ініціативи, 3D-сітка фону та діагональний політ ракети.
    ========================================================================== */
 (function () {
   'use strict';
@@ -24,12 +22,11 @@
   }
   function fmt(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0'); }
 
-  /* 3D-конфеті, зірочки та кристали замість квіточок */
+  /* Лаконічні 3D-частинки в єдиній палітрі Coral & Navy (без жовтого) */
   var PARTICLE_SVGS = [
-    '<svg viewBox="0 0 24 24" width="100%" height="100%"><defs><linearGradient id="stG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff3a1"/><stop offset="50%" stop-color="#f5b82e"/><stop offset="100%" stop-color="#ea5640"/></linearGradient></defs><path d="M12 2l2.6 6.8L22 9.5l-5.5 4.7 1.7 7.1L12 17.5l-6.2 3.8 1.7-7.1L2 9.5l7.4-.7L12 2z" fill="url(#stG1)"/></svg>',
-    '<svg viewBox="0 0 24 24" width="100%" height="100%"><defs><linearGradient id="gemG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#93c5fd"/><stop offset="50%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><polygon points="12,2 21,9 12,22 3,9" fill="url(#gemG1)"/><polygon points="12,2 16,9 12,22 8,9" fill="rgba(255,255,255,0.35)"/></svg>',
-    '<svg viewBox="0 0 24 24" width="100%" height="100%"><defs><linearGradient id="spG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff9a62"/><stop offset="100%" stop-color="#ea5640"/></linearGradient></defs><path d="M12 1C12 7.5 16.5 12 23 12C16.5 12 12 16.5 12 23C12 16.5 7.5 12 1 12C7.5 12 12 7.5 12 1Z" fill="url(#spG1)"/></svg>',
-    '<svg viewBox="0 0 24 24" width="100%" height="100%"><rect x="4" y="7" width="16" height="10" rx="3" transform="rotate(-18 12 12)" fill="#fbbf24"/><rect x="6" y="8.5" width="12" height="3" rx="1.5" transform="rotate(-18 12 12)" fill="rgba(255,255,255,0.65)"/></svg>'
+    '<svg viewBox="0 0 24 24" width="100%" height="100%"><defs><linearGradient id="cStar1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff8c78"/><stop offset="100%" stop-color="#ea5640"/></linearGradient></defs><path d="M12 2C12 8 16 12 22 12C16 12 12 16 12 22C12 16 8 12 2 12C8 12 12 8 12 2Z" fill="url(#cStar1)"/></svg>',
+    '<svg viewBox="0 0 24 24" width="100%" height="100%"><defs><linearGradient id="nGem1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#47608a"/><stop offset="100%" stop-color="#1b2a47"/></linearGradient></defs><polygon points="12,3 20,12 12,21 4,12" fill="url(#nGem1)"/><polygon points="12,3 15.5,12 12,21 8.5,12" fill="rgba(255,255,255,0.28)"/></svg>',
+    '<svg viewBox="0 0 24 24" width="100%" height="100%"><circle cx="12" cy="12" r="7" fill="none" stroke="#ea5640" stroke-width="2.5" opacity="0.85"/><circle cx="10" cy="10" r="2" fill="#fff"/></svg>'
   ];
 
   /* Міні-іконки для футера */
@@ -45,7 +42,7 @@
   };
 
   /* ======================================================================
-     0. СПОКІЙНИЙ РЕЖИМ (вимикає всі анімації; сам вмикається на слабких ПК)
+     0. СПОКІЙНИЙ РЕЖИМ
      ====================================================================== */
   var calm = store('calm') === '1' || (store('calm') === null && (navigator.hardwareConcurrency || 8) <= 2);
   var calmLink = el('a', 'footer-pill-link');
@@ -126,7 +123,7 @@
   }
 
   /* ======================================================================
-     2. ІНТЕРАКТИВНИЙ ЗАГОЛОВОК НА ГОЛОВНІЙ (ПО ЛІТЕРАХ ТА СЛОВАХ)
+     2. ІНТЕРАКТИВНИЙ ЗАГОЛОВОК НА ГОЛОВНІЙ (ПО ЛІТЕРАХ)
      ====================================================================== */
   var h1 = $('.hero-h1');
   if (h1 && !reduce) {
@@ -134,7 +131,7 @@
     var charIdx = 0;
     h1.innerHTML = h1.textContent.trim().split(/\s+/).map(function (word, wi) {
       var chars = word.split('').map(function (ch) {
-        var delay = (charIdx++) * 26;
+        var delay = (charIdx++) * 24;
         return '<span class="hero-char" style="animation-delay:' + delay + 'ms">' + ch + '</span>';
       }).join('');
       return '<span class="hero-word-wrap" data-w="' + wi + '">' + chars + '</span>';
@@ -150,35 +147,35 @@
 
     h1.addEventListener('click', function (e) {
       if (calm) return;
-      for (var i = 0; i < 12; i++) {
-        var ang = (Math.PI * 2 * i) / 12;
-        var dist = rnd(45, 105);
-        spark(e.clientX, e.clientY, Math.cos(ang) * dist, Math.sin(ang) * dist, 850);
+      for (var i = 0; i < 10; i++) {
+        var ang = (Math.PI * 2 * i) / 10;
+        var dist = rnd(40, 90);
+        spark(e.clientX, e.clientY, Math.cos(ang) * dist, Math.sin(ang) * dist, 800);
       }
     });
   }
 
   /* ======================================================================
-     3. 3D-КОНФЕТІ ТА ЗІРОЧКИ ЗАМІСТЬ КВІТОЧОК (пул із 30 елементів)
+     3. ЛАКОНІЧНІ 3D-ІСКРИ (пул із 24 елементів)
      ====================================================================== */
   var pool = [], pi = 0;
   function spark(x, y, dx, dy, dur) {
     if (calm || reduce) return;
     var s;
-    if (pool.length < 30) {
+    if (pool.length < 24) {
       s = el('i', 'fx-spark');
       s.setAttribute('aria-hidden', 'true');
       doc.body.appendChild(s);
       pool.push(s);
     } else s = pool[pi++ % pool.length];
-    var sz = rnd(12, 20).toFixed(0);
+    var sz = rnd(10, 16).toFixed(0);
     s.innerHTML = pick(PARTICLE_SVGS);
-    s.style.cssText = 'position:fixed;pointer-events:none;z-index:9999;will-change:transform,opacity;left:' + x + 'px;top:' + y + 'px;width:' + sz + 'px;height:' + sz + 'px;filter:drop-shadow(0 4px 8px rgba(18,29,44,.16))';
+    s.style.cssText = 'position:fixed;pointer-events:none;z-index:9999;will-change:transform,opacity;left:' + x + 'px;top:' + y + 'px;width:' + sz + 'px;height:' + sz + 'px';
     if (s._a) s._a.cancel();
     s._a = s.animate(
-      [{ transform: 'translate3d(-50%,-50%,0) rotate3d(1,1,0,0deg) scale(1)', opacity: 1 },
-       { transform: 'translate3d(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy + 'px),0) rotate3d(1,1,1,240deg) scale(.35)', opacity: 0 }],
-      { duration: dur || 900, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+      [{ transform: 'translate3d(-50%,-50%,0) rotate3d(1,1,0,0deg) scale(1)', opacity: .9 },
+       { transform: 'translate3d(calc(-50% + ' + dx + 'px),calc(-50% + ' + dy + 'px),0) rotate3d(1,1,1,180deg) scale(.3)', opacity: 0 }],
+      { duration: dur || 850, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
   }
 
   doc.addEventListener('click', function (e) {
@@ -191,15 +188,15 @@
       setTimeout(function () { s.remove(); }, 650);
     }
     if (t.matches('.btn-coral, .btn-white, .btn-ghost, .btn-navy, .btn-header-vol')) {
-      for (var i = 0; i < 8; i++) {
-        var a = Math.PI * 2 * i / 8, d = rnd(50, 95);
-        spark(e.clientX, e.clientY, Math.cos(a) * d, Math.sin(a) * d, 800);
+      for (var i = 0; i < 6; i++) {
+        var a = Math.PI * 2 * i / 6, d = rnd(45, 85);
+        spark(e.clientX, e.clientY, Math.cos(a) * d, Math.sin(a) * d, 750);
       }
     }
   });
 
   /* ======================================================================
-     4. ТОСТ, 3D-КОНФЕТІ, ПАСХАЛКА ЛОГО ТА KONAMI-КОД
+     4. ТОСТ, КОНФЕТІ, ПАСХАЛКА ЛОГО ТА KONAMI-КОД
      ====================================================================== */
   var toast = el('div', 'live-toast');
   toast.setAttribute('aria-hidden', 'true');
@@ -213,21 +210,20 @@
   }
   function confetti(n) {
     if (reduce || calm) return;
-    for (var i = 0; i < (n || 38); i++) {
+    for (var i = 0; i < (n || 30); i++) {
       var c = el('i', 'confetti');
-      var sz = rnd(14, 24).toFixed(0);
+      var sz = rnd(12, 20).toFixed(0);
       c.innerHTML = pick(PARTICLE_SVGS);
-      c.style.cssText = 'position:fixed;top:-30px;pointer-events:none;z-index:9998;left:' + rnd(0, 100) + 'vw;width:' + sz + 'px;height:' + sz + 'px;filter:drop-shadow(0 6px 10px rgba(18,29,44,.18))';
+      c.style.cssText = 'position:fixed;top:-30px;pointer-events:none;z-index:9998;left:' + rnd(0, 100) + 'vw;width:' + sz + 'px;height:' + sz + 'px';
       doc.body.appendChild(c);
       c.animate(
-        [{ transform: 'translate3d(0,0,0) rotate3d(1,1,0,0deg)', opacity: 1 },
-         { transform: 'translate3d(' + rnd(-80, 80) + 'px,' + (innerHeight + 60) + 'px,0) rotate3d(1,1,1,' + rnd(-540, 540) + 'deg)', opacity: .85 }],
-        { duration: rnd(2000, 3400), delay: rnd(0, 600), easing: 'cubic-bezier(.25,.46,.45,.94)', fill: 'both' }
+        [{ transform: 'translate3d(0,0,0) rotate3d(1,1,0,0deg)', opacity: .95 },
+         { transform: 'translate3d(' + rnd(-70, 70) + 'px,' + (innerHeight + 60) + 'px,0) rotate3d(1,1,1,' + rnd(-480, 480) + 'deg)', opacity: .8 }],
+        { duration: rnd(2000, 3200), delay: rnd(0, 500), easing: 'cubic-bezier(.25,.46,.45,.94)', fill: 'both' }
       ).onfinish = (function (x) { return function () { x.remove(); }; })(c);
     }
   }
 
-  /* пасхалка: 5 кліків по логотипу */
   var logo = $('.brand-logo'), logoClicks = 0, logoTimer;
   if (logo) logo.addEventListener('click', function () {
     logoClicks++;
@@ -236,11 +232,10 @@
     if (logoClicks >= 5) {
       logoClicks = 0;
       flash('<span class="av">✦</span><span><b>Дякуємо, що ти з нами!</b><small>Разом сильніші</small></span>', 3500);
-      confetti(40);
+      confetti(32);
     }
   });
 
-  /* Konami-код: ↑↑↓↓←→←→ B A */
   var KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'], kpos = 0;
   doc.addEventListener('keydown', function (e) {
     var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -248,11 +243,11 @@
     if (kpos !== KONAMI.length) return;
     kpos = 0;
     flash('<span class="av av--navy">✦</span><span><b>Секретний політ!</b><small>Ти знайшов пасхалку</small></span>', 4000);
-    confetti(55);
+    confetti(45);
   });
 
   /* ======================================================================
-     5. ЄДИНИЙ ОБРОБНИК ПРОКРУТКИ (шапка, прогрес-бар, «вгору», точки-навігація)
+     5. ЄДИНИЙ ОБРОБНИК ПРОКРУТКИ
      ====================================================================== */
   var header = $('header'), layer = $('.bg-layer');
   var scrollBar = el('div', 'top-scroll-progress');
@@ -299,7 +294,7 @@
       if (scrollBar) scrollBar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
       up.classList.toggle('show', y > 600);
       if (ring) ring.style.strokeDashoffset = 119.4 * (1 - p);
-      if (layer && !calm && !reduce) layer.style.translate = '0 ' + (-y * 0.06).toFixed(1) + 'px';
+      if (layer && !calm && !reduce) layer.style.translate = '0 ' + (-y * 0.05).toFixed(1) + 'px';
       var onHome = $('#screen-home.active') && y > 300;
       dots.classList.toggle('show', !!onHome);
       if (onHome) {
@@ -314,14 +309,14 @@
   onScroll();
 
   /* ======================================================================
-     6. МИША: світло за курсором, 3D-нахил карток, світловий відблиск (Spotlight)
+     6. МИША: 3D-НАХИЛ КАРТОК І 3D-ПЕРСПЕКТИВА ФОНУ (БЕЗ ЖОВТОГО СВІТЛА)
      ====================================================================== */
   var mouse = { x: -999, y: -999 };
   if (fine && !reduce) {
     var glow = el('div', 'cursor-glow');
     glow.setAttribute('aria-hidden', 'true');
     doc.body.appendChild(glow);
-    var lastEv = null, mraf = 0, tiltEl = null, magEl = null, lastSpark = 0, sx = 0, sy = 0;
+    var lastEv = null, mraf = 0, tiltEl = null, magEl = null;
 
     var onMove = function () {
       mraf = 0;
@@ -329,13 +324,8 @@
       if (!e || calm) return;
       glow.style.transform = 'translate3d(' + (e.clientX - 210) + 'px,' + (e.clientY - 210) + 'px,0)';
 
-      var now = performance.now();
-      if (now - lastSpark > 125 && Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 26) {
-        lastSpark = now; sx = e.clientX; sy = e.clientY;
-        spark(sx, sy, rnd(-18, 18), 46, 850);
-      }
-
-      var card = e.target.closest && e.target.closest('.card-v, .discount-card, .team-member-card, .level-card, .cat-tile, .step, .invite-card, .bonus-invite-box');
+      /* 3D-нахил карток і блоків деталей */
+      var card = e.target.closest && e.target.closest('.card-v, .discount-card, .team-member-card, .level-card, .cat-tile, .step, .invite-card, .bonus-invite-box, .detail-meta-box, .detail-side-card');
       if (tiltEl && tiltEl !== card) { tiltEl.style.transform = ''; tiltEl.classList.remove('fx-tilt'); tiltEl = null; }
       if (card) {
         var r = card.getBoundingClientRect();
@@ -344,16 +334,26 @@
         card.style.setProperty('--mx', mx.toFixed(0) + 'px');
         card.style.setProperty('--my', my.toFixed(0) + 'px');
         card.classList.add('fx-tilt');
-        card.style.transform = 'perspective(900px) rotateX(' + (-y * 5.2).toFixed(2) + 'deg) rotateY(' + (x * 6.2).toFixed(2) + 'deg) translateY(-6px)';
+        card.style.transform = 'perspective(1000px) rotateX(' + (-y * 4.5).toFixed(2) + 'deg) rotateY(' + (x * 5.2).toFixed(2) + 'deg) translateY(-4px)';
         tiltEl = card;
       }
 
+      /* Магнітні кнопки */
       var mag = e.target.closest && e.target.closest('.hero-btns .btn-coral, .hero-btns .btn-outline, .btn-header-vol, .cta-banner button, .newsletter .btn-coral');
       if (magEl && magEl !== mag) { magEl.style.translate = ''; magEl = null; }
       if (mag) {
         var b = mag.getBoundingClientRect();
-        mag.style.translate = ((e.clientX - b.left - b.width / 2) * .18).toFixed(1) + 'px ' + ((e.clientY - b.top - b.height / 2) * .28).toFixed(1) + 'px';
+        mag.style.translate = ((e.clientX - b.left - b.width / 2) * .16).toFixed(1) + 'px ' + ((e.clientY - b.top - b.height / 2) * .24).toFixed(1) + 'px';
         magEl = mag;
+      }
+
+      /* 3D-паралакс архітектурної сітки фону */
+      var archBg = $('.arch-3d-bg');
+      if (archBg) {
+        var px = (e.clientX / innerWidth - 0.5) * 18;
+        var py = (e.clientY / innerHeight - 0.5) * 14;
+        archBg.style.setProperty('--px', px.toFixed(1) + 'px');
+        archBg.style.setProperty('--py', py.toFixed(1) + 'px');
       }
     };
     doc.addEventListener('mousemove', function (e) {
@@ -436,7 +436,7 @@
   doc.addEventListener('click', function (e) { if (!deedCard.contains(e.target) && e.target !== deedBtn) deedCard.hidden = true; });
 
   /* ======================================================================
-     8. ЦІКАВИНКИ НА ВКЛАДКАХ (Геолокація, Калькулятор бонусів, Ракета в футері тощо)
+     8. ЦІКАВИНКИ НА ВКЛАДКАХ
      ====================================================================== */
   var bar = $('.filters-toolbar');
   if (bar) {
@@ -580,7 +580,6 @@
   }
   window.addEventListener('pagehide', function () { if (rocketPending) flushRockets(); });
 
-  /* Кнопка лічильника запусків у футері */
   var fi = $('.footer-inner');
   if (fi) {
     var hearts = parseInt(store('hearts') || '0', 10) || 0;
@@ -595,8 +594,8 @@
       $('span', hb).textContent = hearts;
       hb.classList.remove('beat'); void hb.offsetWidth; hb.classList.add('beat');
       launchRocket(e.clientX, e.clientY);
-      for (var i = 0; i < 8; i++) spark(e.clientX, e.clientY, rnd(-60, 60), rnd(-120, -40), 900);
-      if (hearts % 10 === 0) { flash('<span class="av av--navy">✦</span><span><b>' + hearts + ' запусків!</b><small>Дякуємо за енергію</small></span>'); confetti(28); }
+      for (var i = 0; i < 6; i++) spark(e.clientX, e.clientY, rnd(-50, 50), rnd(-100, -35), 850);
+      if (hearts % 10 === 0) { flash('<span class="av av--navy">✦</span><span><b>' + hearts + ' запусків!</b><small>Дякуємо за енергію</small></span>'); confetti(24); }
     };
     var lastP = $('p', fi);
     fi.insertBefore(hb, lastP);
@@ -653,20 +652,20 @@
   }
 
   /* ======================================================================
-     10. МЕРЕЖА ВОЛОНТЕРІВ НА ФОНІ + 3D-ЧАСТИНКИ ЗАМІСТЬ КВІТОЧОК
+     10. ЧИСТИЙ 3D-ФОН: СІТКА ПЕРСПЕКТИВИ + ТОНКА НЕЙРОМЕРЕЖА ВОЛОНТЕРІВ
      ====================================================================== */
   if (!reduce) {
     var cv = el('canvas', 'net-bg');
     cv.setAttribute('aria-hidden', 'true');
     doc.body.appendChild(cv);
     var cx = cv.getContext('2d'), W, H, pts = [];
-    var R2 = 120 * 120, M2 = 170 * 170, LV = ['rgba(90,130,200,.12)', 'rgba(90,130,200,.22)', 'rgba(90,130,200,.34)'], rT;
+    var R2 = 115 * 115, M2 = 160 * 160, LV = ['rgba(27,42,71,.06)', 'rgba(27,42,71,.11)', 'rgba(27,42,71,.17)'], rT;
     var resize = function () {
       W = cv.width = innerWidth;
       H = cv.height = innerHeight;
-      var n = (innerWidth < 760 || (navigator.hardwareConcurrency || 8) <= 4) ? 20 : 34;
+      var n = (innerWidth < 760 || (navigator.hardwareConcurrency || 8) <= 4) ? 18 : 28;
       pts = [];
-      for (var i = 0; i < n; i++) pts.push({ x: rnd(0, W), y: rnd(0, H), dx: rnd(-.25, .25), dy: rnd(-.25, .25), ang: rnd(0, 6.28) });
+      for (var i = 0; i < n; i++) pts.push({ x: rnd(0, W), y: rnd(0, H), dx: rnd(-.2, .2), dy: rnd(-.2, .2) });
     };
     addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(resize, 200); });
     resize();
@@ -681,53 +680,29 @@
         a = pts[i];
         a.x = (a.x + a.dx + W) % W;
         a.y = (a.y + a.dy + H) % H;
-        a.ang += 0.015;
         for (j = i + 1; j < pts.length; j++) {
           b = pts[j]; dx = a.x - b.x; dy = a.y - b.y; d = dx * dx + dy * dy;
           if (d < R2) { k = d < R2 * .16 ? 2 : d < R2 * .49 ? 1 : 0; P[k].moveTo(a.x, a.y); P[k].lineTo(b.x, b.y); }
         }
         dx = a.x - mouse.x; dy = a.y - mouse.y; d = dx * dx + dy * dy;
         if (d < M2) {
-          cx.strokeStyle = 'rgba(234,86,64,' + ((1 - d / M2) * .7).toFixed(2) + ')';
+          cx.strokeStyle = 'rgba(234,86,64,' + ((1 - d / M2) * .45).toFixed(2) + ')';
           cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(mouse.x, mouse.y); cx.stroke();
         }
-        /* Замість квіточок малюємо 3D-грановані зірки та ромбики конфеті */
-        if (i % 6 === 0) {
-          cx.save();
-          cx.translate(a.x, a.y);
-          cx.rotate(a.ang);
-          cx.fillStyle = i % 12 === 0 ? 'rgba(245,184,46,.65)' : 'rgba(234,86,64,.55)';
-          cx.beginPath();
-          cx.moveTo(0, -6); cx.lineTo(4.5, 0); cx.lineTo(0, 6); cx.lineTo(-4.5, 0);
-          cx.closePath();
-          cx.fill();
-          cx.restore();
-        } else {
-          dp.moveTo(a.x + 2.2, a.y); dp.arc(a.x, a.y, 2.2, 0, 6.283);
-        }
+        dp.moveTo(a.x + 2, a.y); dp.arc(a.x, a.y, 2, 0, 6.283);
       }
       for (k = 0; k < 3; k++) { cx.strokeStyle = LV[k]; cx.stroke(P[k]); }
-      cx.fillStyle = 'rgba(27,42,71,.25)';
+      cx.fillStyle = 'rgba(27,42,71,.18)';
       cx.fill(dp);
     })(0);
 
-    /* Заміна фонових плаваючих квіточок на об'ємні 3D-зірки та конфеті */
+    /* Очищаємо зайві плаваючі фігури поверх тексту, щоб нічого не заважало читати */
     var box = $('.bubbles');
-    if (box) {
-      box.innerHTML = '';
-      for (var q = 0; q < 10; q++) {
-        var bb = el('i', 'floating-3d-confetti');
-        var bsz = rnd(14, 24).toFixed(0);
-        bb.innerHTML = pick(PARTICLE_SVGS);
-        bb.style.cssText = 'left:' + (6 + q * 9.5 + rnd(-2, 2)) + '%;width:' + bsz + 'px;height:' + bsz + 'px;animation-duration:' + rnd(16, 28) + 's;animation-delay:-' + rnd(0, 20) + 's';
-        box.appendChild(bb);
-      }
-    }
+    if (box) box.innerHTML = '';
   }
 
   /* ======================================================================
-     11. НОВЕ: рядок у hero, конфеті після заявки, «Зберегти», «Поділитися»,
-         маска телефону, сніг, модалки, online/offline, вкладка, lazy
+     11. ІНТЕРАКТИВНІ ФІШКИ: рядок у hero, конфеті, «Поділитися», телефон, модалки
      ====================================================================== */
   var st = el('style');
   st.textContent = [
@@ -735,7 +710,7 @@
     '.hero-rotator b{display:inline-block;color:var(--primary);animation:fxUp .5s cubic-bezier(.22,1,.36,1)}',
     '.snow{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}',
     '.snow[hidden]{display:none}',
-    '.snow i{position:absolute;top:-30px;font-style:normal;color:#9fb8e0;animation:snowFall linear infinite}',
+    '.snow i{position:absolute;top:-30px;font-style:normal;color:rgba(27,42,71,.18);animation:snowFall linear infinite}',
     '@keyframes snowFall{to{transform:translate3d(40px,110vh,0) rotate(360deg)}}',
     'html.calm .snow{display:none}'
   ].join('\n');
@@ -763,7 +738,7 @@
     var was = n.style.display !== 'none';
     new MutationObserver(function () {
       var vis = n.style.display !== 'none';
-      if (vis && !was) confetti(45);
+      if (vis && !was) confetti(35);
       was = vis;
     }).observe(n, { attributes: true, attributeFilter: ['style'] });
   });
@@ -771,7 +746,7 @@
   doc.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('#d-save-btn');
     if (!b) return;
-    for (var i = 0; i < 8; i++) spark(e.clientX, e.clientY, rnd(-60, 60), rnd(-120, -40), 900);
+    for (var i = 0; i < 6; i++) spark(e.clientX, e.clientY, rnd(-50, 50), rnd(-100, -35), 850);
   });
 
   var actRow = $('.detail-act-row');
@@ -781,7 +756,7 @@
     sh.onclick = function () {
       var t = $('#d-title'), url = location.href, title = (t && t.textContent.trim()) || doc.title;
       if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
-      var done = function () { flash('<span class="av av--green">✓</span><span><b>Посилання скопійовано</b><small>Надішли його друзям 💙</small></span>', 3000); };
+      var done = function () { flash('<span class="av av--green">✓</span><span><b>Посилання скопійовано</b><small>Надішли його друзям</small></span>', 3000); };
       if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, done); else done();
     };
     actRow.appendChild(sh);
@@ -812,11 +787,11 @@
   if (month === 11 || month === 0) {
     var snow = el('div', 'snow');
     snow.setAttribute('aria-hidden', 'true');
-    for (var sn = 0; sn < 22; sn++) {
+    for (var sn = 0; sn < 16; sn++) {
       var f = el('i');
-      f.textContent = '✦';
-      f.style.cssText = 'left:' + rnd(0, 100).toFixed(1) + '%;font-size:' + rnd(10, 18).toFixed(0) + 'px;opacity:' + rnd(.35, .8).toFixed(2) +
-        ';animation-duration:' + rnd(10, 20).toFixed(1) + 's;animation-delay:-' + rnd(0, 18).toFixed(1) + 's';
+      f.textContent = '·';
+      f.style.cssText = 'left:' + rnd(0, 100).toFixed(1) + '%;font-size:' + rnd(14, 24).toFixed(0) + 'px;opacity:' + rnd(.25, .6).toFixed(2) +
+        ';animation-duration:' + rnd(12, 22).toFixed(1) + 's;animation-delay:-' + rnd(0, 18).toFixed(1) + 's';
       snow.appendChild(f);
     }
     snow.hidden = store('snow') === '0';
@@ -849,7 +824,7 @@
   });
 
   addEventListener('offline', function () { flash('<span class="av av--navy">📡</span><span><b>Немає інтернету</b><small>Деякі дані можуть не завантажитись</small></span>', 5000); });
-  addEventListener('online', function () { flash('<span class="av av--green">✓</span><span><b>Зʼєднання відновлено</b><small>Все працює 💙</small></span>', 3000); });
+  addEventListener('online', function () { flash('<span class="av av--green">✓</span><span><b>Зʼєднання відновлено</b><small>Все працює</small></span>', 3000); });
 
   var baseTitle = doc.title;
   doc.addEventListener('visibilitychange', function () {
@@ -880,11 +855,6 @@
     'html.calm .scroll-hint{display:none!important}'
   ].join('\n');
   doc.head.appendChild(st2);
-
-  /* Замінюємо всі старі квіточки у DOM на золоті зірочки */
-  $$('.bubbles i, .bg-layer .heart').forEach(function (n) {
-    if (/[♥✿❀]/.test(n.textContent)) n.textContent = pick(['✦', '★', '◆']);
-  });
 
   var chipHost = $('.hero-rotator');
   if (chipHost) {
@@ -920,25 +890,6 @@
     }, 6600);
   }
 
-  if (typeof window.navigateTo === 'function') {
-    var origNav = window.navigateTo, seen = {}, seenN = 0, gotExplorer = store('ach_explorer') === '1';
-    window.navigateTo = function (id) {
-      var r = origNav.apply(this, arguments);
-      if (!gotExplorer && id && !seen[id]) {
-        seen[id] = 1; seenN++;
-        if (seenN >= 5) {
-          gotExplorer = true;
-          store('ach_explorer', '1');
-          setTimeout(function () {
-            flash('<span class="av av--navy">🏅</span><span><b>Досягнення: Дослідник!</b><small>Ти відвідав 5 розділів</small></span>', 5000);
-            confetti(45);
-          }, 600);
-        }
-      }
-      return r;
-    };
-  }
-
   var skip = el('a', 'skip-link', 'Перейти до вмісту');
   skip.href = '#';
   skip.onclick = function (e) {
@@ -955,12 +906,12 @@
   }, 18000);
 
   /* ======================================================================
-     12. ВІТАЛЬНА АНІМАЦІЯ + ДИНАМІЧНИЙ ФОН-ПЕЙЗАЖ
+     12. ВІТАЛЬНА АНІМАЦІЯ + ЛАКОНІЧНИЙ 3D-АРХІТЕКТУРНИЙ ФОН (БЕЗ ЖОВТОГО)
      ====================================================================== */
   var st3 = el('style');
   st3.textContent = [
     '.welcome{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;padding:20px;overflow:hidden;font-family:var(--font-body);',
-    'background:radial-gradient(circle at 18% 22%,rgba(234,86,64,.20),transparent 42%),radial-gradient(circle at 82% 78%,rgba(90,130,200,.24),transparent 46%),#f8f4ee;',
+    'background:radial-gradient(circle at 20% 25%,rgba(234,86,64,.14),transparent 46%),radial-gradient(circle at 80% 75%,rgba(27,42,71,.12),transparent 48%),#f8f4ee;',
     'transition:opacity .65s cubic-bezier(.22,1,.36,1),transform .65s cubic-bezier(.22,1,.36,1)}',
     '.welcome.out{opacity:0;transform:translateY(-6vh) scale(1.04);pointer-events:none}',
     '.welcome__card{position:relative;z-index:1;text-align:center;max-width:520px}',
@@ -985,65 +936,47 @@
     '.welcome__skip:hover{background:var(--primary);transform:translateY(-1px)}',
     '.brand-logo.logo-pop .brand-icon-box img{animation:fxWiggle .9s ease}',
     '@media (max-width:760px){.wm{width:130px;height:140px}.welcome__brand{font-size:36px}}',
-    '.landscape{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;--h1:#cfe3c4;--h2:#b9d6b0;--h3:#a3c79c;--orb:#f7c948;--cloud:rgba(255,255,255,.75);--sky:linear-gradient(180deg,rgba(120,170,230,.12),transparent 55%)}',
-    '.landscape.t-dawn{--h1:#f6cdb8;--h2:#efb7a3;--h3:#e0a090;--orb:#ffb36b;--cloud:rgba(255,230,215,.8);--sky:linear-gradient(180deg,rgba(255,170,120,.20),transparent 60%)}',
-    '.landscape.t-sunset{--h1:#f4b8a0;--h2:#e69a8a;--h3:#c97d7a;--orb:#ff8c60;--cloud:rgba(255,215,200,.75);--sky:linear-gradient(180deg,rgba(255,120,100,.20),rgba(255,180,120,.08) 60%,transparent)}',
-    '.landscape.t-night{--h1:#8fa3c8;--h2:#6c82ae;--h3:#4d6490;--orb:#f3f0d8;--cloud:rgba(200,215,240,.22);--sky:linear-gradient(180deg,rgba(27,42,71,.30),rgba(27,42,71,.06) 70%,transparent)}',
-    '.ls-sky{position:absolute;inset:0;background:var(--sky);transition:background 2s}',
-    '.ls-stars{position:absolute;inset:0 0 40% 0;opacity:0;transition:opacity 2s}',
-    '.t-night .ls-stars{opacity:1}',
-    '.ls-stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:twinkle 3.2s ease-in-out infinite}',
-    '.ls-orb{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:var(--orb);box-shadow:0 0 60px 22px rgba(255,200,100,.35);transition:left 2.5s ease,top 2.5s ease,background 2s}',
-    '.ls-orb.moon{box-shadow:0 0 44px 12px rgba(200,215,255,.30)}',
-    '.ls-cloud{position:absolute;left:-240px;width:170px;height:52px;border-radius:60px;background:var(--cloud);animation:cloudMove 140s linear infinite}',
-    '.ls-cloud::before,.ls-cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}',
-    '.ls-cloud::before{width:70px;height:70px;left:26px;top:-32px}',
-    '.ls-cloud::after{width:52px;height:52px;left:92px;top:-22px}',
-    '.ls-cloud.c1{top:12vh}.ls-cloud.c2{top:26vh;animation-duration:190s;animation-delay:-70s;transform-origin:left;scale:.75}.ls-cloud.c3{top:38vh;animation-duration:240s;animation-delay:-150s;scale:.55}',
-    '@keyframes cloudMove{to{transform:translateX(calc(100vw + 480px))}}',
-    '.ls-hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:34vh}',
-    '.ls-hills path{transition:fill 2s}',
-    '.ls-hills .h1 path{fill:var(--h1)}.ls-hills .h2 path{fill:var(--h2)}.ls-hills .h3 path{fill:var(--h3)}',
-    '.ls-hills g{animation:hillSway 40s ease-in-out infinite alternate}',
-    '.ls-hills .h2{animation-duration:55s;animation-direction:alternate-reverse}.ls-hills .h3{animation-duration:34s}',
-    '@keyframes hillSway{from{transform:translateX(-30px)}to{transform:translateX(30px)}}',
-    '@media (max-width:760px){.ls-hills{height:24vh}}',
+
+    /* --- Новий сучасний 3D-фон: чиста перспектива, скляні 3D-сфери, без жовтих плям --- */
+    '.arch-3d-bg{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;--px:0px;--py:0px;background:linear-gradient(180deg,#fcfaf7 0%,#f6f2ec 100%);transition:background 1.2s ease}',
+    '.arch-3d-bg.is-night{background:linear-gradient(180deg,#121d2c 0%,#1a2840 100%)}',
+    '.arch-3d-grid{position:absolute;inset:-8%;background-image:linear-gradient(to right,rgba(27,42,71,.045) 1px,transparent 1px),linear-gradient(to bottom,rgba(27,42,71,.045) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 75% 70% at 50% 42%,#000 35%,transparent 95%);-webkit-mask-image:radial-gradient(ellipse 75% 70% at 50% 42%,#000 35%,transparent 95%);transform:perspective(900px) rotateX(18deg) translate3d(var(--px),var(--py),0);transition:transform .25s ease-out}',
+    '.arch-3d-bg.is-night .arch-3d-grid{background-image:linear-gradient(to right,rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.05) 1px,transparent 1px)}',
+    '.arch-3d-orb{position:absolute;border-radius:50%;filter:blur(2px);transition:transform .35s ease-out}',
+    '.arch-3d-orb--1{top:-120px;right:-90px;width:460px;height:460px;background:radial-gradient(circle at 35% 35%,rgba(234,86,64,.14),rgba(234,86,64,.03) 55%,transparent 75%);transform:translate3d(calc(var(--px) * -1.2),calc(var(--py) * -1.2),0)}',
+    '.arch-3d-orb--2{bottom:-140px;left:-100px;width:520px;height:520px;background:radial-gradient(circle at 60% 40%,rgba(27,42,71,.11),rgba(27,42,71,.02) 55%,transparent 75%);transform:translate3d(calc(var(--px) * 1.1),calc(var(--py) * 1.1),0)}',
+    '.arch-3d-ring{position:absolute;top:18%;right:6%;width:220px;height:220px;border-radius:50%;border:1px solid rgba(234,86,64,.16);box-shadow:inset 0 0 30px rgba(255,255,255,.65);transform:perspective(700px) rotateX(55deg) rotateY(-20deg) translate3d(var(--px),var(--py),0)}',
     'html.calm .welcome{display:none!important}'
   ].join('\n');
   doc.head.appendChild(st3);
 
-  var ls = el('div', 'landscape t-day');
-  ls.setAttribute('aria-hidden', 'true');
-  var starsHtml = '';
-  for (var si = 0; si < 18; si++) starsHtml += '<i style="left:' + rnd(2, 98).toFixed(1) + '%;top:' + rnd(2, 90).toFixed(1) + '%;animation-delay:-' + rnd(0, 3).toFixed(1) + 's"></i>';
-  ls.innerHTML = '<div class="ls-sky"></div><div class="ls-stars">' + starsHtml + '</div><div class="ls-orb"></div>' +
-    '<i class="ls-cloud c1"></i><i class="ls-cloud c2"></i><i class="ls-cloud c3"></i>' +
-    '<svg class="ls-hills" viewBox="0 0 1440 320" preserveAspectRatio="none">' +
-    '<g class="h1"><path d="M0 200C200 120 380 150 560 190S960 250 1160 170S1380 120 1440 150V320H0Z"/></g>' +
-    '<g class="h2"><path d="M0 240C160 190 360 200 540 230S900 280 1100 220S1360 190 1440 210V320H0Z"/></g>' +
-    '<g class="h3"><path d="M0 285C220 250 420 262 640 280S1040 306 1240 272S1400 262 1440 272V320H0Z"/></g></svg>';
-  doc.body.insertBefore(ls, doc.body.firstChild);
-  var orb = $('.ls-orb', ls);
+  /* Видаляємо старий жовтий ландшафт, якщо був, і ставимо чистий 3D-фон */
+  var oldLs = $('.landscape');
+  if (oldLs) oldLs.remove();
+  var archBg = el('div', 'arch-3d-bg',
+    '<div class="arch-3d-grid"></div>' +
+    '<div class="arch-3d-orb arch-3d-orb--1"></div>' +
+    '<div class="arch-3d-orb arch-3d-orb--2"></div>' +
+    '<div class="arch-3d-ring"></div>'
+  );
+  archBg.setAttribute('aria-hidden', 'true');
+  doc.body.insertBefore(archBg, doc.body.firstChild);
+
   var lsManual = null;
   function lsUpdate() {
     var d = new Date(), h = lsManual !== null ? lsManual : d.getHours() + d.getMinutes() / 60;
-    var day = h >= 6 && h < 20;
-    var cls = (h >= 5 && h < 8) ? 't-dawn' : (h >= 8 && h < 17) ? 't-day' : (h >= 17 && h < 20) ? 't-sunset' : 't-night';
-    var p = day ? (h - 6) / 14 : ((h >= 20 ? h - 20 : h + 4) / 10);
-    ls.className = 'landscape ' + cls;
-    orb.className = 'ls-orb' + (day ? '' : ' moon');
-    orb.style.left = (8 + p * 84).toFixed(1) + 'vw';
-    orb.style.top = (66 - Math.sin(Math.PI * p) * 50).toFixed(1) + 'vh';
+    var isNight = h < 6 || h >= 20;
+    archBg.classList.toggle('is-night', isNight);
   }
   lsUpdate();
   setInterval(lsUpdate, 60000);
   if (footerLinks) {
-    var LS_MODES = [null, 5.8, 12, 18.5, 23], LS_NAMES = ['авто', 'світанок', 'день', 'захід', 'ніч'], lsi = 0;
-    var lsLink = el('a', 'footer-pill-link', SVG_ICO.dayNight + '<span>Час доби: авто</span>');
+    var LS_MODES = [null, 12, 23], LS_NAMES = ['авто', 'світлий', 'вечірній'], lsi = 0;
+    var lsLink = el('a', 'footer-pill-link', SVG_ICO.dayNight + '<span>Фон: авто</span>');
     lsLink.onclick = function () {
       lsi = (lsi + 1) % LS_MODES.length;
       lsManual = LS_MODES[lsi];
-      $('span', lsLink).textContent = 'Час доби: ' + LS_NAMES[lsi];
+      $('span', lsLink).textContent = 'Фон: ' + LS_NAMES[lsi];
       lsUpdate();
     };
     footerLinks.appendChild(lsLink);
@@ -1090,7 +1023,7 @@
         w.remove();
         var lg = $('.brand-logo');
         if (lg) { lg.classList.add('logo-pop'); setTimeout(function () { lg.classList.remove('logo-pop'); }, 1000); }
-        confetti(24);
+        confetti(20);
       }, 650);
     }
     $('.welcome__skip', w).onclick = close;
@@ -1109,7 +1042,7 @@
   }
 
   /* ======================================================================
-     13. РАКЕТА В ФУТЕРІ, СТОРІНКА ІНІЦІАТИВИ (ДЕДЛАЙН, КАЛЕНДАР, ЛАЙТБОКС)
+     13. РАКЕТА В ФУТЕРІ, СТОРІНКА ІНІЦІАТИВИ (ДЕДЛАЙН, КАЛЕНДАР, ЛАЙТБОКС, ФІКС ПЛАШКИ)
      ====================================================================== */
   var st4 = el('style');
   st4.textContent = [
@@ -1117,14 +1050,15 @@
     '.rocket-fly{font-size:30px}',
     '.hb-ico{display:inline-flex;align-items:center;font-style:normal;transition:transform .35s cubic-bezier(.22,1,.36,1)}',
     '.heart-btn:hover .hb-ico{transform:translate(2px,-3px) rotate(-8deg) scale(1.2)}',
-    '.deadline-chip{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:6px 12px;border-radius:999px;background:var(--pink);color:var(--primary);font-size:12px;font-weight:800}',
+    '.deadline-chip{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:6px 14px;border-radius:999px;background:rgba(234,86,64,.10);color:var(--primary);font-size:12px;font-weight:800}',
     '.deadline-chip[hidden]{display:none}',
-    '.deadline-chip.warn{background:#ffecbe;color:#965f00}',
+    '.deadline-chip.warn{background:rgba(234,86,64,.18);color:#b91c1c}',
     '.deadline-chip.done{background:var(--gray-light);color:var(--gray-muted)}',
-    '#d-image{cursor:zoom-in}',
+    '#d-image{cursor:zoom-in;border-radius:22px!important;box-shadow:0 16px 36px rgba(18,29,44,.10)!important;transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease!important}',
+    '#d-image:hover{transform:scale(1.015);box-shadow:0 22px 44px rgba(18,29,44,.16)!important}',
     '.lightbox{position:fixed;inset:0;z-index:8000;display:grid;place-items:center;padding:20px;background:rgba(10,18,32,.84);cursor:zoom-out;animation:screenIn .25s ease-out}',
     '.lightbox img{max-width:92vw;max-height:88vh;border-radius:16px;box-shadow:var(--shadow-lg);animation:fxZoom .3s cubic-bezier(.22,1,.36,1)}',
-    '.apply-bar{position:fixed;left:50%;bottom:20px;z-index:3600;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 20px;border-radius:16px;background:#fff;box-shadow:var(--shadow-lg);transform:translate3d(-50%,140px,0);transition:transform .4s cubic-bezier(.22,1,.36,1)}',
+    '.apply-bar{position:fixed;left:50%;bottom:20px;z-index:3600;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 20px;border-radius:16px;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border:1px solid rgba(18,29,44,.08);box-shadow:0 16px 38px rgba(18,29,44,.14);transform:translate3d(-50%,140px,0);transition:transform .4s cubic-bezier(.22,1,.36,1)}',
     '.apply-bar.show{transform:translate3d(-50%,0,0)}',
     '.apply-bar b{max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}',
     'html.calm .apply-bar{transition:none}'
@@ -1137,12 +1071,11 @@
     r.style.left = x + 'px';
     r.style.top = y + 'px';
     doc.body.appendChild(r);
-    /* Політ по діагоналі вправо-вгору ("навхрест") */
     r.animate([
       { transform: 'translate3d(-50%,-50%,0) rotate(0deg) scale(1)', opacity: 1 },
-      { transform: 'translate3d(calc(-50% + 45vw),calc(-50% - 65vh),0) rotate(12deg) scale(1.65)', opacity: 0 }
+      { transform: 'translate3d(calc(-50% + 45vw),calc(-50% - 65vh),0) rotate(12deg) scale(1.6)', opacity: 0 }
     ], { duration: 1350, easing: 'cubic-bezier(.22,1,.36,1)' }).onfinish = function () { r.remove(); };
-    for (var k = 0; k < 8; k++) setTimeout(function () { spark(x + rnd(-10, 40), y - rnd(20, 260), rnd(-15, 25), 35, 700); }, k * 105);
+    for (var k = 0; k < 7; k++) setTimeout(function () { spark(x + rnd(-10, 40), y - rnd(20, 240), rnd(-15, 25), 35, 700); }, k * 105);
   }
 
   var dDate = doc.getElementById('d-side-date'), dTitle = doc.getElementById('d-title');
@@ -1210,148 +1143,146 @@
     doc.body.appendChild(lb);
   });
 
+  /* Фікс плаваючої плашки «Подати заявку»: показується ЛИШЕ коли відкрито #screen-detail */
   var applyBtn = doc.getElementById('btn-apply-detail');
+  var detailScreen = doc.getElementById('screen-detail');
   if (applyBtn && dTitle && 'IntersectionObserver' in window) {
     var bar2 = el('div', 'apply-bar', '<b></b><button type="button" class="btn-coral">Подати заявку →</button>');
     $('button', bar2).onclick = function () { if (typeof goToApplyCurrent === 'function') goToApplyCurrent(); };
     doc.body.appendChild(bar2);
     var btnVisible = true;
     var updBar = function () {
-      var on = !btnVisible && !!$('#screen-detail.active');
+      var isDetailActive = detailScreen && detailScreen.classList.contains('active');
+      var on = isDetailActive && !btnVisible;
       if (on) $('b', bar2).textContent = dTitle.textContent.trim();
       bar2.classList.toggle('show', on);
     };
     new IntersectionObserver(function (es) { btnVisible = es[0].isIntersecting; updBar(); }).observe(applyBtn);
+    if (detailScreen) {
+      new MutationObserver(updBar).observe(detailScreen, { attributes: true, attributeFilter: ['class'] });
+    }
     addEventListener('scroll', updBar, { passive: true });
   }
 
   /* ======================================================================
-     14. TRENDY 3D UI: 3D-ІКОНКИ В МЕНЮ, НАПРЯМКАХ ТА БОНУСАХ,
-         ДІАГОНАЛЬНИЙ ЗЛІТ 3D-РАКЕТИ БЕЗ КВАДРАТА, ГЛЯНЦЕВА СТРІЧКА,
-         СВІТЛОВИЙ БЛІК НА КАРТКАХ ТА ПРЕМІУМ-ФУТЕР
+     14. ЛАКОНІЧНИЙ 3D-ДИЗАЙН: МЕНЮ БЕЗ ЖОВТОГО, 3D-ІКОНКИ В ЄДИНІЙ ГАМІ,
+         ОСУЧАСНЕНА СТОРІНКА ІНІЦІАТИВИ, ДІАГОНАЛЬНА 3D-РАКЕТА ТА ФУТЕР
      ====================================================================== */
   var st5 = el('style');
   st5.textContent = [
-    /* --- Прогрес-бар читання під хедером --- */
-    '.top-scroll-progress{position:absolute;left:0;right:0;bottom:-1px;height:2.5px;background:linear-gradient(90deg,#ea5640,#ff9a62,#f5b82e);transform-origin:left;transform:scaleX(0);pointer-events:none;z-index:100}',
+    /* --- Прибираємо жовте свічення за курсором --- */
+    '.cursor-glow{background:radial-gradient(circle,rgba(234,86,64,.065) 0%,rgba(27,42,71,.03) 45%,transparent 72%)!important}',
 
-    /* --- Інтерактивний заголовок на головній (Hero H1) --- */
+    /* --- Прогрес-бар читання (чистий Coral -> Navy) --- */
+    '.top-scroll-progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,#ea5640,#1b2a47);transform-origin:left;transform:scaleX(0);pointer-events:none;z-index:100}',
+
+    /* --- Інтерактивний заголовок на головній --- */
     '.hero-interactive-title{cursor:default;user-select:none}',
     '.hero-word-wrap{display:inline-block;white-space:nowrap}',
-    '.hero-char{display:inline-block;transition:transform .38s cubic-bezier(.22,1,.36,1),color .3s ease,text-shadow .3s ease}',
-    '.hero-char:hover,.hero-char.is-bounced{transform:translateY(-8px) scale(1.15) rotate(-3deg);color:var(--primary);text-shadow:0 12px 24px rgba(234,86,64,.26)}',
+    '.hero-char{display:inline-block;transition:transform .36s cubic-bezier(.22,1,.36,1),color .28s ease}',
+    '.hero-char:hover,.hero-char.is-bounced{transform:translateY(-6px) scale(1.1);color:var(--primary)}',
 
-    /* --- Сучасна капсульна менюшка з 3D-значками (без червоної смужки знизу) --- */
-    'header{background:rgba(255,252,248,.92)!important;backdrop-filter:blur(20px)!important;-webkit-backdrop-filter:blur(20px)!important;border-bottom:1px solid rgba(18,29,44,.06)!important;box-shadow:0 8px 30px rgba(18,29,44,.04)!important;transition:background .4s ease,box-shadow .4s ease!important}',
-    'header.fx-scrolled{background:rgba(255,255,255,.97)!important;box-shadow:0 12px 36px rgba(18,29,44,.08)!important}',
-    'header .nav-wrapper{height:80px!important;display:flex!important;align-items:center!important;justify-content:space-between!important}',
-    'header #main-nav{position:relative!important;display:inline-flex!important;align-items:center!important;gap:4px!important;padding:6px!important;border-radius:999px!important;background:linear-gradient(180deg,#f5f1eb 0%,#ece6dd 100%)!important;border:1px solid rgba(18,29,44,.07)!important;box-shadow:inset 0 2px 5px rgba(18,29,44,.05)!important}',
-    'header #main-nav .nav-magic-pill{position:absolute;top:6px;bottom:6px;left:0;border-radius:999px;background:linear-gradient(135deg,#ffffff 0%,#fff6f4 100%);box-shadow:0 6px 18px rgba(234,86,64,.16),0 2px 6px rgba(18,29,44,.06);border:1px solid rgba(234,86,64,.20);will-change:transform,width;transition:transform .46s cubic-bezier(.22,1,.36,1),width .46s cubic-bezier(.22,1,.36,1);pointer-events:none;z-index:1}',
-    'header #main-nav a{position:relative!important;z-index:2!important;display:inline-flex!important;align-items:center!important;gap:8px!important;padding:8px 16px!important;border-radius:999px!important;font-size:13.5px!important;font-weight:700!important;color:#334155!important;opacity:1!important;filter:none!important;border:none!important;box-shadow:none!important;background:transparent!important;text-decoration:none!important;cursor:pointer!important;transition:color .3s ease,transform .35s cubic-bezier(.22,1,.36,1)!important}',
+    /* --- ЛАКОНІЧНЕ 3D-МЕНЮ (Єдина палітра: White + Navy + Coral, без кольорового хаосу й жовтого) --- */
+    'header{background:rgba(255,253,250,.88)!important;backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important;border-bottom:1px solid rgba(18,29,44,.06)!important;box-shadow:0 4px 24px rgba(18,29,44,.03)!important;transition:background .35s ease,box-shadow .35s ease!important}',
+    'header.fx-scrolled{background:rgba(255,255,255,.96)!important;box-shadow:0 10px 32px rgba(18,29,44,.06)!important}',
+    'header .nav-wrapper{height:78px!important;display:flex!important;align-items:center!important;justify-content:space-between!important}',
+    'header #main-nav{position:relative!important;display:inline-flex!important;align-items:center!important;gap:2px!important;padding:5px!important;border-radius:999px!important;background:rgba(241,237,231,.85)!important;border:1px solid rgba(18,29,44,.06)!important;box-shadow:inset 0 1px 3px rgba(18,29,44,.04)!important}',
+    'header #main-nav .nav-magic-pill{position:absolute;top:5px;bottom:5px;left:0;border-radius:999px;background:#ffffff;box-shadow:0 6px 16px rgba(18,29,44,.08),0 1px 3px rgba(18,29,44,.04);border:1px solid rgba(18,29,44,.05);will-change:transform,width;transition:transform .44s cubic-bezier(.22,1,.36,1),width .44s cubic-bezier(.22,1,.36,1);pointer-events:none;z-index:1}',
+    'header #main-nav a{position:relative!important;z-index:2!important;display:inline-flex!important;align-items:center!important;gap:8px!important;padding:8px 16px!important;border-radius:999px!important;font-size:13.5px!important;font-weight:700!important;color:#475569!important;opacity:1!important;filter:none!important;border:none!important;box-shadow:none!important;background:transparent!important;text-decoration:none!important;cursor:pointer!important;transition:color .28s ease,transform .3s ease!important}',
     'header #main-nav a::before,header #main-nav a::after{display:none!important;content:none!important}',
-    'header #main-nav a:hover{color:#121d2c!important;transform:translateY(-1px)}',
-    'header #main-nav a.active{color:var(--primary)!important;font-weight:800!important;border-bottom:none!important}',
-    'header #main-nav a .nav-3d-ico{width:22px;height:22px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 8px rgba(18,29,44,.14);transition:transform .4s cubic-bezier(.22,1,.36,1)}',
-    'header #main-nav a .nav-3d-ico svg{width:14px;height:14px}',
-    'header #main-nav a:hover .nav-3d-ico,header #main-nav a.active .nav-3d-ico{transform:scale(1.16) rotate(-6deg) translateY(-1px)}',
-    'header .btn-header-vol{border-radius:999px!important;padding:11px 24px!important;font-size:13.5px!important;font-weight:800!important;background:linear-gradient(135deg,#ff6b52 0%,#ea5640 100%)!important;box-shadow:0 10px 22px rgba(234,86,64,.28)!important;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease!important}',
-    'header .btn-header-vol:hover{transform:translateY(-2px) scale(1.03)!important;box-shadow:0 14px 28px rgba(234,86,64,.38)!important}',
+    'header #main-nav a:hover{color:#121d2c!important}',
+    'header #main-nav a.active{color:var(--primary)!important;font-weight:800!important}',
+    'header #main-nav a .nav-3d-ico{width:22px;height:22px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;background:rgba(27,42,71,.07);color:#1b2a47;box-shadow:inset 0 1px 1px rgba(255,255,255,.8);transition:all .35s cubic-bezier(.22,1,.36,1)}',
+    'header #main-nav a .nav-3d-ico svg{width:13px;height:13px}',
+    'header #main-nav a:hover .nav-3d-ico{background:rgba(27,42,71,.12);transform:translateY(-1px) scale(1.06)}',
+    'header #main-nav a.active .nav-3d-ico{background:linear-gradient(135deg,#ff7359 0%,#ea5640 100%);color:#ffffff;box-shadow:0 4px 10px rgba(234,86,64,.28);transform:scale(1.08)}',
+    'header .btn-header-vol{border-radius:999px!important;padding:10px 22px!important;font-size:13.5px!important;font-weight:800!important;background:linear-gradient(135deg,#f46851 0%,#ea5640 100%)!important;box-shadow:0 8px 20px rgba(234,86,64,.24)!important;transition:transform .32s cubic-bezier(.22,1,.36,1),box-shadow .32s ease!important}',
+    'header .btn-header-vol:hover{transform:translateY(-2px)!important;box-shadow:0 12px 26px rgba(234,86,64,.34)!important}',
 
-    /* --- 3D-капсули для "Напрямки допомоги" та "Як отримати бонуси?" --- */
+    /* --- 3D-картки ініціативи (#screen-detail): сучасний вигляд без "табличної" сухості --- */
+    '#screen-detail .detail-meta-box,#screen-detail .detail-side-card,#screen-detail .side-info-row,#screen-detail [class*="side-card"],#screen-detail [class*="meta-item"]{border-radius:20px!important;background:rgba(255,255,255,.92)!important;backdrop-filter:blur(12px)!important;border:1px solid rgba(18,29,44,.07)!important;box-shadow:0 10px 26px rgba(18,29,44,.04)!important;transition:transform .38s cubic-bezier(.22,1,.36,1),box-shadow .38s ease,border-color .3s ease!important}',
+    '#screen-detail .detail-meta-box:hover,#screen-detail .detail-side-card:hover,#screen-detail .side-info-row:hover{transform:translateY(-3px)!important;border-color:rgba(234,86,64,.24)!important;box-shadow:0 16px 34px rgba(18,29,44,.08)!important}',
+    '#screen-detail #d-title{letter-spacing:-.02em!important;line-height:1.18!important}',
+
+    /* --- 3D-капсули в єдиній естетичній гамі Coral & Deep Navy --- */
     '.cat-tile,.step,.card-v,.discount-card,.level-card,.invite-card,.bonus-invite-box{position:relative;overflow:hidden}',
-    '.fx-tilt::before{content:"";position:absolute;inset:0;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(234,86,64,.12),transparent 70%);pointer-events:none;z-index:1}',
-    '.cat-tile{border-radius:24px!important;border:1px solid rgba(18,29,44,.06)!important;transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease,border-color .35s ease!important}',
-    '.cat-tile:hover{transform:translateY(-8px) scale(1.02)!important;border-color:rgba(234,86,64,.3)!important;box-shadow:0 22px 42px rgba(18,29,44,.10)!important}',
-    '.ico-3d-pill{width:64px;height:64px;border-radius:20px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;will-change:transform;box-shadow:0 12px 24px rgba(18,29,44,.12),inset 0 2px 4px rgba(255,255,255,.85);transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease;animation:fxFloat3dBadge 4.4s ease-in-out infinite}',
-    '.ico-3d-pill svg{width:38px;height:38px;filter:drop-shadow(0 6px 8px rgba(18,29,44,.18));transition:transform .45s cubic-bezier(.22,1,.36,1)}',
-    '.cat-tile:hover .ico-3d-pill,.step:hover .ico-3d-pill{transform:scale(1.12) translateY(-4px) rotate(-4deg);box-shadow:0 18px 30px rgba(234,86,64,.22),inset 0 2px 5px rgba(255,255,255,.95)}',
-    '.ico-3d--coral{background:linear-gradient(145deg,#ffe4de 0%,#ffb4a6 100%);border:1.5px solid #ffd0c7}',
-    '.ico-3d--violet{background:linear-gradient(145deg,#ede9fe 0%,#c4b5fd 100%);border:1.5px solid #ddd6fe}',
-    '.ico-3d--amber{background:linear-gradient(145deg,#fef3c7 0%,#fcd34d 100%);border:1.5px solid #fde68a}',
-    '.ico-3d--blue{background:linear-gradient(145deg,#dbeafe 0%,#93c5fd 100%);border:1.5px solid #bfdbfe}',
-    '.ico-3d--emerald{background:linear-gradient(145deg,#d1fae5 0%,#6ee7b7 100%);border:1.5px solid #a7f3d0}',
+    '.fx-tilt::before{content:"";position:absolute;inset:0;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(234,86,64,.08),transparent 70%);pointer-events:none;z-index:1}',
+    '.cat-tile{border-radius:22px!important;background:rgba(255,255,255,.92)!important;border:1px solid rgba(18,29,44,.06)!important;transition:transform .42s cubic-bezier(.22,1,.36,1),box-shadow .42s ease,border-color .3s ease!important}',
+    '.cat-tile:hover{transform:translateY(-6px)!important;border-color:rgba(234,86,64,.26)!important;box-shadow:0 20px 38px rgba(18,29,44,.08)!important}',
+    '.ico-3d-pill{width:60px;height:60px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;will-change:transform;box-shadow:0 10px 22px rgba(18,29,44,.10),inset 0 2px 3px rgba(255,255,255,.9);transition:transform .42s cubic-bezier(.22,1,.36,1);animation:fxFloat3dBadge 4.6s ease-in-out infinite}',
+    '.ico-3d-pill svg{width:34px;height:34px;filter:drop-shadow(0 5px 7px rgba(18,29,44,.16))}',
+    '.cat-tile:hover .ico-3d-pill,.step:hover .ico-3d-pill{transform:scale(1.09) translateY(-3px) rotate(-3deg)}',
+    '.ico-3d--coral{background:linear-gradient(145deg,#fff0ed 0%,#ffd6ce 100%);border:1.5px solid #ffc4b8}',
+    '.ico-3d--navy{background:linear-gradient(145deg,#eef2f9 0%,#d5dfef 100%);border:1.5px solid #c3d1e8}',
 
     /* --- 3D-медальйони для рівнів волонтера --- */
-    '.level-card{border-radius:24px!important;transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease!important}',
-    '.level-card::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);transform:translateX(-100%);transition:transform .85s cubic-bezier(.22,1,.36,1);pointer-events:none}',
+    '.level-card{border-radius:22px!important;transition:transform .42s cubic-bezier(.22,1,.36,1),box-shadow .42s ease!important}',
+    '.level-card::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.65) 50%,transparent 60%);transform:translateX(-100%);transition:transform .8s cubic-bezier(.22,1,.36,1);pointer-events:none}',
     '.level-card:hover::after{transform:translateX(100%)}',
-    '.level-card--now{box-shadow:0 18px 40px rgba(234,86,64,.16)!important;animation:fxActiveCardGlow 3.6s ease-in-out infinite}',
-    '.lvl-3d-badge{position:relative;width:82px;height:82px;margin:0 auto 14px;border-radius:26px;display:flex;align-items:center;justify-content:center;will-change:transform;transform-style:preserve-3d;box-shadow:0 14px 28px rgba(18,29,44,.14),inset 0 2px 4px rgba(255,255,255,.8);animation:fxFloat3dBadge 4.2s ease-in-out infinite}',
-    '.lvl-3d-badge svg{width:54px;height:54px;filter:drop-shadow(0 8px 10px rgba(18,29,44,.22));transition:transform .45s cubic-bezier(.22,1,.36,1)}',
-    '.level-card:hover .lvl-3d-badge svg{transform:scale(1.12) rotate(-5deg) translateY(-3px)}',
-    '.lvl-3d--sprout{background:linear-gradient(145deg,#dcfce7 0%,#86efac 100%);border:2px solid #bbf7d0}',
-    '.lvl-3d--fire{background:linear-gradient(145deg,#ffedd5 0%,#fdba74 55%,#fb7185 100%);border:2px solid #fed7aa;box-shadow:0 16px 32px rgba(234,86,64,.28),inset 0 2px 5px rgba(255,255,255,.9)}',
-    '.lvl-3d--shield{background:linear-gradient(145deg,#e0e7ff 0%,#93c5fd 100%);border:2px solid #c7d2fe}',
-    '.lvl-3d--crown{background:linear-gradient(145deg,#fef9c3 0%,#fde047 60%,#f59e0b 100%);border:2px solid #fef08a}',
+    '.level-card--now{box-shadow:0 16px 36px rgba(234,86,64,.14)!important}',
+    '.lvl-3d-badge{position:relative;width:78px;height:78px;margin:0 auto 14px;border-radius:24px;display:flex;align-items:center;justify-content:center;will-change:transform;transform-style:preserve-3d;box-shadow:0 12px 24px rgba(18,29,44,.10),inset 0 2px 4px rgba(255,255,255,.85);animation:fxFloat3dBadge 4.4s ease-in-out infinite}',
+    '.lvl-3d-badge svg{width:50px;height:50px;filter:drop-shadow(0 6px 8px rgba(18,29,44,.18));transition:transform .4s cubic-bezier(.22,1,.36,1)}',
+    '.level-card:hover .lvl-3d-badge svg{transform:scale(1.1) rotate(-4deg) translateY(-2px)}',
+    '.lvl-3d--navy{background:linear-gradient(145deg,#eef2f9 0%,#d5dfef 100%);border:1.5px solid #c3d1e8}',
+    '.lvl-3d--coral{background:linear-gradient(145deg,#fff0ed 0%,#ffd2c9 100%);border:1.5px solid #ffbdb0}',
 
-    /* --- ГЛЯНЦЕВА ПРЕМІУМ-СТРІЧКА (Marquee Ribbon) --- */
-    '.marquee-wave,.ticker-wave,.ribbon-marquee{background:linear-gradient(90deg,#ea5640 0%,#ff7354 50%,#ea5640 100%)!important;box-shadow:0 14px 32px rgba(234,86,64,.26),inset 0 2px 0 rgba(255,255,255,.32),inset 0 -2px 0 rgba(18,29,44,.14)!important;border-top:1px solid rgba(255,255,255,.35)!important;border-bottom:1px solid rgba(255,255,255,.2)!important}',
-    '.ribbon-star-sep{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin:0 10px;vertical-align:middle;filter:drop-shadow(0 2px 6px rgba(255,240,150,.6));animation:fxSpinSlow 9s linear infinite}',
+    /* --- Глянцева стрічка --- */
+    '.marquee-wave,.ticker-wave,.ribbon-marquee{background:linear-gradient(90deg,#ea5640 0%,#f76b54 50%,#ea5640 100%)!important;box-shadow:0 12px 28px rgba(234,86,64,.22),inset 0 1px 0 rgba(255,255,255,.35)!important}',
+    '.ribbon-star-sep{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin:0 10px;vertical-align:middle;animation:fxSpinSlow 10s linear infinite}',
 
     /* --- 3D-календар та інтерактивні дати --- */
     '.tilt-3d-wrap{perspective:900px;transform-style:preserve-3d;display:inline-flex;align-items:center;justify-content:center;position:relative}',
-    '.float-3d-asset,.cal-photo-3d{width:168px!important;height:168px!important;border-radius:22px;object-fit:cover;opacity:1!important;mix-blend-mode:multiply;will-change:transform;transform-style:preserve-3d;transition:transform .4s cubic-bezier(.22,1,.36,1),filter .4s ease;animation:fx3dCal 5.4s ease-in-out infinite;cursor:pointer;box-shadow:0 16px 34px rgba(18,29,44,.12)}',
-    '.tilt-3d-wrap:hover .float-3d-asset,.cal-visual-card:hover .cal-photo-3d{animation-play-state:paused;filter:drop-shadow(0 22px 32px rgba(234,86,64,.26))}',
+    '.float-3d-asset,.cal-photo-3d{width:168px!important;height:168px!important;border-radius:22px;object-fit:cover;opacity:1!important;mix-blend-mode:multiply;will-change:transform;transform-style:preserve-3d;transition:transform .4s cubic-bezier(.22,1,.36,1);animation:fx3dCal 5.4s ease-in-out infinite;cursor:pointer;box-shadow:0 14px 30px rgba(18,29,44,.10)}',
     '.cal-quick-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}',
-    '.cal-pill-btn{border:1.5px solid var(--gray-border);background:#fff;color:var(--dark);font-family:inherit;font-size:12px;font-weight:800;padding:6px 14px;border-radius:999px;cursor:pointer;transition:all .32s cubic-bezier(.22,1,.36,1)}',
+    '.cal-pill-btn{border:1.5px solid var(--gray-border);background:#fff;color:var(--dark);font-family:inherit;font-size:12px;font-weight:800;padding:6px 14px;border-radius:999px;cursor:pointer;transition:all .3s ease}',
     '.cal-pill-btn:hover{border-color:var(--primary);transform:translateY(-2px)}',
-    '.cal-pill-btn.active{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 8px 18px rgba(234,86,64,.26)}',
-    '.event-card{transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s cubic-bezier(.22,1,.36,1),opacity .35s ease,border-color .35s ease!important}',
-    '.event-card.is-highlighted{transform:translateY(-8px) scale(1.02)!important;border-color:var(--primary)!important;box-shadow:0 20px 38px rgba(234,86,64,.22)!important}',
+    '.cal-pill-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}',
+    '.event-card{transition:transform .42s cubic-bezier(.22,1,.36,1),box-shadow .42s ease,opacity .35s ease,border-color .35s ease!important}',
+    '.event-card.is-highlighted{transform:translateY(-6px) scale(1.015)!important;border-color:var(--primary)!important;box-shadow:0 18px 34px rgba(234,86,64,.18)!important}',
     '.event-card.is-dimmed{opacity:.52;transform:scale(.98)}',
 
-    /* --- 3D-РАКЕТА БЕЗ КВАДРАТА + ДІАГОНАЛЬНИЙ ПОЛІТ НАВХРЕСТ --- */
+    /* --- 3D-РАКЕТА БЕЗ РАМКИ + ДІАГОНАЛЬНИЙ ПОЛІТ НАВХРЕСТ (БЕЗ ЖОВТОГО СВІТЛА) --- */
     '.cta-banner--rocket{position:relative;overflow:visible!important}',
     '.rocket-stage{position:relative;perspective:1000px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;flex-shrink:0;z-index:10;background:transparent!important;border:none!important;box-shadow:none!important}',
-    '.rocket-stage::before{content:"";position:absolute;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35) 0%,rgba(255,214,102,.18) 45%,transparent 72%);animation:fxRocketAura 3.2s ease-in-out infinite;pointer-events:none}',
-    '.rocket-orbit-ring{position:absolute;width:236px;height:236px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.32);animation:fxSpinSlow 20s linear infinite;pointer-events:none}',
-    '.rocket-star-p{position:absolute;color:#fef08a;font-size:14px;pointer-events:none;animation:fxTwinkleStar 2.2s ease-in-out infinite alternate}',
-    '.rocket-exhaust{position:absolute;bottom:-14px;width:58px;height:74px;border-radius:50%;background:radial-gradient(circle at top,#ffffff 0%,#fde047 38%,#fb923c 68%,rgba(234,86,64,0) 80%);filter:blur(6px);opacity:.95;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .45s ease;animation:fxExhaust .28s ease-in-out infinite alternate;pointer-events:none}',
-    '.cta-rocket-img{position:relative;z-index:3;width:216px!important;height:216px!important;margin:-28px 0!important;border:none!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;object-fit:contain!important;opacity:1!important;mix-blend-mode:lighten;filter:drop-shadow(0 20px 26px rgba(18,29,44,.28));will-change:transform,opacity;transform-style:preserve-3d;animation:fxRocketFlyIdle 3.8s ease-in-out infinite;transition:transform .42s cubic-bezier(.22,1,.36,1),filter .42s ease}',
-    '.rocket-stage:hover .cta-rocket-img{filter:drop-shadow(0 26px 34px rgba(18,29,44,.38))}',
-    /* Ракета летить навхрест: розгін знизу-зліва -> стрімкий діагональний проліт у правий верхній кут -> вихід з іншого боку */
+    '.rocket-stage::before{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28) 0%,rgba(255,155,135,.14) 48%,transparent 72%);animation:fxRocketAura 3.4s ease-in-out infinite;pointer-events:none}',
+    '.rocket-orbit-ring{position:absolute;width:230px;height:230px;border-radius:50%;border:1px dashed rgba(255,255,255,.32);animation:fxSpinSlow 22s linear infinite;pointer-events:none}',
+    '.rocket-star-p{position:absolute;color:rgba(255,255,255,.88);font-size:13px;pointer-events:none;animation:fxTwinkleStar 2.2s ease-in-out infinite alternate}',
+    '.rocket-exhaust{position:absolute;bottom:-12px;width:52px;height:68px;border-radius:50%;background:radial-gradient(circle at top,#ffffff 0%,#ff9a85 45%,rgba(234,86,64,0) 78%);filter:blur(6px);opacity:.9;animation:fxExhaust .28s ease-in-out infinite alternate;pointer-events:none}',
+    '.cta-rocket-img{position:relative;z-index:3;width:210px!important;height:210px!important;margin:-26px 0!important;border:none!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;object-fit:contain!important;opacity:1!important;mix-blend-mode:lighten;filter:drop-shadow(0 18px 24px rgba(18,29,44,.25));will-change:transform,opacity;transform-style:preserve-3d;animation:fxRocketFlyIdle 3.8s ease-in-out infinite;transition:transform .4s cubic-bezier(.22,1,.36,1)}',
     '.rocket-stage.is-launching .cta-rocket-img{animation:fxRocketCrossFlight 1.95s cubic-bezier(.32,.02,.2,1) forwards!important}',
     '.rocket-stage.is-launching .rocket-exhaust{animation:fxExhaustCross 1.95s ease-out forwards!important}',
-    '.rocket-hint{position:absolute;bottom:-26px;z-index:4;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.02em;color:#fff;background:rgba(18,29,44,.65);border:1px solid rgba(255,255,255,.18);padding:5px 14px;border-radius:999px;backdrop-filter:blur(8px);pointer-events:none;animation:fxPulseHint 2.2s ease-in-out infinite}',
+    '.rocket-hint{position:absolute;bottom:-24px;z-index:4;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.02em;color:#fff;background:rgba(18,29,44,.65);border:1px solid rgba(255,255,255,.16);padding:5px 13px;border-radius:999px;backdrop-filter:blur(8px);pointer-events:none}',
 
-    /* --- ПРЕМІУМ-ФУТЕР: БАГАТОШАРОВА ХВИЛЯ + СТИЛЬНІ ШРИФТИ ТА БЕЗ СМАЙЛИКІВ --- */
+    /* --- ПРЕМІУМ-ФУТЕР --- */
     'footer{position:relative!important;margin-top:84px!important;padding:54px 0 42px!important;background:linear-gradient(180deg,#16233b 0%,#0f1829 100%)!important;color:#e2e8f0!important;border-top:none!important;overflow:visible!important}',
     'footer::before,footer::after{display:none!important}',
     '.footer-luxury-wave{position:absolute;left:0;right:0;top:-68px;height:70px;width:100%;overflow:hidden;line-height:0;pointer-events:none;z-index:2}',
     '.footer-luxury-wave svg{position:relative;display:block;width:calc(100% + 1.3px);height:70px}',
     '.footer-inner{position:relative;z-index:3;display:flex;flex-direction:column;gap:26px!important}',
     'footer .brand-logo{background:rgba(255,255,255,.97)!important;padding:8px 18px!important;border-radius:16px!important;box-shadow:0 10px 26px rgba(0,0,0,.22)!important;align-self:flex-start}',
-    'footer .footer-links{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px 14px!important;font-family:var(--font-body)!important;font-size:13.5px!important;font-weight:600!important;letter-spacing:.01em!important}',
-    'footer .footer-links a{display:inline-flex!important;align-items:center!important;gap:7px!important;color:#cbd5e1!important;text-decoration:none!important;padding:7px 14px!important;border-radius:999px!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.08)!important;transition:all .3s cubic-bezier(.22,1,.36,1)!important;cursor:pointer!important}',
-    'footer .footer-links a:hover{color:#ffffff!important;background:rgba(234,86,64,.18)!important;border-color:rgba(234,86,64,.45)!important;transform:translateY(-2px)!important;box-shadow:0 6px 16px rgba(234,86,64,.20)!important}',
-    'footer .f-svg{width:15px;height:15px;flex-shrink:0;opacity:.9;transition:transform .3s ease}',
-    'footer .footer-links a:hover .f-svg{transform:scale(1.15);opacity:1}',
-    'footer .heart-btn{display:inline-flex!important;align-items:center!important;gap:8px!important;align-self:flex-start!important;padding:9px 18px!important;border-radius:999px!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important;font-weight:800!important;font-size:14px!important;letter-spacing:.02em!important;backdrop-filter:blur(8px)!important;transition:all .3s cubic-bezier(.22,1,.36,1)!important}',
+    'footer .footer-links{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px 14px!important;font-family:var(--font-body)!important;font-size:13.5px!important;font-weight:600!important}',
+    'footer .footer-links a{display:inline-flex!important;align-items:center!important;gap:7px!important;color:#cbd5e1!important;text-decoration:none!important;padding:7px 14px!important;border-radius:999px!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.08)!important;transition:all .3s ease!important;cursor:pointer!important}',
+    'footer .footer-links a:hover{color:#ffffff!important;background:rgba(234,86,64,.18)!important;border-color:rgba(234,86,64,.45)!important;transform:translateY(-2px)!important}',
+    'footer .f-svg{width:15px;height:15px;flex-shrink:0;opacity:.9}',
+    'footer .heart-btn{display:inline-flex!important;align-items:center!important;gap:8px!important;align-self:flex-start!important;padding:9px 18px!important;border-radius:999px!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important;font-weight:800!important;font-size:14px!important;transition:all .3s ease!important}',
     'footer .heart-btn:hover{background:rgba(234,86,64,.25)!important;border-color:rgba(234,86,64,.6)!important;transform:translateY(-2px)!important}',
     'footer .f-svg--rocket{color:#ff8c60}',
-    'footer .footer-inner > p{margin:0!important;padding-top:18px!important;border-top:1px solid rgba(255,255,255,.08)!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;font-size:13px!important;font-weight:500!important;letter-spacing:.03em!important;color:#94a3b8!important}',
+    'footer .footer-inner > p{margin:0!important;padding-top:18px!important;border-top:1px solid rgba(255,255,255,.08)!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;font-size:13px!important;color:#94a3b8!important}',
     'footer .footer-hearts{display:inline-flex;align-items:center}',
     'footer .f-svg--heart{width:15px;height:15px}',
 
-    /* --- 3D-частинки конфеті в .bubbles --- */
-    '.floating-3d-confetti{position:absolute;bottom:-40px;font-style:normal;pointer-events:none;filter:drop-shadow(0 6px 12px rgba(18,29,44,.15));animation:confettiFloatUp linear infinite}',
-    '@keyframes confettiFloatUp{0%{transform:translate3d(0,0,0) rotate3d(1,1,0,0deg);opacity:0}15%{opacity:.95}85%{opacity:.95}100%{transform:translate3d(35px,-105vh,0) rotate3d(1,1,1,360deg);opacity:0}}',
-
-    '@keyframes fx3dCal{0%,100%{transform:translate3d(0,0,0) rotateZ(0deg)}50%{transform:translate3d(0,-10px,0) rotateZ(1.4deg)}}',
-    '@keyframes fxFloat3dBadge{0%,100%{transform:translate3d(0,0,0) rotateZ(0deg)}50%{transform:translate3d(0,-7px,0) rotateZ(1.5deg)}}',
-    '@keyframes fxActiveCardGlow{0%,100%{box-shadow:0 16px 36px rgba(234,86,64,.14)}50%{box-shadow:0 22px 46px rgba(234,86,64,.26)}}',
-    '@keyframes fxRocketFlyIdle{0%,100%{transform:translate3d(0,0,0) rotate(-2deg)}50%{transform:translate3d(0,-14px,0) rotate(2deg)}}',
-    /* Політ ракети навхрест: відтяжка вниз-ліворуч -> простріл по діагоналі вправо-вгору -> вихід знизу-зліва */
+    '@keyframes fx3dCal{0%,100%{transform:translate3d(0,0,0) rotateZ(0deg)}50%{transform:translate3d(0,-8px,0) rotateZ(1.2deg)}}',
+    '@keyframes fxFloat3dBadge{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-6px,0)}}',
+    '@keyframes fxRocketFlyIdle{0%,100%{transform:translate3d(0,0,0) rotate(-2deg)}50%{transform:translate3d(0,-12px,0) rotate(2deg)}}',
     '@keyframes fxRocketCrossFlight{0%{transform:translate3d(0,0,0) rotate(0deg) scale(1);opacity:1}15%{transform:translate3d(-24px,24px,0) rotate(-14deg) scale(.92);opacity:1}52%{transform:translate3d(420px,-420px,0) rotate(24deg) scale(.75);opacity:0}56%{transform:translate3d(-340px,340px,0) rotate(24deg) scale(.7);opacity:0}88%{transform:translate3d(10px,-10px,0) rotate(-3deg) scale(1.04);opacity:1}100%{transform:translate3d(0,0,0) rotate(0deg) scale(1);opacity:1}}',
-    '@keyframes fxExhaustCross{0%{transform:scale(1);opacity:.9}15%{transform:scale(2.2,2.8) translate(-18px,18px);opacity:1}52%{transform:translate(380px,-380px) scale(1.6,3.2);opacity:0}56%{opacity:0}100%{transform:scale(1);opacity:.95}}',
-    '@keyframes fxRocketAura{0%,100%{transform:scale(.95);opacity:.7}50%{transform:scale(1.18);opacity:1}}',
+    '@keyframes fxExhaustCross{0%{transform:scale(1);opacity:.9}15%{transform:scale(2.2,2.8) translate(-18px,18px);opacity:1}52%{transform:translate(380px,-380px) scale(1.6,3.2);opacity:0}56%{opacity:0}100%{transform:scale(1);opacity:.9}}',
+    '@keyframes fxRocketAura{0%,100%{transform:scale(.95);opacity:.7}50%{transform:scale(1.15);opacity:1}}',
     '@keyframes fxSpinSlow{to{transform:rotate(360deg)}}',
-    '@keyframes fxTwinkleStar{from{transform:scale(.7) rotate(0deg);opacity:.4}to{transform:scale(1.3) rotate(22deg);opacity:1}}',
-    '@keyframes fxPulseHint{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}',
-    '@keyframes fxExhaust{from{transform:scaleY(.86) scaleX(.95);opacity:.75}to{transform:scaleY(1.25) scaleX(1.1);opacity:1}}',
+    '@keyframes fxTwinkleStar{from{transform:scale(.75);opacity:.45}to{transform:scale(1.25);opacity:1}}',
+    '@keyframes fxExhaust{from{transform:scaleY(.86) scaleX(.95);opacity:.75}to{transform:scaleY(1.2) scaleX(1.08);opacity:1}}',
 
     '@media (max-width:960px){header #main-nav{display:none!important}header #main-nav.open{display:flex!important;flex-direction:column;border-radius:20px!important}.nav-magic-pill{display:none!important}}',
-    'html.calm .float-3d-asset,html.calm .cal-photo-3d,html.calm .cta-rocket-img,html.calm .rocket-stage::before,html.calm .rocket-exhaust,html.calm .rocket-orbit-ring,html.calm .lvl-3d-badge,html.calm .ico-3d-pill,html.calm .floating-3d-confetti{animation:none!important}'
+    'html.calm .float-3d-asset,html.calm .cal-photo-3d,html.calm .cta-rocket-img,html.calm .rocket-stage::before,html.calm .rocket-exhaust,html.calm .rocket-orbit-ring,html.calm .lvl-3d-badge,html.calm .ico-3d-pill{animation:none!important}'
   ].join('\n');
   doc.head.appendChild(st5);
 
@@ -1360,8 +1291,8 @@
   if (footerEl && !$('.footer-luxury-wave', footerEl)) {
     var waveWrap = el('div', 'footer-luxury-wave',
       '<svg viewBox="0 0 1440 90" preserveAspectRatio="none">' +
-      '<path d="M0,42 C320,96 680,-12 1080,46 C1260,72 1380,58 1440,42 L1440,90 L0,90 Z" fill="rgba(234,86,64,0.16)"/>' +
-      '<path d="M0,56 C380,8 760,92 1140,34 C1290,12 1385,28 1440,48 L1440,90 L0,90 Z" fill="rgba(90,130,200,0.22)"/>' +
+      '<path d="M0,42 C320,96 680,-12 1080,46 C1260,72 1380,58 1440,42 L1440,90 L0,90 Z" fill="rgba(234,86,64,0.14)"/>' +
+      '<path d="M0,56 C380,8 760,92 1140,34 C1290,12 1385,28 1440,48 L1440,90 L0,90 Z" fill="rgba(27,42,71,0.18)"/>' +
       '<path d="M0,48 C360,94 740,4 1120,52 C1280,72 1380,62 1440,46 L1440,90 L0,90 Z" fill="#16233b"/>' +
       '</svg>'
     );
@@ -1369,44 +1300,25 @@
     footerEl.insertBefore(waveWrap, footerEl.firstChild);
   }
 
-  /* --- Ініціалізація верхнього меню з 3D-значками та магнітним бігунком --- */
+  /* --- Верхнє меню в єдиному лаконічному стилі (без жовтого/фіолетового/зеленого) --- */
   var mainNav = doc.getElementById('main-nav');
   if (mainNav) {
     var NAV_3D_ICONS = {
-      'nav-btn-home': {
-        bg: 'linear-gradient(135deg,#ff8c60,#ea5640)',
-        svg: '<svg viewBox="0 0 24 24" fill="none"><path d="M4 11L12 4l8 7v8a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1v-8z" fill="#fff"/></svg>'
-      },
-      'nav-btn-map': {
-        bg: 'linear-gradient(135deg,#60a5fa,#2563eb)',
-        svg: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3a6 6 0 0 0-6 6c0 4.5 6 12 6 12s6-7.5 6-12a6 6 0 0 0-6-6zm0 8.2a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4z" fill="#fff"/></svg>'
-      },
-      'nav-btn-bonuses': {
-        bg: 'linear-gradient(135deg,#fbbf24,#f59e0b)',
-        svg: '<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="10" rx="2" fill="#fff"/><path d="M3 7h18v3H3V7zm9 0v13" stroke="#d97706" stroke-width="2"/></svg>'
-      },
-      'nav-btn-cabinet': {
-        bg: 'linear-gradient(135deg,#a78bfa,#7c3aed)',
-        svg: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" fill="#fff"/><path d="M5 19c0-3.3 3.1-5 7-5s7 1.7 7 5" fill="#fff"/></svg>'
-      },
-      'nav-btn-sponsors': {
-        bg: 'linear-gradient(135deg,#34d399,#059669)',
-        svg: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2l2.6 5.5L20 8.3l-4 4 .9 5.7-4.9-2.7-4.9 2.7.9-5.7-4-4 5.4-.8L12 2z" fill="#fff"/></svg>'
-      },
-      'nav-btn-about': {
-        bg: 'linear-gradient(135deg,#f472b6,#db2777)',
-        svg: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#fff"/></svg>'
-      }
+      'nav-btn-home': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>',
+      'nav-btn-map': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>',
+      'nav-btn-bonuses': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/></svg>',
+      'nav-btn-cabinet': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg>',
+      'nav-btn-sponsors': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>',
+      'nav-btn-about': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>'
     };
     var magicPill = el('span', 'nav-magic-pill');
     mainNav.insertBefore(magicPill, mainNav.firstChild);
 
     var navLinks = $$('a', mainNav);
     navLinks.forEach(function (a) {
-      var cfg = NAV_3D_ICONS[a.id];
-      if (!$('.nav-3d-ico', a) && cfg) {
-        var ico = el('span', 'nav-3d-ico', cfg.svg);
-        ico.style.background = cfg.bg;
+      var svgCode = NAV_3D_ICONS[a.id];
+      if (!$('.nav-3d-ico', a) && svgCode) {
+        var ico = el('span', 'nav-3d-ico', svgCode);
         a.insertBefore(ico, a.firstChild);
       }
     });
@@ -1436,27 +1348,27 @@
     new MutationObserver(syncActiveNavPill).observe(mainNav, { subtree: true, attributes: true, attributeFilter: ['class'] });
   }
 
-  /* --- 3D-значки для "Напрямки допомоги" (5 карток) --- */
+  /* --- 3D-значки для "Напрямки допомоги" в єдиній естетичній гамі Coral & Navy --- */
   var CAT_3D_ICONS = [
     {
       cls: 'ico-3d--coral',
-      svg: '<svg viewBox="0 0 48 48"><defs><linearGradient id="box3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff8c60"/><stop offset="100%" stop-color="#c2410c"/></linearGradient></defs><path d="M8 18l16-8 16 8v16l-16 8-16-8V18z" fill="url(#box3d)"/><path d="M8 18l16 8 16-8" fill="none" stroke="#ffedd5" stroke-width="2.5"/><path d="M24 26v16" stroke="#ffedd5" stroke-width="2.5"/><path d="M16 14l16 8" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/></svg>'
+      svg: '<svg viewBox="0 0 48 48"><defs><linearGradient id="cBox" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff8a75"/><stop offset="100%" stop-color="#ea5640"/></linearGradient></defs><path d="M8 18l16-8 16 8v16l-16 8-16-8V18z" fill="url(#cBox)"/><path d="M8 18l16 8 16-8M24 26v16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>'
     },
     {
-      cls: 'ico-3d--violet',
-      svg: '<svg viewBox="0 0 48 48"><defs><linearGradient id="hrt3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="55%" stop-color="#a855f7"/><stop offset="100%" stop-color="#6d28d9"/></linearGradient></defs><path d="M24 41S8 30.5 8 18.5C8 12.8 12.5 8.5 18 8.5c3.2 0 5.1 1.6 6 3.5.9-1.9 2.8-3.5 6-3.5 5.5 0 10 4.3 10 10C40 30.5 24 41 24 41z" fill="url(#hrt3d)"/><ellipse cx="16.5" cy="15.5" rx="3.5" ry="2" transform="rotate(-25 16.5 15.5)" fill="rgba(255,255,255,.65)"/></svg>'
+      cls: 'ico-3d--navy',
+      svg: '<svg viewBox="0 0 48 48"><defs><linearGradient id="nHrt" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b5380"/><stop offset="100%" stop-color="#1b2a47"/></linearGradient></defs><path d="M24 40S9 30 9 18.5C9 13.2 13.2 9 18.5 9c3 0 4.8 1.5 5.5 3.3.7-1.8 2.5-3.3 5.5-3.3 5.3 0 9.5 4.2 9.5 9.5C39 30 24 40 24 40z" fill="url(#nHrt)"/><ellipse cx="16.5" cy="15.5" rx="3" ry="1.8" transform="rotate(-25 16.5 15.5)" fill="rgba(255,255,255,.5)"/></svg>'
     },
     {
-      cls: 'ico-3d--amber',
-      svg: '<svg viewBox="0 0 48 48"><defs><linearGradient id="hands3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><circle cx="17" cy="15" r="5.5" fill="url(#hands3d)"/><circle cx="31" cy="15" r="5.5" fill="url(#hands3d)"/><path d="M8 35c0-6 4.5-10 9-10 2.8 0 5.2 1.2 7 3.2 1.8-2 4.2-3.2 7-3.2 4.5 0 9 4 9 10v3H8v-3z" fill="url(#hands3d)"/><path d="M24 21l2.2 2.2L24 25.4l-2.2-2.2L24 21z" fill="#fff"/></svg>'
+      cls: 'ico-3d--coral',
+      svg: '<svg viewBox="0 0 48 48"><defs><linearGradient id="cUsr" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff8a75"/><stop offset="100%" stop-color="#ea5640"/></linearGradient></defs><circle cx="18" cy="16" r="5" fill="url(#cUsr)"/><circle cx="30" cy="16" r="5" fill="#1b2a47"/><path d="M9 35c0-5.5 4-9 9-9s9 3.5 9 9v2H9v-2z" fill="url(#cUsr)"/><path d="M25 35c0-4.5 3-7.5 6.5-7.5 4 0 7.5 3 7.5 7.5v2H25v-2z" fill="#1b2a47"/></svg>'
     },
     {
-      cls: 'ico-3d--blue',
-      svg: '<svg viewBox="0 0 48 48"><defs><linearGradient id="med3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><rect x="8" y="10" width="32" height="28" rx="8" fill="url(#med3d)"/><rect x="21" y="16" width="6" height="16" rx="2" fill="#fff"/><rect x="16" y="21" width="16" height="6" rx="2" fill="#fff"/></svg>'
+      cls: 'ico-3d--navy',
+      svg: '<svg viewBox="0 0 48 48"><defs><linearGradient id="nMed" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b5380"/><stop offset="100%" stop-color="#1b2a47"/></linearGradient></defs><rect x="9" y="11" width="30" height="26" rx="7" fill="url(#nMed)"/><rect x="21.5" y="17" width="5" height="14" rx="2" fill="#ea5640"/><rect x="17" y="21.5" width="14" height="5" rx="2" fill="#ea5640"/></svg>'
     },
     {
-      cls: 'ico-3d--emerald',
-      svg: '<svg viewBox="0 0 48 48"><defs><linearGradient id="edu3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#047857"/></linearGradient></defs><path d="M24 10L6 18l18 8 18-8-18-8z" fill="url(#edu3d)"/><path d="M12 22v9c0 3 5.4 6 12 6s12-3 12-6v-9l-12 5.3L12 22z" fill="#065f46"/><path d="M40 19v11" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="31" r="2.5" fill="#fbbf24"/></svg>'
+      cls: 'ico-3d--coral',
+      svg: '<svg viewBox="0 0 48 48"><defs><linearGradient id="cEdu" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff8a75"/><stop offset="100%" stop-color="#ea5640"/></linearGradient></defs><path d="M24 10L7 18l17 7.5L41 18 24 10z" fill="url(#cEdu)"/><path d="M13 22v8.5c0 2.8 4.9 5.5 11 5.5s11-2.7 11-5.5V22l-11 4.8L13 22z" fill="#1b2a47"/></svg>'
     }
   ];
 
@@ -1469,19 +1381,19 @@
     }
   });
 
-  /* --- 3D-значки для "Як отримати бонуси?" + картка "Запроси друга" --- */
+  /* --- 3D-значки для "Як отримати бонуси?" в єдиній гамі --- */
   var BONUS_STEP_3D = [
     {
       cls: 'ico-3d--coral',
-      svg: '<svg viewBox="0 0 48 48"><defs><linearGradient id="reg3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff8c60"/><stop offset="100%" stop-color="#ea5640"/></linearGradient></defs><rect x="10" y="7" width="24" height="32" rx="5" fill="url(#reg3d)"/><path d="M16 16h12M16 22h12M16 28h7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="34" cy="34" r="8" fill="#10b981" stroke="#fff" stroke-width="2"/><path d="M30.5 34l2.3 2.3 4.7-4.7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      svg: '<svg viewBox="0 0 48 48"><rect x="11" y="8" width="22" height="30" rx="5" fill="#ea5640"/><path d="M16 16h12M16 22h12M16 28h7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="33" cy="33" r="7.5" fill="#1b2a47" stroke="#fff" stroke-width="2"/><path d="M30 33l2 2 4-4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>'
     },
     {
-      cls: 'ico-3d--amber',
-      svg: '<svg viewBox="0 0 48 48"><defs><linearGradient id="part3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs><path d="M24 6l5.2 10.6 11.7 1.7-8.5 8.2 2 11.6L24 32.6l-10.4 5.5 2-11.6-8.5-8.2 11.7-1.7L24 6z" fill="url(#part3d)"/><circle cx="24" cy="23" r="5" fill="#fff" opacity=".8"/></svg>'
+      cls: 'ico-3d--navy',
+      svg: '<svg viewBox="0 0 48 48"><path d="M24 7l4.8 9.8 10.8 1.6-7.8 7.6 1.8 10.7L24 31.6l-9.6 5.1 1.8-10.7-7.8-7.6 10.8-1.6L24 7z" fill="#1b2a47"/><circle cx="24" cy="23" r="4.5" fill="#ea5640"/></svg>'
     },
     {
-      cls: 'ico-3d--blue',
-      svg: '<svg viewBox="0 0 48 48"><defs><linearGradient id="onl3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#2563eb"/></linearGradient></defs><rect x="9" y="10" width="30" height="21" rx="4" fill="url(#onl3d)"/><rect x="13" y="14" width="22" height="13" rx="2" fill="#dbeafe"/><path d="M6 34h36l-3 4H9l-3-4z" fill="#1e3a8a"/><path d="M24 17l1.8 3.2 3.2 1.8-3.2 1.8L24 27l-1.8-3.2L19 22l3.2-1.8L24 17z" fill="#2563eb"/></svg>'
+      cls: 'ico-3d--coral',
+      svg: '<svg viewBox="0 0 48 48"><rect x="10" y="11" width="28" height="19" rx="4" fill="#ea5640"/><rect x="14" y="15" width="20" height="11" rx="2" fill="#fff"/><path d="M7 33h34l-2.5 3.5h-29L7 33z" fill="#1b2a47"/></svg>'
     }
   ];
 
@@ -1494,32 +1406,31 @@
     }
   });
 
-  /* Заміна іконки у картці "Запроси друга +50 бонусів" */
   $$('.invite-card, .bonus-invite-box, [class*="invite"]').forEach(function (box) {
     var firstEl = box.firstElementChild;
     if (firstEl && /Запроси друга/.test(box.textContent) && !$('.ico-3d-pill', box)) {
-      firstEl.className = 'ico-3d-pill ico-3d--violet';
-      firstEl.innerHTML = '<svg viewBox="0 0 48 48"><defs><linearGradient id="inv3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#7e22ce"/></linearGradient></defs><circle cx="19" cy="17" r="6" fill="url(#inv3d)"/><circle cx="31" cy="19" r="5" fill="#a855f7"/><path d="M9 36c0-5.5 4.5-9 10-9s10 3.5 10 9v2H9v-2z" fill="url(#inv3d)"/><path d="M27 36c0-4 3-7 7-7 3.5 0 6 2.5 6 7v2H27v-2z" fill="#9333ea"/><circle cx="36" cy="12" r="5" fill="#fbbf24"/><path d="M36 9.5v5M33.5 12h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
+      firstEl.className = 'ico-3d-pill ico-3d--navy';
+      firstEl.innerHTML = '<svg viewBox="0 0 48 48"><circle cx="19" cy="17" r="5.5" fill="#1b2a47"/><circle cx="31" cy="19" r="4.5" fill="#ea5640"/><path d="M9 36c0-5 4.5-8.5 10-8.5s10 3.5 10 8.5v2H9v-2z" fill="#1b2a47"/><path d="M27 36c0-3.8 3-6.5 7-6.5 3.5 0 6 2.5 6 6.5v2H27v-2z" fill="#ea5640"/></svg>';
     }
   });
 
-  /* --- Заміна іконок у «Рівні волонтера» на об'ємні 3D-медальйони --- */
+  /* --- 3D-медальйони у «Рівні волонтера» в єдиній гамі Coral & Navy --- */
   var LEVEL_3D_SVGS = [
     {
-      cls: 'lvl-3d--sprout',
-      svg: '<svg viewBox="0 0 64 64"><defs><linearGradient id="pot3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb923c"/><stop offset="100%" stop-color="#c2410c"/></linearGradient><linearGradient id="leaf3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#15803d"/></linearGradient></defs><ellipse cx="32" cy="56" rx="16" ry="4" fill="rgba(15,23,42,.18)"/><path d="M20 38h24l-3 15a3 3 0 0 1-3 2H26a3 3 0 0 1-3-2l-3-15z" fill="url(#pot3d)"/><rect x="18" y="34" width="28" height="6" rx="3" fill="#fdba74"/><path d="M32 34V18" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/><path d="M32 24c-10-8-18-3-16 4 2 6 11 4 16-4z" fill="url(#leaf3d)"/><path d="M32 20c10-9 19-4 17 4-2 6-12 4-17-4z" fill="url(#leaf3d)"/></svg>'
+      cls: 'lvl-3d--navy',
+      svg: '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="56" rx="15" ry="3.5" fill="rgba(27,42,71,.15)"/><path d="M21 38h22l-2.5 14a3 3 0 0 1-3 2.5h-11a3 3 0 0 1-3-2.5L21 38z" fill="#1b2a47"/><rect x="19" y="34" width="26" height="5" rx="2.5" fill="#3b5380"/><path d="M32 34V19" stroke="#ea5640" stroke-width="3.5" stroke-linecap="round"/><path d="M32 25c-9-7-16-2.5-14 3.5 2 5.5 10 3.5 14-3.5z" fill="#ea5640"/><path d="M32 21c9-8 17-3.5 15 3.5-2 5.5-11 3.5-15-3.5z" fill="#ff8a75"/></svg>'
     },
     {
-      cls: 'lvl-3d--fire',
-      svg: '<svg viewBox="0 0 64 64"><defs><linearGradient id="fireOut" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="45%" stop-color="#fb923c"/><stop offset="100%" stop-color="#dc2626"/></linearGradient><linearGradient id="fireIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#fef08a"/></linearGradient></defs><ellipse cx="32" cy="56" rx="16" ry="4" fill="rgba(220,38,38,.25)"/><path d="M33 8c2 10-8 14-8 23 0 4 3 7 6 7-2-5 2-11 7-14 3 6 10 10 10 19 0 9-7 15-16 15S16 52 16 42c0-13 11-22 17-34z" fill="url(#fireOut)"/><path d="M32 29c-4 5-6 9-6 14 0 5 3 9 7 9s7-4 7-9c0-5-4-9-8-14z" fill="url(#fireIn)"/></svg>'
+      cls: 'lvl-3d--coral',
+      svg: '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="56" rx="15" ry="3.5" fill="rgba(234,86,64,.2)"/><path d="M33 9c2 9.5-7.5 13.5-7.5 22 0 3.8 2.8 6.5 5.5 6.5-1.8-4.5 1.8-10.5 6.5-13 2.8 5.5 9.5 9.5 9.5 18 0 8.5-6.5 14-15 14S17 51 17 41.5C17 29 27.5 20.5 33 9z" fill="#ea5640"/><path d="M32 29c-3.5 4.5-5.5 8.5-5.5 13 0 4.5 2.8 8.5 6.5 8.5s6.5-4 6.5-8.5c0-4.5-3.5-8.5-7.5-13z" fill="#fff" opacity=".88"/></svg>'
     },
     {
-      cls: 'lvl-3d--shield',
-      svg: '<svg viewBox="0 0 64 64"><defs><linearGradient id="sh3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient></defs><ellipse cx="32" cy="57" rx="15" ry="4" fill="rgba(30,58,138,.22)"/><path d="M32 8l20 7v16c0 13-8.5 22.5-20 26-11.5-3.5-20-13-20-26V15l20-7z" fill="url(#sh3d)" stroke="#bfdbfe" stroke-width="2.5"/><path d="M32 14l13 4.5v11.5c0 9-5.5 15.5-13 18.5-7.5-3-13-9.5-13-18.5V18.5L32 14z" fill="rgba(255,255,255,.18)"/><path d="M32 21l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L32 35.3l-5.6 2.9 1.1-6.2-4.5-4.4 6.2-.9L32 21z" fill="#fde047"/></svg>'
+      cls: 'lvl-3d--navy',
+      svg: '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="57" rx="14" ry="3.5" fill="rgba(27,42,71,.16)"/><path d="M32 9l19 6.5v15c0 12.5-8 21.5-19 25-11-3.5-19-12.5-19-25v-15L32 9z" fill="#1b2a47"/><path d="M32 21l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8L32 21z" fill="#ea5640"/></svg>'
     },
     {
-      cls: 'lvl-3d--crown',
-      svg: '<svg viewBox="0 0 64 64"><defs><linearGradient id="cr3d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#facc15"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><ellipse cx="32" cy="55" rx="18" ry="4" fill="rgba(180,83,9,.22)"/><path d="M12 44L8 20l14 10 10-16 10 16 14-10-4 24H12z" fill="url(#cr3d)" stroke="#fef9c3" stroke-width="2" stroke-linejoin="round"/><rect x="12" y="44" width="40" height="7" rx="3.5" fill="#b45309"/><circle cx="8" cy="18" r="3.5" fill="#fde047"/><circle cx="32" cy="12" r="4" fill="#fde047"/><circle cx="56" cy="18" r="3.5" fill="#fde047"/><circle cx="32" cy="34" r="3.5" fill="#ef4444"/><circle cx="21" cy="36" r="2.5" fill="#3b82f6"/><circle cx="43" cy="36" r="2.5" fill="#3b82f6"/></svg>'
+      cls: 'lvl-3d--coral',
+      svg: '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="55" rx="16" ry="3.5" fill="rgba(234,86,64,.18)"/><path d="M13 43L9 21l13 9 10-15 10 15 13-9-4 22H13z" fill="#ea5640"/><rect x="13" y="43" width="38" height="6.5" rx="3.2" fill="#1b2a47"/><circle cx="32" cy="34" r="3.2" fill="#fff"/></svg>'
     }
   ];
 
@@ -1532,7 +1443,7 @@
     }
   });
 
-  /* --- Осучаснення хвилястої стрічки (заміна емодзі на 3D-зірки) --- */
+  /* --- Осучаснення хвилястої стрічки --- */
   $$('.marquee-wave, .ticker-wave, [class*="marquee"]').forEach(function (mq) {
     if (/Волонтерь|Допомагай/.test(mq.textContent)) {
       mq.classList.add('ribbon-marquee');
@@ -1554,7 +1465,7 @@
       var y = (e.clientY - r.top) / r.height - 0.5;
       if (raf) cancelAnimationFrame(raf);
       raf = requestAnimationFrame(function () {
-        target.style.transform = 'rotateX(' + (-y * maxAngle * 2).toFixed(2) + 'deg) rotateY(' + (x * maxAngle * 2).toFixed(2) + 'deg) scale(1.06)';
+        target.style.transform = 'rotateX(' + (-y * maxAngle * 2).toFixed(2) + 'deg) rotateY(' + (x * maxAngle * 2).toFixed(2) + 'deg) scale(1.05)';
       });
     });
     box.addEventListener('mouseleave', function () {
@@ -1566,21 +1477,20 @@
   attach3DTilt('calendar-3d-box', '.float-3d-asset, .cal-photo-3d', 14);
   attach3DTilt('rocket-3d-stage', '.cta-rocket-img', 16);
 
-  /* --- Інтерактивний діагональний політ 3D-ракети ("навхрест") + орбіта зірок --- */
+  /* --- Діагональний політ 3D-ракети ("навхрест") --- */
   var rocketStage = doc.getElementById('rocket-3d-stage');
   if (rocketStage) {
     var rHint = $('.rocket-hint', rocketStage);
     if (rHint) {
-      rHint.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M7 7h10v10"/></svg><span>Клікни для запуску</span>';
+      rHint.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M7 7h10v10"/></svg><span>Клікни для запуску</span>';
     }
 
     if (!$('.rocket-orbit-ring', rocketStage)) {
       rocketStage.insertBefore(el('div', 'rocket-orbit-ring'), rocketStage.firstChild);
       [
-        'top:-12px;left:12px;animation-delay:0s',
-        'top:16px;right:-16px;animation-delay:.5s',
-        'bottom:22px;left:-14px;animation-delay:1s',
-        'top:-6px;right:24px;animation-delay:1.4s'
+        'top:-10px;left:14px;animation-delay:0s',
+        'top:16px;right:-14px;animation-delay:.5s',
+        'bottom:22px;left:-12px;animation-delay:1s'
       ].forEach(function (stCss) {
         var sp = el('span', 'rocket-star-p', '✦');
         sp.style.cssText = stCss;
@@ -1595,10 +1505,10 @@
       var rect = rocketStage.getBoundingClientRect();
       var cx = rect.left + rect.width / 2;
       var cy = rect.top + rect.height * 0.78;
-      for (var i = 0; i < 24; i++) {
+      for (var i = 0; i < 18; i++) {
         var ang = Math.PI * 0.1 + Math.random() * Math.PI * 0.85;
-        var dist = rnd(65, 165);
-        spark(cx, cy, Math.cos(ang) * dist * (Math.random() > 0.5 ? 1 : -1), Math.sin(ang) * dist, 950);
+        var dist = rnd(60, 150);
+        spark(cx, cy, Math.cos(ang) * dist * (Math.random() > 0.5 ? 1 : -1), Math.sin(ang) * dist, 900);
       }
       launchRocket(e.clientX, e.clientY);
       setTimeout(function () { rocketStage.classList.remove('is-launching'); }, 1950);
