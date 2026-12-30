@@ -1,12 +1,13 @@
 /* ==========================================================================
-   VOLOMAP — index.js (ПОВНА ОБ'ЄДНАНА ВЕРСІЯ + МАКСИМАЛЬНА ПЛАВНІСТЬ)
+   VOLOMAP — index.js (PREMIUM EDITION — 100% усіх 14 розділів + Luxury UI)
    Усе в одному файлі: ефекти появи, лічильники, паралакс, мережа на фоні,
    зум мапи, «добра справа», калькулятор бонусів, світло за курсором,
-   магнітні кнопки, швидкий пошук (/ або Ctrl+K), точки-навігація, лічильник 🚀,
+   магнітні кнопки, швидкий пошук (/ або Ctrl+K), точки-навігація, лічильник,
    Konami-код, друкарський placeholder, копіювання контактів, спокійний режим,
    вітальний маскот, динамічний пейзаж (день/ніч), лайтбокс, .ics-календар,
-   капсульне меню з бігунком, 3D-медальйони рівнів, 3D-календар та плавний
-   політ 3D-ракети.
+   капсульне меню з бігунком, 3D-медальйони рівнів, інтерактивний заголовок Hero,
+   3D-ракета без рамки з вертикальним зльотом та багатошаровий преміум-футер
+   із векторними SVG-іконками замість смайликів.
    ========================================================================== */
 (function () {
   'use strict';
@@ -29,15 +30,27 @@
   var GLYPHS = ['✦', '✿', '★', '❀'];
   var COLORS = ['#ea5640', '#ff8c60', '#5a82c8', '#f5b82e'];
 
+  /* Векторні міні-іконки для футера замість емодзі */
+  var SVG_ICO = {
+    calmOn: '<svg class="f-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>',
+    calmOff: '<svg class="f-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    search: '<svg class="f-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+    snow: '<svg class="f-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>',
+    dayNight: '<svg class="f-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+    welcome: '<svg class="f-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 14a4 4 0 0 1-3.46-2h6.92A4 4 0 0 1 12 16zm-2.5-6a1.5 1.5 0 1 1 1.5-1.5A1.5 1.5 0 0 1 9.5 10zm5 0a1.5 1.5 0 1 1 1.5-1.5A1.5 1.5 0 0 1 14.5 10z"/></svg>',
+    rocket: '<svg class="f-svg f-svg--rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>',
+    heart: '<svg class="f-svg f-svg--heart" viewBox="0 0 24 24" fill="#ea5640" stroke="#ea5640" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'
+  };
+
   /* ======================================================================
      0. СПОКІЙНИЙ РЕЖИМ (вимикає всі анімації; сам вмикається на слабких ПК)
      ====================================================================== */
   var calm = store('calm') === '1' || (store('calm') === null && (navigator.hardwareConcurrency || 8) <= 2);
-  var calmLink = el('a');
+  var calmLink = el('a', 'footer-pill-link');
   function setCalm(v) {
     calm = v;
     html.classList.toggle('calm', v);
-    calmLink.textContent = v ? '✨ Увімкнути анімації' : '🐢 Спокійний режим';
+    calmLink.innerHTML = v ? (SVG_ICO.calmOn + '<span>Увімкнути анімації</span>') : (SVG_ICO.calmOff + '<span>Спокійний режим</span>');
     store('calm', v ? '1' : '0');
   }
   var footerLinks = $('.footer-links');
@@ -111,24 +124,46 @@
   }
 
   /* ======================================================================
-     2. ЗАГОЛОВОК ПО СЛОВАХ
+     2. ІНТЕРАКТИВНИЙ ЗАГОЛОВОК НА ГОЛОВНІЙ (ПО ЛІТЕРАХ ТА СЛОВАХ)
      ====================================================================== */
   var h1 = $('.hero-h1');
   if (h1 && !reduce) {
-    h1.classList.add('fx-words');
-    h1.innerHTML = h1.textContent.trim().split(/\s+/).map(function (w, i) {
-      return '<span class="fx-w" style="animation-delay:' + (i * 90) + 'ms">' + w + '</span>';
+    h1.classList.add('fx-words', 'hero-interactive-title');
+    var charIdx = 0;
+    h1.innerHTML = h1.textContent.trim().split(/\s+/).map(function (word, wi) {
+      var chars = word.split('').map(function (ch) {
+        var delay = (charIdx++) * 28;
+        return '<span class="hero-char" style="animation-delay:' + delay + 'ms">' + ch + '</span>';
+      }).join('');
+      return '<span class="hero-word-wrap" data-w="' + wi + '">' + chars + '</span>';
     }).join(' ');
+
+    h1.addEventListener('mouseover', function (e) {
+      var ch = e.target.closest && e.target.closest('.hero-char');
+      if (!ch || calm) return;
+      ch.classList.remove('is-bounced');
+      void ch.offsetWidth;
+      ch.classList.add('is-bounced');
+    });
+
+    h1.addEventListener('click', function (e) {
+      if (calm) return;
+      for (var i = 0; i < 10; i++) {
+        var ang = (Math.PI * 2 * i) / 10;
+        var dist = rnd(40, 95);
+        spark(e.clientX, e.clientY, Math.cos(ang) * dist, Math.sin(ang) * dist, 800);
+      }
+    });
   }
 
   /* ======================================================================
-     3. ІСКРИ (пул із 24 елементів), САЛЮТ ПРИ КЛІКУ, ХВИЛЯ НА КНОПКАХ
+     3. ІСКРИ (пул із 28 елементів), САЛЮТ ПРИ КЛІКУ, ХВИЛЯ НА КНОПКАХ
      ====================================================================== */
   var pool = [], pi = 0;
   function spark(x, y, dx, dy, dur) {
     if (calm || reduce) return;
     var s;
-    if (pool.length < 24) {
+    if (pool.length < 28) {
       s = el('i', 'fx-spark');
       s.setAttribute('aria-hidden', 'true');
       doc.body.appendChild(s);
@@ -221,9 +256,12 @@
   });
 
   /* ======================================================================
-     5. ЄДИНИЙ ОБРОБНИК ПРОКРУТКИ (шапка, «вгору», паралакс, точки-навігація)
+     5. ЄДИНИЙ ОБРОБНИК ПРОКРУТКИ (шапка, прогрес-бар, «вгору», точки-навігація)
      ====================================================================== */
   var header = $('header'), layer = $('.bg-layer');
+  var scrollBar = el('div', 'top-scroll-progress');
+  if (header) header.appendChild(scrollBar);
+
   var up = el('button', 'to-top', '<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/></svg><span>↑</span>');
   up.type = 'button';
   up.setAttribute('aria-label', 'Нагору');
@@ -262,6 +300,7 @@
       scrollBusy = false;
       var y = scrollY, max = html.scrollHeight - innerHeight, p = max > 0 ? Math.min(y / max, 1) : 0;
       if (header) { header.classList.toggle('fx-scrolled', y > 8); header.style.setProperty('--p', p); }
+      if (scrollBar) scrollBar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
       up.classList.toggle('show', y > 600);
       if (ring) ring.style.strokeDashoffset = 119.4 * (1 - p);
       if (layer && !calm && !reduce) layer.style.translate = '0 ' + (-y * 0.06).toFixed(1) + 'px';
@@ -369,7 +408,7 @@
     ['💬', 'Підтримай того, кому важко', 'Психологічна підтримка'],
     ['🌳', 'Прибери парк разом з іншими', 'Екологія']
   ];
-  var deedBtn = el('button', 'deed-btn', '🎲');
+  var deedBtn = el('button', 'deed-btn', '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/></svg>');
   deedBtn.type = 'button';
   deedBtn.title = 'Добра справа дня';
   deedBtn.setAttribute('aria-label', 'Добра справа дня');
@@ -541,10 +580,11 @@
   }
   window.addEventListener('pagehide', function () { if (rocketPending) flushRockets(); });
 
+  /* Кнопка лічильника запусків у футері (векторна іконка замість смайлика) */
   var fi = $('.footer-inner');
   if (fi) {
     var hearts = parseInt(store('hearts') || '0', 10) || 0;
-    var hb = el('button', 'heart-btn', '<em class="hb-ico">🚀</em> <span>' + hearts + '</span>');
+    var hb = el('button', 'heart-btn', '<em class="hb-ico">' + SVG_ICO.rocket + '</em> <span>' + hearts + '</span>');
     hb.type = 'button';
     hb.title = 'Додай енергії проєкту — запусти ракету!';
     hb.setAttribute('aria-label', 'Запустити ракету підтримки');
@@ -560,6 +600,11 @@
     };
     var lastP = $('p', fi);
     fi.insertBefore(hb, lastP);
+
+    /* Заміна смайликів у копірайті футера на чисті векторні сердечка */
+    if (lastP) {
+      lastP.innerHTML = lastP.innerHTML.replace(/💙\s*💛/g, '<span class="footer-hearts">' + SVG_ICO.heart + '</span>');
+    }
   }
 
   /* ======================================================================
@@ -604,7 +649,7 @@
     else if ((e.key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); pal.hidden ? pOpen() : pClose(); }
   });
   if (footerLinks) {
-    var sk = el('a', '', '⌨ Швидкий пошук');
+    var sk = el('a', 'footer-pill-link', SVG_ICO.search + '<span>Швидкий пошук</span>');
     sk.onclick = pOpen;
     footerLinks.appendChild(sk);
   }
@@ -763,8 +808,10 @@
     snow.hidden = store('snow') === '0';
     doc.body.appendChild(snow);
     if (footerLinks) {
-      var snowLink = el('a');
-      var setSnow = function () { snowLink.textContent = snow.hidden ? '❄ Увімкнути сніг' : '❄ Вимкнути сніг'; };
+      var snowLink = el('a', 'footer-pill-link');
+      var setSnow = function () {
+        snowLink.innerHTML = SVG_ICO.snow + '<span>' + (snow.hidden ? 'Увімкнути сніг' : 'Вимкнути сніг') + '</span>';
+      };
       snowLink.onclick = function () { snow.hidden = !snow.hidden; store('snow', snow.hidden ? '0' : '1'); setSnow(); };
       setSnow();
       footerLinks.appendChild(snowLink);
@@ -834,7 +881,7 @@
       var s = '📍 Вінниця · ' + t;
       if (now.getMonth() === 11) {
         var d = Math.ceil((new Date(now.getFullYear() + 1, 0, 1) - now) / 864e5);
-        s += ' · 🎄 до Нового року ' + d + ' дн.';
+        s += ' · до Нового року ' + d + ' дн.';
       }
       chip.textContent = s;
     };
@@ -976,11 +1023,11 @@
   setInterval(lsUpdate, 60000);
   if (footerLinks) {
     var LS_MODES = [null, 5.8, 12, 18.5, 23], LS_NAMES = ['авто', 'світанок', 'день', 'захід', 'ніч'], lsi = 0;
-    var lsLink = el('a', '', '🌗 Час доби: авто');
+    var lsLink = el('a', 'footer-pill-link', SVG_ICO.dayNight + '<span>Час доби: авто</span>');
     lsLink.onclick = function () {
       lsi = (lsi + 1) % LS_MODES.length;
       lsManual = LS_MODES[lsi];
-      lsLink.textContent = '🌗 Час доби: ' + LS_NAMES[lsi];
+      $('span', lsLink).textContent = 'Час доби: ' + LS_NAMES[lsi];
       lsUpdate();
     };
     footerLinks.appendChild(lsLink);
@@ -1040,7 +1087,7 @@
   try { seenWelcome = sessionStorage.getItem('welcome') === '1'; sessionStorage.setItem('welcome', '1'); } catch (e) {}
   if (!seenWelcome) showWelcome();
   if (footerLinks) {
-    var wLink = el('a', '', '👋 Привітання');
+    var wLink = el('a', 'footer-pill-link', SVG_ICO.welcome + '<span>Привітання</span>');
     wLink.onclick = showWelcome;
     footerLinks.appendChild(wLink);
   }
@@ -1052,8 +1099,8 @@
   st4.textContent = [
     '.rocket-fly,.float-emoji{position:fixed;z-index:6000;font-style:normal;pointer-events:none;line-height:1;will-change:transform,opacity}',
     '.rocket-fly{font-size:30px}',
-    '.hb-ico{display:inline-block;font-style:normal;transition:transform .35s cubic-bezier(.22,1,.36,1)}',
-    '.heart-btn:hover .hb-ico{transform:translate(2px,-3px) rotate(-8deg) scale(1.25)}',
+    '.hb-ico{display:inline-flex;align-items:center;font-style:normal;transition:transform .35s cubic-bezier(.22,1,.36,1)}',
+    '.heart-btn:hover .hb-ico{transform:translate(2px,-3px) rotate(-8deg) scale(1.2)}',
     '.deadline-chip{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:6px 12px;border-radius:999px;background:var(--pink);color:var(--primary);font-size:12px;font-weight:800}',
     '.deadline-chip[hidden]{display:none}',
     '.deadline-chip.warn{background:#ffecbe;color:#965f00}',
@@ -1162,12 +1209,22 @@
   }
 
   /* ======================================================================
-     14. ПЛАВНЕ КАПСУЛЬНЕ МЕНЮ З БІГУНКОМ, 3D-МЕДАЛЬЙОНИ РІВНІВ,
-         3D-ПАРАЛАКС КАЛЕНДАРЯ ТА ПЛАВНИЙ ПОЛІТ 3D-РАКЕТИ
+     14. LUXURY UI: ІНТЕРАКТИВНИЙ ЗАГОЛОВОК HERO, КАПСУЛЬНЕ МЕНЮ,
+         3D-МЕДАЛЬЙОНИ РІВНІВ, 3D-РАКЕТА БЕЗ КВАДРАТА (ВЕРТИКАЛЬНИЙ ЗЛІТ)
+         ТА БАГАТОШАРОВА ХВИЛЯ + СТИЛЬНИЙ ФУТЕР БЕЗ СМАЙЛИКІВ
      ====================================================================== */
   var st5 = el('style');
   st5.textContent = [
-    /* --- Плавна капсульна менюшка (Floating Capsule + Magnetic Sliding Pill) --- */
+    /* --- Прогрес-бар читання під хедером --- */
+    '.top-scroll-progress{position:absolute;left:0;right:0;bottom:-1px;height:2.5px;background:linear-gradient(90deg,#ea5640,#ff9a62,#f5b82e);transform-origin:left;transform:scaleX(0);pointer-events:none;z-index:100}',
+
+    /* --- Інтерактивний заголовок на головній (Hero H1) --- */
+    '.hero-interactive-title{cursor:default;user-select:none}',
+    '.hero-word-wrap{display:inline-block;white-space:nowrap}',
+    '.hero-char{display:inline-block;transition:transform .38s cubic-bezier(.22,1,.36,1),color .3s ease,text-shadow .3s ease}',
+    '.hero-char:hover,.hero-char.is-bounced{transform:translateY(-7px) scale(1.14) rotate(-3deg);color:var(--primary);text-shadow:0 10px 20px rgba(234,86,64,.25)}',
+
+    /* --- Капсульна менюшка (Floating Capsule + Magnetic Sliding Pill) --- */
     'header{background:rgba(255,252,248,.90)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;border-bottom:1px solid rgba(18,29,44,.07)!important;box-shadow:0 6px 28px rgba(18,29,44,.05)!important;transition:background .4s ease,box-shadow .4s ease!important}',
     'header.fx-scrolled{background:rgba(255,255,255,.96)!important;box-shadow:0 10px 34px rgba(18,29,44,.09)!important}',
     'header .nav-wrapper{height:78px!important;display:flex!important;align-items:center!important;justify-content:space-between!important}',
@@ -1182,7 +1239,7 @@
     'header .btn-header-vol{border-radius:999px!important;padding:11px 24px!important;font-size:13.5px!important;font-weight:800!important;background:linear-gradient(135deg,#ff6b52 0%,#ea5640 100%)!important;box-shadow:0 10px 22px rgba(234,86,64,.28)!important;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease!important}',
     'header .btn-header-vol:hover{transform:translateY(-2px) scale(1.025)!important;box-shadow:0 14px 28px rgba(234,86,64,.36)!important}',
 
-    /* --- 3D-медальйони для рівнів волонтера (Новачок, Активіст, Герой, Легенда) --- */
+    /* --- 3D-медальйони для рівнів волонтера --- */
     '.level-card{position:relative;overflow:hidden;border-radius:24px!important;transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease!important}',
     '.level-card::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);transform:translateX(-100%);transition:transform .85s cubic-bezier(.22,1,.36,1);pointer-events:none}',
     '.level-card:hover::after{transform:translateX(100%)}',
@@ -1207,18 +1264,38 @@
     '.event-card.is-highlighted{transform:translateY(-8px) scale(1.02)!important;border-color:var(--primary)!important;box-shadow:0 20px 38px rgba(234,86,64,.22)!important}',
     '.event-card.is-dimmed{opacity:.52;transform:scale(.98)}',
 
-    /* --- Плавний політ 3D-ракети та орбіта зірок --- */
+    /* --- 3D-РАКЕТА БЕЗ КВАДРАТНОЇ РАМКИ ТА ІЗ СПРАВЖНІМ ЗЛЬОТОМ ВГОРУ --- */
     '.cta-banner--rocket{position:relative;overflow:visible!important}',
-    '.rocket-stage{position:relative;perspective:1000px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;flex-shrink:0;z-index:10}',
-    '.rocket-stage::before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.45) 0%,rgba(255,214,102,.20) 45%,transparent 72%);animation:fxRocketAura 3.2s ease-in-out infinite;pointer-events:none}',
-    '.rocket-orbit-ring{position:absolute;width:224px;height:224px;border-radius:50%;border:2px dashed rgba(255,255,255,.35);animation:fxSpinSlow 18s linear infinite;pointer-events:none}',
+    '.rocket-stage{position:relative;perspective:1000px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;flex-shrink:0;z-index:10;background:transparent!important;border:none!important;box-shadow:none!important}',
+    '.rocket-stage::before{content:"";position:absolute;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35) 0%,rgba(255,214,102,.18) 45%,transparent 72%);animation:fxRocketAura 3.2s ease-in-out infinite;pointer-events:none}',
+    '.rocket-orbit-ring{position:absolute;width:236px;height:236px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.32);animation:fxSpinSlow 20s linear infinite;pointer-events:none}',
     '.rocket-star-p{position:absolute;color:#fef08a;font-size:14px;pointer-events:none;animation:fxTwinkleStar 2.2s ease-in-out infinite alternate}',
-    '.rocket-exhaust{position:absolute;bottom:-18px;width:54px;height:66px;border-radius:50%;background:radial-gradient(circle at top,#ffffff 0%,#fde047 38%,#fb923c 68%,rgba(234,86,64,0) 80%);filter:blur(5px);opacity:.95;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .45s ease;animation:fxExhaust .32s ease-in-out infinite alternate;pointer-events:none}',
-    '.cta-rocket-img{position:relative;z-index:3;width:194px!important;height:194px!important;margin:-24px 0!important;border-radius:28px!important;object-fit:cover!important;opacity:1!important;will-change:transform,opacity;transform-style:preserve-3d;box-shadow:0 24px 44px rgba(18,29,44,.36);border:3px solid rgba(255,255,255,.5);animation:fxRocketFlyIdle 3.8s ease-in-out infinite;transition:transform .42s cubic-bezier(.22,1,.36,1),box-shadow .42s ease}',
-    '.rocket-stage:hover .cta-rocket-img{box-shadow:0 28px 48px rgba(18,29,44,.45)}',
-    '.rocket-stage.is-launching .cta-rocket-img{animation:fxRocketFullFlight 1.65s cubic-bezier(.22,1,.36,1) forwards!important}',
-    '.rocket-stage.is-launching .rocket-exhaust{transform:scale(1.85) translateY(16px);opacity:1}',
-    '.rocket-hint{position:absolute;bottom:-28px;z-index:4;font-size:11.5px;font-weight:800;color:#fff;background:rgba(18,29,44,.72);padding:4px 12px;border-radius:999px;backdrop-filter:blur(6px);pointer-events:none;animation:fxPulseHint 2.2s ease-in-out infinite}',
+    '.rocket-exhaust{position:absolute;bottom:-14px;width:58px;height:74px;border-radius:50%;background:radial-gradient(circle at top,#ffffff 0%,#fde047 38%,#fb923c 68%,rgba(234,86,64,0) 80%);filter:blur(6px);opacity:.95;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .45s ease;animation:fxExhaust .28s ease-in-out infinite alternate;pointer-events:none}',
+    /* Повністю прибираємо квадрат, бордери, фони і тіні контейнера навколо самої ракети */
+    '.cta-rocket-img{position:relative;z-index:3;width:216px!important;height:216px!important;margin:-28px 0!important;border:none!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;object-fit:contain!important;opacity:1!important;mix-blend-mode:lighten;filter:drop-shadow(0 20px 26px rgba(18,29,44,.28));will-change:transform,opacity;transform-style:preserve-3d;animation:fxRocketFlyIdle 3.8s ease-in-out infinite;transition:transform .42s cubic-bezier(.22,1,.36,1),filter .42s ease}',
+    '.rocket-stage:hover .cta-rocket-img{filter:drop-shadow(0 26px 34px rgba(18,29,44,.38))}',
+    '.rocket-stage.is-launching .cta-rocket-img{animation:fxRocketVerticalTakeoff 1.85s cubic-bezier(.32,.02,.2,1) forwards!important}',
+    '.rocket-stage.is-launching .rocket-exhaust{animation:fxExhaustTakeoff 1.85s ease-out forwards!important}',
+    '.rocket-hint{position:absolute;bottom:-26px;z-index:4;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.02em;color:#fff;background:rgba(18,29,44,.65);border:1px solid rgba(255,255,255,.18);padding:5px 14px;border-radius:999px;backdrop-filter:blur(8px);pointer-events:none;animation:fxPulseHint 2.2s ease-in-out infinite}',
+
+    /* --- ПРЕМІУМ-ФУТЕР: НОВА БАГАТОШАРОВА ХВИЛЯ + СТИЛЬНІ ШРИФТИ ТА БЕЗ СМАЙЛИКІВ --- */
+    'footer{position:relative!important;margin-top:84px!important;padding:54px 0 42px!important;background:linear-gradient(180deg,#16233b 0%,#0f1829 100%)!important;color:#e2e8f0!important;border-top:none!important;overflow:visible!important}',
+    'footer::before,footer::after{display:none!important}',
+    '.footer-luxury-wave{position:absolute;left:0;right:0;top:-68px;height:70px;width:100%;overflow:hidden;line-height:0;pointer-events:none;z-index:2}',
+    '.footer-luxury-wave svg{position:relative;display:block;width:calc(100% + 1.3px);height:70px}',
+    '.footer-inner{position:relative;z-index:3;display:flex;flex-direction:column;gap:26px!important}',
+    'footer .brand-logo{background:rgba(255,255,255,.97)!important;padding:8px 18px!important;border-radius:16px!important;box-shadow:0 10px 26px rgba(0,0,0,.22)!important;align-self:flex-start}',
+    'footer .footer-links{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px 14px!important;font-family:var(--font-body)!important;font-size:13.5px!important;font-weight:600!important;letter-spacing:.01em!important}',
+    'footer .footer-links a{display:inline-flex!important;align-items:center!important;gap:7px!important;color:#cbd5e1!important;text-decoration:none!important;padding:7px 14px!important;border-radius:999px!important;background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.08)!important;transition:all .3s cubic-bezier(.22,1,.36,1)!important;cursor:pointer!important}',
+    'footer .footer-links a:hover{color:#ffffff!important;background:rgba(234,86,64,.18)!important;border-color:rgba(234,86,64,.45)!important;transform:translateY(-2px)!important;box-shadow:0 6px 16px rgba(234,86,64,.20)!important}',
+    'footer .f-svg{width:15px;height:15px;flex-shrink:0;opacity:.9;transition:transform .3s ease}',
+    'footer .footer-links a:hover .f-svg{transform:scale(1.15);opacity:1}',
+    'footer .heart-btn{display:inline-flex!important;align-items:center!important;gap:8px!important;align-self:flex-start!important;padding:9px 18px!important;border-radius:999px!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important;font-weight:800!important;font-size:14px!important;letter-spacing:.02em!important;backdrop-filter:blur(8px)!important;transition:all .3s cubic-bezier(.22,1,.36,1)!important}',
+    'footer .heart-btn:hover{background:rgba(234,86,64,.25)!important;border-color:rgba(234,86,64,.6)!important;transform:translateY(-2px)!important}',
+    'footer .f-svg--rocket{color:#ff8c60}',
+    'footer .footer-inner > p{margin:0!important;padding-top:18px!important;border-top:1px solid rgba(255,255,255,.08)!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;font-size:13px!important;font-weight:500!important;letter-spacing:.03em!important;color:#94a3b8!important}',
+    'footer .footer-hearts{display:inline-flex;align-items:center}',
+    'footer .f-svg--heart{width:15px;height:15px}',
 
     /* --- Додаткові плавні мікро-анімації --- */
     '.cat-tile{transition:transform .42s cubic-bezier(.22,1,.36,1),box-shadow .42s ease!important}',
@@ -1229,8 +1306,10 @@
     '@keyframes fx3dCal{0%,100%{transform:translate3d(0,0,0) rotateZ(0deg)}50%{transform:translate3d(0,-10px,0) rotateZ(1.4deg)}}',
     '@keyframes fxFloat3dBadge{0%,100%{transform:translate3d(0,0,0) rotateZ(0deg)}50%{transform:translate3d(0,-8px,0) rotateZ(1.8deg)}}',
     '@keyframes fxActiveCardGlow{0%,100%{box-shadow:0 16px 36px rgba(234,86,64,.14)}50%{box-shadow:0 22px 46px rgba(234,86,64,.26)}}',
-    '@keyframes fxRocketFlyIdle{0%,100%{transform:translate3d(0,0,0) rotate(-1.2deg)}50%{transform:translate3d(0,-13px,0) rotate(1.8deg)}}',
-    '@keyframes fxRocketFullFlight{0%{transform:translate3d(0,0,0) rotate(0deg) scale(1);opacity:1}14%{transform:translate3d(0,16px,0) rotate(-3deg) scale(.94);opacity:1}48%{transform:translate3d(170px,-460px,0) rotate(22deg) scale(.78);opacity:0}53%{transform:translate3d(-120px,230px,0) rotate(14deg) scale(.68);opacity:0}84%{transform:translate3d(6px,-10px,0) rotate(-2deg) scale(1.03);opacity:1}100%{transform:translate3d(0,0,0) rotate(0deg) scale(1);opacity:1}}',
+    '@keyframes fxRocketFlyIdle{0%,100%{transform:translate3d(0,0,0) rotate(-1.5deg)}50%{transform:translate3d(0,-14px,0) rotate(1.5deg)}}',
+    /* Реалістичний вертикальний зліт ракети: присідання перед стартом -> стрімкий політ вгору -> повернення знизу */
+    '@keyframes fxRocketVerticalTakeoff{0%{transform:translate3d(0,0,0) scale(1);opacity:1}14%{transform:translate3d(0,22px,0) scale(.92,1.06);opacity:1}50%{transform:translate3d(120px,-620px,0) rotate(18deg) scale(.82);opacity:0}54%{transform:translate3d(-70px,220px,0) rotate(10deg) scale(.75);opacity:0}86%{transform:translate3d(0,-10px,0) rotate(-2deg) scale(1.03);opacity:1}100%{transform:translate3d(0,0,0) rotate(0deg) scale(1);opacity:1}}',
+    '@keyframes fxExhaustTakeoff{0%{transform:scale(1);opacity:.9}14%{transform:scale(2.1,2.6) translateY(18px);opacity:1}50%{transform:translate(120px,-520px) scale(1.6,3.2);opacity:0}54%{opacity:0}100%{transform:scale(1);opacity:.95}}',
     '@keyframes fxRocketAura{0%,100%{transform:scale(.95);opacity:.7}50%{transform:scale(1.18);opacity:1}}',
     '@keyframes fxSpinSlow{to{transform:rotate(360deg)}}',
     '@keyframes fxTwinkleStar{from{transform:scale(.7) rotate(0deg);opacity:.4}to{transform:scale(1.3) rotate(22deg);opacity:1}}',
@@ -1241,6 +1320,20 @@
     'html.calm .float-3d-asset,html.calm .cal-photo-3d,html.calm .cta-rocket-img,html.calm .rocket-stage::before,html.calm .rocket-exhaust,html.calm .rocket-orbit-ring,html.calm .lvl-3d-badge{animation:none!important}'
   ].join('\n');
   doc.head.appendChild(st5);
+
+  /* --- Вставка багатошарової хвилі у футер --- */
+  var footerEl = $('footer');
+  if (footerEl && !$('.footer-luxury-wave', footerEl)) {
+    var waveWrap = el('div', 'footer-luxury-wave',
+      '<svg viewBox="0 0 1440 90" preserveAspectRatio="none">' +
+      '<path d="M0,42 C320,96 680,-12 1080,46 C1260,72 1380,58 1440,42 L1440,90 L0,90 Z" fill="rgba(234,86,64,0.16)"/>' +
+      '<path d="M0,56 C380,8 760,92 1140,34 C1290,12 1385,28 1440,48 L1440,90 L0,90 Z" fill="rgba(90,130,200,0.22)"/>' +
+      '<path d="M0,48 C360,94 740,4 1120,52 C1280,72 1380,62 1440,46 L1440,90 L0,90 Z" fill="#16233b"/>' +
+      '</svg>'
+    );
+    waveWrap.setAttribute('aria-hidden', 'true');
+    footerEl.insertBefore(waveWrap, footerEl.firstChild);
+  }
 
   /* --- Ініціалізація меню з магнітним бігунком та іконками --- */
   var mainNav = doc.getElementById('main-nav');
@@ -1326,7 +1419,7 @@
     if (!target) return;
     var raf = 0;
     box.addEventListener('mousemove', function (e) {
-      if (calm) return;
+      if (calm || box.classList.contains('is-launching')) return;
       var r = box.getBoundingClientRect();
       var x = (e.clientX - r.left) / r.width - 0.5;
       var y = (e.clientY - r.top) / r.height - 0.5;
@@ -1344,9 +1437,15 @@
   attach3DTilt('calendar-3d-box', '.float-3d-asset, .cal-photo-3d', 14);
   attach3DTilt('rocket-3d-stage', '.cta-rocket-img', 16);
 
-  /* --- Інтерактивний запуск 3D-ракети + орбіта зірок --- */
+  /* --- Інтерактивний вертикальний зліт 3D-ракети + орбіта зірок --- */
   var rocketStage = doc.getElementById('rocket-3d-stage');
   if (rocketStage) {
+    /* Прибираємо смайлик у підказці під ракетою та ставимо векторну стрілку */
+    var rHint = $('.rocket-hint', rocketStage);
+    if (rHint) {
+      rHint.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span>Клікни для запуску</span>';
+    }
+
     if (!$('.rocket-orbit-ring', rocketStage)) {
       rocketStage.insertBefore(el('div', 'rocket-orbit-ring'), rocketStage.firstChild);
       [
@@ -1367,14 +1466,15 @@
       queueRocket();
       var rect = rocketStage.getBoundingClientRect();
       var cx = rect.left + rect.width / 2;
-      var cy = rect.top + rect.height * 0.75;
-      for (var i = 0; i < 18; i++) {
-        var ang = Math.PI * 0.1 + Math.random() * Math.PI * 0.8;
-        var dist = rnd(55, 135);
-        spark(cx, cy, Math.cos(ang) * dist * (Math.random() > 0.5 ? 1 : -1), Math.sin(ang) * dist, 900);
+      var cy = rect.top + rect.height * 0.78;
+      /* Потужний викид іскор зі стартового майданчика при зльоті */
+      for (var i = 0; i < 22; i++) {
+        var ang = Math.PI * 0.08 + Math.random() * Math.PI * 0.84;
+        var dist = rnd(60, 155);
+        spark(cx, cy, Math.cos(ang) * dist * (Math.random() > 0.5 ? 1 : -1), Math.sin(ang) * dist, 950);
       }
       launchRocket(e.clientX, e.clientY);
-      setTimeout(function () { rocketStage.classList.remove('is-launching'); }, 1650);
+      setTimeout(function () { rocketStage.classList.remove('is-launching'); }, 1850);
     });
   }
 
