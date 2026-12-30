@@ -235,3 +235,73 @@ html.lite .hero-btns .btn-coral { animation: none !important; }
 html.lite .m3d__idle, html.lite .stack3d__spin, html.lite .globe3d__sat { animation: none !important; }
 html.lite header nav a { filter: none !important; }
 html.lite .home-section { content-visibility: auto; contain-intrinsic-size: auto 560px; }
+/* ==========================================================================
+   8. ФІКС ВІДСТУПІВ У БЛОЦІ «НАШ ВПЛИВ» ТА ПЛАВАЮЧИХ КНОПОК
+   ========================================================================== */
+
+/* 1. Балансуємо колонки в секції «Наш вплив» (.impact) */
+.impact {
+  padding: 44px 56px !important;
+  gap: 64px !important;
+}
+
+.impact__summary {
+  flex: 0 0 360px !important;
+  padding-left: 12px;
+}
+
+.impact__number {
+  font-size: 56px !important; /* замість 76px, щоб число не розпирало ліву колонку */
+  line-height: 1.1 !important;
+  white-space: nowrap;
+}
+
+.impact__bars {
+  max-width: 680px;
+}
+
+/* 2. Робимо плаваючі кнопки компактнішими, щоб не перекривали фільтри й заголовки */
+.deed-btn,
+.fab {
+  width: 48px !important;
+  height: 48px !important;
+  right: 20px !important;
+  font-size: 20px !important;
+}
+
+.fab {
+  bottom: 20px !important;
+}
+
+.deed-btn {
+  bottom: 78px !important;
+}
+
+.to-top {
+  left: 20px !important;
+  bottom: 20px !important;
+  width: 42px !important;
+  height: 42px !important;
+}
+
+.to-top svg {
+  width: 38px !important;
+  height: 38px !important;
+}
+
+/* Адаптив для менших екранів */
+@media (max-width: 1100px) {
+  .impact {
+    padding: 32px 28px !important;
+    gap: 28px !important;
+  }
+
+  .impact__summary {
+    flex: none !important;
+    padding-left: 0;
+  }
+
+  .impact__number {
+    font-size: 46px !important;
+  }
+}
