@@ -1,8 +1,8 @@
 /* ==========================================================================
-   VOLOMAP — index.js (CLEAN 3D, EDITORIAL TEAM CARDS & GLASS EDITION)
-   Повний функціонал сайту + перероблений розділ «Про нас» у стилі
-   кольорових editorial-карток команди з 3D-елементами, чисте меню
-   без жовтого підсвічування, 3D-фон та діагональний політ ракети.
+   VOLOMAP — index.js (EXACT EDITORIAL TEAM POP-OUT CARDS & ROCKET TRAJECTORY)
+   Повний функціонал сайту + точний дизайн карток команди (портрет виступає
+   над кольоровою плашкою, однорідний низ із білою лінією) + виправлений
+   напрямок польоту 3D-ракети (вліво-вгору по осі носа).
    ========================================================================== */
 (function () {
   'use strict';
@@ -1035,14 +1035,14 @@
   }
 
   /* ======================================================================
-     13. РАКЕТА В ФУТЕРІ, СТОРІНКА ІНІЦІАТИВИ
+     13. РАКЕТА В ФУТЕРІ (ПОЛІТ ВЛІВО-ВГОРУ), СТОРІНКА ІНІЦІАТИВИ
      ====================================================================== */
   var st4 = el('style');
   st4.textContent = [
     '.rocket-fly,.float-emoji{position:fixed;z-index:6000;font-style:normal;pointer-events:none;line-height:1;will-change:transform,opacity}',
     '.rocket-fly{font-size:30px}',
     '.hb-ico{display:inline-flex;align-items:center;font-style:normal;transition:transform .35s cubic-bezier(.22,1,.36,1)}',
-    '.heart-btn:hover .hb-ico{transform:translate(2px,-3px) rotate(-8deg) scale(1.2)}',
+    '.heart-btn:hover .hb-ico{transform:translate(-2px,-3px) rotate(-12deg) scale(1.2)}',
     '.deadline-chip{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:6px 14px;border-radius:999px;background:rgba(234,86,64,.10);color:var(--primary);font-size:12px;font-weight:800}',
     '.deadline-chip[hidden]{display:none}',
     '.deadline-chip.warn{background:rgba(234,86,64,.18);color:#b91c1c}',
@@ -1064,11 +1064,12 @@
     r.style.left = x + 'px';
     r.style.top = y + 'px';
     doc.body.appendChild(r);
+    /* Політ у правильний бік — вліво-вгору (-45vw, -65vh) з поворотом носа вліво-вгору (-72deg) */
     r.animate([
-      { transform: 'translate3d(-50%,-50%,0) rotate(0deg) scale(1)', opacity: 1 },
-      { transform: 'translate3d(calc(-50% + 45vw),calc(-50% - 65vh),0) rotate(12deg) scale(1.6)', opacity: 0 }
+      { transform: 'translate3d(-50%,-50%,0) rotate(-72deg) scale(1)', opacity: 1 },
+      { transform: 'translate3d(calc(-50% - 45vw),calc(-50% - 65vh),0) rotate(-84deg) scale(1.6)', opacity: 0 }
     ], { duration: 1350, easing: 'cubic-bezier(.22,1,.36,1)' }).onfinish = function () { r.remove(); };
-    for (var k = 0; k < 7; k++) setTimeout(function () { spark(x + rnd(-10, 40), y - rnd(20, 240), rnd(-15, 25), 35, 700); }, k * 105);
+    for (var k = 0; k < 7; k++) setTimeout(function () { spark(x + rnd(-25, 25), y - rnd(15, 220), rnd(-25, 25), 35, 700); }, k * 105);
   }
 
   var dDate = doc.getElementById('d-side-date'), dTitle = doc.getElementById('d-title');
@@ -1157,7 +1158,7 @@
   }
 
   /* ======================================================================
-     14. ЛАКОНІЧНИЙ 3D-ДИЗАЙН + РЕДИЗАЙН «ПРО НАС» (EDITORIAL TEAM CARDS)
+     14. ЛАКОНІЧНИЙ 3D-ДИЗАЙН + ТОЧНИЙ РЕДИЗАЙН «ПРО НАС» + ПОЛІТ РАКЕТИ
      ====================================================================== */
   var st5 = el('style');
   st5.textContent = [
@@ -1188,9 +1189,9 @@
     'header .btn-header-vol:hover{transform:translateY(-2px)!important;box-shadow:0 12px 26px rgba(234,86,64,.34)!important}',
 
     /* ====================================================================
-       НОВИЙ ДИЗАЙН РОЗДІЛУ «ПРО НАС» (#screen-about) У СТИЛІ РЕФЕРЕНСУ:
-       Кольорові 3D-плашки, editorial Ч/Б фото з проявкою кольору на hover,
-       декоративні білі 3D-фігури на фоні, нижня плашка з лінією та соцмережами
+       ТОЧНИЙ ДИЗАЙН «ПРО НАС» (#screen-about) У СТИЛІ РЕФЕРЕНСУ:
+       Кольорова плашка починається нижче (top: 42px), верх фото виступає
+       над плашкою, однорідний кольоровий низ без темної смуги, біла лінія
        ==================================================================== */
     '#screen-about .about-email-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:#fff;border:1px solid rgba(18,29,44,.08);box-shadow:0 6px 18px rgba(18,29,44,.04);font-size:13.5px;font-weight:700;color:var(--dark);margin-top:6px;transition:transform .3s ease,border-color .3s ease}',
     '#screen-about .about-email-pill:hover{transform:translateY(-2px);border-color:rgba(234,86,64,.35)}',
@@ -1200,31 +1201,34 @@
     '#screen-about .values-cards-row > div:last-child b{color:#ff8a75!important;font-size:28px!important}',
     '#screen-about .values-cards-row > div:last-child span,#screen-about .values-cards-row > div:last-child small{color:rgba(255,255,255,.78)!important}',
 
-    /* --- Картки команди в трендовому editorial-стилі з 3D-декором --- */
-    '#screen-about .team-member-card{position:relative!important;padding:0!important;border-radius:22px!important;overflow:hidden!important;border:none!important;box-shadow:0 16px 36px rgba(18,29,44,.12)!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;min-height:310px!important;transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease!important}',
-    '#screen-about .team-member-card:hover{box-shadow:0 24px 48px rgba(234,86,64,.22)!important}',
-    /* Чергуємо преміальні фірмові градієнти (Coral та Deep Navy) */
-    '#screen-about .team-member-card.tm-theme--coral{background:linear-gradient(155deg,#ff765c 0%,#ea5640 58%,#c93b26 100%)!important}',
-    '#screen-about .team-member-card.tm-theme--navy{background:linear-gradient(155deg,#294066 0%,#1b2a47 58%,#101a2e 100%)!important}',
+    /* --- Картка команди: прозорий верх + кольорова плашка знизу, щоб фото виступало зверху як на макеті --- */
+    '#screen-about .team-member-card{position:relative!important;padding:0!important;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:18px!important;overflow:visible!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;min-height:335px!important;transition:transform .42s cubic-bezier(.22,1,.36,1)!important}',
+    '#screen-about .team-member-card::before{display:none!important}',
 
-    /* Декоративні векторні 3D-елементи позаду людини (як на референсі) */
-    '.tm-doodle-layer{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}',
-    '.tm-doodle-layer svg{width:100%;height:100%;opacity:.92;transition:transform .6s cubic-bezier(.22,1,.36,1)}',
-    '#screen-about .team-member-card:hover .tm-doodle-layer svg{transform:scale(1.08) rotate(3deg)}',
+    /* Сама кольорова плашка (починається на 44px нижче верхнього краю картки!) */
+    '.tm-color-plate{position:absolute;left:0;right:0;top:44px;bottom:0;border-radius:16px;z-index:1;overflow:hidden;box-shadow:0 16px 32px rgba(18,29,44,.12);transition:box-shadow .4s ease,transform .4s ease}',
+    '#screen-about .team-member-card:hover .tm-color-plate{box-shadow:0 22px 42px rgba(234,86,64,.22)}',
+    '#screen-about .team-member-card.tm-theme--coral .tm-color-plate{background:linear-gradient(160deg,#ff765c 0%,#ea5640 62%,#df442d 100%)}',
+    '#screen-about .team-member-card.tm-theme--navy .tm-color-plate{background:linear-gradient(160deg,#2d456e 0%,#1b2a47 62%,#142038 100%)}',
 
-    /* Контейнер фото: виходить із кольорового фону, editorial B&W -> Color on hover */
-    '.tm-photo-stage{position:relative;z-index:2;width:100%;height:225px;display:flex;align-items:flex-end;justify-content:center;padding:14px 14px 0;overflow:hidden}',
-    '#screen-about .team-member-card img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center top!important;border-radius:16px 16px 0 0!important;filter:grayscale(100%) contrast(1.08)!important;box-shadow:0 -8px 24px rgba(0,0,0,.18)!important;transition:transform .5s cubic-bezier(.22,1,.36,1),filter .45s ease!important}',
-    '#screen-about .team-member-card:hover img{filter:grayscale(0%) contrast(1.03)!important;transform:translateY(-5px) scale(1.03)!important}',
+    /* Декоративні білі 3D-фігури всередині плашки позаду фото */
+    '.tm-doodle-layer{position:absolute;inset:0;pointer-events:none;z-index:1}',
+    '.tm-doodle-layer svg{width:100%;height:100%;opacity:.95;transition:transform .6s cubic-bezier(.22,1,.36,1)}',
+    '#screen-about .team-member-card:hover .tm-doodle-layer svg{transform:scale(1.07) rotate(3deg)}',
 
-    /* Нижня панель із тонкою білою розділювальною лінією, ім’ям, роллю та іконками соцмереж */
-    '.tm-editorial-footer{position:relative;z-index:3;padding:14px 18px 16px;border-top:1px solid rgba(255,255,255,.32);background:linear-gradient(180deg,rgba(15,23,42,.12) 0%,rgba(15,23,42,.34) 100%);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}',
-    '.tm-editorial-info b,.tm-editorial-info h4,.tm-editorial-info .tm-name{display:block;margin:0 0 2px!important;font-size:16px!important;font-weight:800!important;color:#ffffff!important;letter-spacing:-.01em!important;line-height:1.2!important}',
-    '.tm-editorial-info span,.tm-editorial-info p,.tm-editorial-info .tm-role{display:block;margin:0!important;font-size:12.5px!important;font-weight:500!important;color:rgba(255,255,255,.84)!important}',
+    /* Фото учасника: виступає над верхнім краєм кольорової плашки, Ч/Б -> Колір на hover */
+    '.tm-photo-stage{position:relative;z-index:2;width:82%;height:242px;margin:0 auto;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}',
+    '#screen-about .team-member-card img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center top!important;border-radius:18px 18px 0 0!important;border:none!important;box-shadow:none!important;background:transparent!important;filter:grayscale(100%) contrast(1.08)!important;-webkit-mask-image:linear-gradient(to bottom,#000 84%,transparent 100%);mask-image:linear-gradient(to bottom,#000 84%,transparent 100%);transition:transform .48s cubic-bezier(.22,1,.36,1),filter .42s ease!important}',
+    '#screen-about .team-member-card:hover img{filter:grayscale(0%) contrast(1.03)!important;transform:translateY(-6px) scale(1.03)!important}',
+
+    /* Нижня панель із тонкою білою розділювальною лінією, без чорного фону — чисто на кольорі плашки */
+    '.tm-editorial-footer{position:relative;z-index:3;margin:0 16px;padding:13px 2px 16px;border-top:1px solid rgba(255,255,255,.55);background:transparent!important;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}',
+    '.tm-editorial-info .tm-name{display:block;margin:0 0 2px!important;font-size:16.5px!important;font-weight:800!important;color:#ffffff!important;letter-spacing:-.01em!important;line-height:1.2!important}',
+    '.tm-editorial-info .tm-role{display:block;margin:0!important;font-size:12.5px!important;font-weight:500!important;color:rgba(255,255,255,.88)!important}',
     '.tm-social-row{display:flex;align-items:center;gap:6px;flex-shrink:0}',
-    '.tm-soc-btn{width:24px;height:24px;border-radius:50%;background:#ffffff;color:#121d2c;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 3px 8px rgba(0,0,0,.16);transition:transform .3s cubic-bezier(.22,1,.36,1),background .25s ease,color .25s ease}',
+    '.tm-soc-btn{width:23px;height:23px;border-radius:50%;background:#ffffff;color:#121d2c;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 2px 6px rgba(0,0,0,.14);transition:transform .3s cubic-bezier(.22,1,.36,1),background .25s ease,color .25s ease}',
     '.tm-soc-btn:hover{transform:translateY(-2px) scale(1.12);background:#121d2c;color:#ffffff}',
-    '.tm-soc-btn svg{width:12px;height:12px}',
+    '.tm-soc-btn svg{width:11px;height:11px}',
 
     /* --- 3D-картки ініціативи (#screen-detail) --- */
     '#screen-detail .detail-meta-box,#screen-detail .detail-side-card,#screen-detail .side-info-row,#screen-detail [class*="side-card"],#screen-detail [class*="meta-item"]{border-radius:20px!important;background:rgba(255,255,255,.92)!important;backdrop-filter:blur(12px)!important;border:1px solid rgba(18,29,44,.07)!important;box-shadow:0 10px 26px rgba(18,29,44,.04)!important;transition:transform .38s cubic-bezier(.22,1,.36,1),box-shadow .38s ease,border-color .3s ease!important}',
@@ -1267,13 +1271,13 @@
     '.event-card.is-highlighted{transform:translateY(-6px) scale(1.015)!important;border-color:var(--primary)!important;box-shadow:0 18px 34px rgba(234,86,64,.18)!important}',
     '.event-card.is-dimmed{opacity:.52;transform:scale(.98)}',
 
-    /* --- 3D-РАКЕТА БЕЗ РАМКИ + ДІАГОНАЛЬНИЙ ПОЛІТ НАВХРЕСТ --- */
+    /* --- 3D-РАКЕТА БЕЗ РАМКИ + ПРАВИЛЬНИЙ ПОЛІТ ВЛІВО-ВГОРУ ПО ОСІ НОСА --- */
     '.cta-banner--rocket{position:relative;overflow:visible!important}',
     '.rocket-stage{position:relative;perspective:1000px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;flex-shrink:0;z-index:10;background:transparent!important;border:none!important;box-shadow:none!important}',
     '.rocket-stage::before{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28) 0%,rgba(255,155,135,.14) 48%,transparent 72%);animation:fxRocketAura 3.4s ease-in-out infinite;pointer-events:none}',
     '.rocket-orbit-ring{position:absolute;width:230px;height:230px;border-radius:50%;border:1px dashed rgba(255,255,255,.32);animation:fxSpinSlow 22s linear infinite;pointer-events:none}',
     '.rocket-star-p{position:absolute;color:rgba(255,255,255,.88);font-size:13px;pointer-events:none;animation:fxTwinkleStar 2.2s ease-in-out infinite alternate}',
-    '.rocket-exhaust{position:absolute;bottom:-12px;width:52px;height:68px;border-radius:50%;background:radial-gradient(circle at top,#ffffff 0%,#ff9a85 45%,rgba(234,86,64,0) 78%);filter:blur(6px);opacity:.9;animation:fxExhaust .28s ease-in-out infinite alternate;pointer-events:none}',
+    '.rocket-exhaust{position:absolute;bottom:14px;right:24px;width:52px;height:68px;border-radius:50%;transform:rotate(-42deg);background:radial-gradient(circle at top,#ffffff 0%,#ff9a85 45%,rgba(234,86,64,0) 78%);filter:blur(6px);opacity:.9;animation:fxExhaust .28s ease-in-out infinite alternate;pointer-events:none}',
     '.cta-rocket-img{position:relative;z-index:3;width:210px!important;height:210px!important;margin:-26px 0!important;border:none!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;object-fit:contain!important;opacity:1!important;mix-blend-mode:lighten;filter:drop-shadow(0 18px 24px rgba(18,29,44,.25));will-change:transform,opacity;transform-style:preserve-3d;animation:fxRocketFlyIdle 3.8s ease-in-out infinite;transition:transform .4s cubic-bezier(.22,1,.36,1)}',
     '.rocket-stage.is-launching .cta-rocket-img{animation:fxRocketCrossFlight 1.95s cubic-bezier(.32,.02,.2,1) forwards!important}',
     '.rocket-stage.is-launching .rocket-exhaust{animation:fxExhaustCross 1.95s ease-out forwards!important}',
@@ -1299,39 +1303,39 @@
 
     '@keyframes fx3dCal{0%,100%{transform:translate3d(0,0,0) rotateZ(0deg)}50%{transform:translate3d(0,-8px,0) rotateZ(1.2deg)}}',
     '@keyframes fxFloat3dBadge{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-6px,0)}}',
-    '@keyframes fxRocketFlyIdle{0%,100%{transform:translate3d(0,0,0) rotate(-2deg)}50%{transform:translate3d(0,-12px,0) rotate(2deg)}}',
-    '@keyframes fxRocketCrossFlight{0%{transform:translate3d(0,0,0) rotate(0deg) scale(1);opacity:1}15%{transform:translate3d(-24px,24px,0) rotate(-14deg) scale(.92);opacity:1}52%{transform:translate3d(420px,-420px,0) rotate(24deg) scale(.75);opacity:0}56%{transform:translate3d(-340px,340px,0) rotate(24deg) scale(.7);opacity:0}88%{transform:translate3d(10px,-10px,0) rotate(-3deg) scale(1.04);opacity:1}100%{transform:translate3d(0,0,0) rotate(0deg) scale(1);opacity:1}}',
-    '@keyframes fxExhaustCross{0%{transform:scale(1);opacity:.9}15%{transform:scale(2.2,2.8) translate(-18px,18px);opacity:1}52%{transform:translate(380px,-380px) scale(1.6,3.2);opacity:0}56%{opacity:0}100%{transform:scale(1);opacity:.9}}',
+    '@keyframes fxRocketFlyIdle{0%,100%{transform:translate3d(0,0,0) rotate(2deg)}50%{transform:translate3d(-4px,-11px,0) rotate(-2deg)}}',
+    /* Політ строго вліво-вгору (-460px, -460px) по осі носа ракети, повернення знизу-справа (340px, 340px) */
+    '@keyframes fxRocketCrossFlight{0%{transform:translate3d(0,0,0) rotate(0deg) scale(1);opacity:1}15%{transform:translate3d(26px,26px,0) rotate(12deg) scale(.92);opacity:1}52%{transform:translate3d(-460px,-460px,0) rotate(-16deg) scale(.75);opacity:0}56%{transform:translate3d(340px,340px,0) rotate(-16deg) scale(.7);opacity:0}88%{transform:translate3d(-10px,-10px,0) rotate(3deg) scale(1.04);opacity:1}100%{transform:translate3d(0,0,0) rotate(0deg) scale(1);opacity:1}}',
+    '@keyframes fxExhaustCross{0%{transform:rotate(-42deg) scale(1);opacity:.9}15%{transform:rotate(-42deg) scale(2.2,2.8) translate(18px,18px);opacity:1}52%{transform:translate(-420px,-420px) rotate(-42deg) scale(1.6,3.2);opacity:0}56%{opacity:0}100%{transform:rotate(-42deg) scale(1);opacity:.9}}',
     '@keyframes fxRocketAura{0%,100%{transform:scale(.95);opacity:.7}50%{transform:scale(1.15);opacity:1}}',
     '@keyframes fxSpinSlow{to{transform:rotate(360deg)}}',
     '@keyframes fxTwinkleStar{from{transform:scale(.75);opacity:.45}to{transform:scale(1.25);opacity:1}}',
-    '@keyframes fxExhaust{from{transform:scaleY(.86) scaleX(.95);opacity:.75}to{transform:scaleY(1.2) scaleX(1.08);opacity:1}}',
+    '@keyframes fxExhaust{from{transform:rotate(-42deg) scaleY(.86) scaleX(.95);opacity:.75}to{transform:rotate(-42deg) scaleY(1.2) scaleX(1.08);opacity:1}}',
 
     '@media (max-width:960px){header #main-nav{display:none!important}header #main-nav.open{display:flex!important;flex-direction:column;border-radius:20px!important}.nav-magic-pill{display:none!important}}',
     'html.calm .float-3d-asset,html.calm .cal-photo-3d,html.calm .cta-rocket-img,html.calm .rocket-stage::before,html.calm .rocket-exhaust,html.calm .rocket-orbit-ring,html.calm .lvl-3d-badge,html.calm .ico-3d-pill{animation:none!important}'
   ].join('\n');
   doc.head.appendChild(st5);
 
-  /* --- Переробка розділу «Про нас» (#screen-about) у стилі референсу --- */
+  /* --- Переробка розділу «Про нас» (#screen-about) точно за референсом --- */
   var aboutScreen = doc.getElementById('screen-about');
   if (aboutScreen) {
-    /* 1. Робимо красивий email-бейдж */
     $$('p', aboutScreen).forEach(function (p) {
       if (p.textContent.indexOf('volomapp@gmail.com') > -1 && !p.classList.contains('about-email-pill')) {
         p.classList.add('about-email-pill');
       }
     });
 
-    /* 2. Декоративні дудли для 4 учасників команди (як у референсі) */
+    /* Декоративні білі 3D-фігури у верхніх кутах кольорової плашки (як на референсі) */
     var DOODLES = [
       /* 1: Органічні 3D-краплі та дуга зліва */
-      '<svg viewBox="0 0 260 240" fill="none"><path d="M22 115c12-10 34-6 42 6s-4 28-18 32-34-4-36-18 0-10 12-20z" fill="rgba(255,255,255,0.22)"/><path d="M62 55c-8 14-6 36 6 44s30-2 36-16-6-32-20-36-14-6-22 8z" fill="rgba(255,255,255,0.18)"/><path d="M98 44c6 12 4 28-4 38" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/></svg>',
+      '<svg viewBox="0 0 260 240" fill="none"><path d="M18 96c12-10 34-6 42 6s-4 28-18 32-34-4-36-18 0-10 12-20z" fill="rgba(255,255,255,0.22)"/><path d="M58 36c-8 14-6 36 6 44s30-2 36-16-6-32-20-36-14-6-22 8z" fill="rgba(255,255,255,0.18)"/><path d="M94 26c6 12 4 28-4 38" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/></svg>',
       /* 2: Подвійне 3D-кільце / скріпка справа */
-      '<svg viewBox="0 0 260 240" fill="none"><ellipse cx="205" cy="68" rx="34" ry="14" transform="rotate(38 205 68)" stroke="rgba(255,255,255,0.85)" stroke-width="3.5"/><ellipse cx="212" cy="76" rx="28" ry="10" transform="rotate(38 212 76)" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/></svg>',
+      '<svg viewBox="0 0 260 240" fill="none"><ellipse cx="206" cy="54" rx="34" ry="14" transform="rotate(38 206 54)" stroke="rgba(255,255,255,0.88)" stroke-width="3.5"/><ellipse cx="213" cy="62" rx="28" ry="10" transform="rotate(38 213 62)" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/></svg>',
       /* 3: Білі пелюстки / листки справа */
-      '<svg viewBox="0 0 260 240" fill="none"><path d="M196 86c4-22 16-40 28-42 6 18 0 38-14 48-6 4-15 2-14-6z" fill="#ffffff"/><path d="M180 78c-6-16-4-34 4-42 10 12 12 30 6 42-3 5-8 5-10 0z" fill="rgba(255,255,255,0.45)"/><path d="M214 96c12-10 26-12 34-6-4 12-16 20-28 20-5 0-9-9-6-14z" fill="rgba(255,255,255,0.35)"/></svg>',
-      /* 4: 3D-іскра та геометрична дуга */
-      '<svg viewBox="0 0 260 240" fill="none"><path d="M44 48C44 64 56 76 72 76C56 76 44 88 44 104C44 88 32 76 16 76C32 76 44 64 44 48Z" fill="#ffffff"/><circle cx="215" cy="54" r="18" stroke="rgba(255,255,255,0.55)" stroke-width="4"/></svg>'
+      '<svg viewBox="0 0 260 240" fill="none"><path d="M198 68c4-22 16-40 28-42 6 18 0 38-14 48-6 4-15 2-14-6z" fill="#ffffff"/><path d="M182 60c-6-16-4-34 4-42 10 12 12 30 6 42-3 5-8 5-10 0z" fill="rgba(255,255,255,0.45)"/><path d="M216 78c12-10 26-12 34-6-4 12-16 20-28 20-5 0-9-9-6-14z" fill="rgba(255,255,255,0.35)"/></svg>',
+      /* 4: 3D-іскра зліва */
+      '<svg viewBox="0 0 260 240" fill="none"><path d="M42 32C42 48 54 60 70 60C54 60 42 72 42 88C42 72 30 60 14 60C30 60 42 48 42 32Z" fill="#ffffff"/><circle cx="216" cy="40" r="16" stroke="rgba(255,255,255,0.55)" stroke-width="3.5"/></svg>'
     ];
 
     var SOC_SVGS = [
@@ -1344,13 +1348,11 @@
       if (card.dataset.editorialReady === '1') return;
       card.dataset.editorialReady = '1';
 
-      /* Чергуємо кольори плашок: Coral, Navy, Navy, Coral (шаховий порядок для 2x2) */
       var isCoral = (idx === 0 || idx === 3);
       card.classList.add(isCoral ? 'tm-theme--coral' : 'tm-theme--navy');
 
       var img = $('img', card);
       var nameEl = $('b, h3, h4, .member-name', card);
-      var roleEl = $('span, p, .member-role', card);
       var nameTxt = nameEl ? nameEl.textContent.trim() : '';
       var roleTxt = '';
       $$('span, p, small, div', card).forEach(function (node) {
@@ -1362,16 +1364,18 @@
 
       card.innerHTML = '';
 
-      /* 1. Шар декоративних білих 3D-фігур */
-      var doodleLayer = el('div', 'tm-doodle-layer', DOODLES[idx % DOODLES.length]);
-      card.appendChild(doodleLayer);
+      /* 1. Кольорова плашка, яка починається нижче (top: 44px), щоб голова/верх фото виступали над нею */
+      var colorPlate = el('div', 'tm-color-plate',
+        '<div class="tm-doodle-layer">' + DOODLES[idx % DOODLES.length] + '</div>'
+      );
+      card.appendChild(colorPlate);
 
-      /* 2. Сцена для фото */
+      /* 2. Портрет учасника поверх плашки */
       var photoStage = el('div', 'tm-photo-stage');
       if (img) photoStage.appendChild(img);
       card.appendChild(photoStage);
 
-      /* 3. Нижня editorial-панель із лінією, ім'ям, роллю та 3 круглими іконками соцмереж */
+      /* 3. Нижня editorial-панель із тонкою білою лінією зверху, без темного фону */
       var socHtml = SOC_SVGS.map(function (svg) {
         return '<a href="#contact" class="tm-soc-btn" aria-label="Звʼязатися" onclick="if(typeof navigateTo===\'function\'){navigateTo(\'screen-contact\');return false;}">' + svg + '</a>';
       }).join('');
@@ -1578,12 +1582,12 @@
   attach3DTilt('calendar-3d-box', '.float-3d-asset, .cal-photo-3d', 14);
   attach3DTilt('rocket-3d-stage', '.cta-rocket-img', 16);
 
-  /* --- Діагональний політ 3D-ракети ("навхрест") --- */
+  /* --- Політ 3D-ракети по осі носа (вліво-вгору) --- */
   var rocketStage = doc.getElementById('rocket-3d-stage');
   if (rocketStage) {
     var rHint = $('.rocket-hint', rocketStage);
     if (rHint) {
-      rHint.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M7 7h10v10"/></svg><span>Клікни для запуску</span>';
+      rHint.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17L7 7M17 7H7v10"/></svg><span>Клікни для запуску</span>';
     }
 
     if (!$('.rocket-orbit-ring', rocketStage)) {
@@ -1604,12 +1608,12 @@
       rocketStage.classList.add('is-launching');
       queueRocket();
       var rect = rocketStage.getBoundingClientRect();
-      var cx = rect.left + rect.width / 2;
-      var cy = rect.top + rect.height * 0.78;
+      var cx = rect.left + rect.width * 0.72;
+      var cy = rect.top + rect.height * 0.75;
       for (var i = 0; i < 18; i++) {
-        var ang = Math.PI * 0.1 + Math.random() * Math.PI * 0.85;
+        var ang = Math.PI * 0.05 + Math.random() * Math.PI * 0.5;
         var dist = rnd(60, 150);
-        spark(cx, cy, Math.cos(ang) * dist * (Math.random() > 0.5 ? 1 : -1), Math.sin(ang) * dist, 900);
+        spark(cx, cy, Math.cos(ang) * dist, Math.sin(ang) * dist, 900);
       }
       launchRocket(e.clientX, e.clientY);
       setTimeout(function () { rocketStage.classList.remove('is-launching'); }, 1950);
