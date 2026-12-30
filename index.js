@@ -1,9 +1,7 @@
 /* ==========================================================================
-   VOLOMAP — index.js (CLEAN HERO TEXT, EXACT EDITORIAL TEAM DESIGN & NEW FX)
-   - Прибрано жовте виділення у підзаголовку на головній
-   - Вкладка «Про нас» перероблена 1-в-1 під макет команди (виступаючий портрет,
-     білі графічні акценти, біла лінія знизу, круглі соцмережі, стрілки навігації)
-   - Додані нові інтерактивні фішки в єдиному стилі Coral & Navy
+   VOLOMAP — index.js (LIGHT BACKGROUND RESTORED + TRANSPARENT PNG TEAM CARDS)
+   - Повернуто світлий теплий фон сайту за замовчуванням (без авто-темніння після 20:00)
+   - Картки команди налаштовані під вирізані портрети (PNG без фону), як на макеті
    ========================================================================== */
 (function () {
   'use strict';
@@ -901,7 +899,7 @@
   }, 18000);
 
   /* ======================================================================
-     12. ВІТАЛЬНА АНІМАЦІЯ + ЛАКОНІЧНИЙ 3D-АРХІТЕКТУРНИЙ ФОН
+     12. ВІТАЛЬНА АНІМАЦІЯ + СВІТЛИЙ 3D-АРХІТЕКТУРНИЙ ФОН (ЯК РАНІШЕ)
      ====================================================================== */
   var st3 = el('style');
   st3.textContent = [
@@ -932,7 +930,8 @@
     '.brand-logo.logo-pop .brand-icon-box img{animation:fxWiggle .9s ease}',
     '@media (max-width:760px){.wm{width:130px;height:140px}.welcome__brand{font-size:36px}}',
 
-    '.arch-3d-bg{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;--px:0px;--py:0px;background:linear-gradient(180deg,#fcfaf7 0%,#f6f2ec 100%);transition:background 1.2s ease}',
+    /* Завжди світлий фірмовий фон (як було раніше, без автоматичного чорного режиму) */
+    '.arch-3d-bg{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;--px:0px;--py:0px;background:linear-gradient(180deg,#fcfaf7 0%,#f6f2ec 100%);transition:background .6s ease}',
     '.arch-3d-bg.is-night{background:linear-gradient(180deg,#121d2c 0%,#1a2840 100%)}',
     '.arch-3d-grid{position:absolute;inset:-8%;background-image:linear-gradient(to right,rgba(27,42,71,.045) 1px,transparent 1px),linear-gradient(to bottom,rgba(27,42,71,.045) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 75% 70% at 50% 42%,#000 35%,transparent 95%);-webkit-mask-image:radial-gradient(ellipse 75% 70% at 50% 42%,#000 35%,transparent 95%);transform:perspective(900px) rotateX(18deg) translate3d(var(--px),var(--py),0);transition:transform .25s ease-out}',
     '.arch-3d-bg.is-night .arch-3d-grid{background-image:linear-gradient(to right,rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.05) 1px,transparent 1px)}',
@@ -955,22 +954,14 @@
   archBg.setAttribute('aria-hidden', 'true');
   doc.body.insertBefore(archBg, doc.body.firstChild);
 
-  var lsManual = null;
-  function lsUpdate() {
-    var d = new Date(), h = lsManual !== null ? lsManual : d.getHours() + d.getMinutes() / 60;
-    var isNight = h < 6 || h >= 20;
-    archBg.classList.toggle('is-night', isNight);
-  }
-  lsUpdate();
-  setInterval(lsUpdate, 60000);
+  /* За замовчуванням завжди світлий фон; темний вмикається тільки вручну у футері */
+  var isNightMode = false;
   if (footerLinks) {
-    var LS_MODES = [null, 12, 23], LS_NAMES = ['авто', 'світлий', 'вечірній'], lsi = 0;
-    var lsLink = el('a', 'footer-pill-link', SVG_ICO.dayNight + '<span>Фон: авто</span>');
+    var lsLink = el('a', 'footer-pill-link', SVG_ICO.dayNight + '<span>Фон: світлий</span>');
     lsLink.onclick = function () {
-      lsi = (lsi + 1) % LS_MODES.length;
-      lsManual = LS_MODES[lsi];
-      $('span', lsLink).textContent = 'Фон: ' + LS_NAMES[lsi];
-      lsUpdate();
+      isNightMode = !isNightMode;
+      archBg.classList.toggle('is-night', isNightMode);
+      $('span', lsLink).textContent = isNightMode ? 'Фон: темний' : 'Фон: світлий';
     };
     footerLinks.appendChild(lsLink);
   }
@@ -1157,11 +1148,10 @@
   }
 
   /* ======================================================================
-     14. ПРИБИРАННЯ ЖОВТОГО МАРКЕРА + РЕДИЗАЙН «ПРО НАС» + НОВІ ФІШКИ
+     14. ПРИБИРАННЯ ЖОВТОГО МАРКЕРА + РЕДИЗАЙН «ПРО НАС» ПІД PNG БЕЗ ФОНУ
      ====================================================================== */
   var st5 = el('style');
   st5.textContent = [
-    /* 1. Повністю прибираємо жовте підкреслення / хайлайт на головній */
     '.hero-sub b,.hero-sub strong,.hero-sub mark,.hero-sub span,.hero-sub u{background:none!important;background-image:none!important;box-shadow:none!important;border:none!important;text-decoration:none!important;padding:0!important;color:var(--dark)!important;font-weight:800!important}',
     '.hero-sub::before,.hero-sub::after,.hero-sub *::before,.hero-sub *::after{display:none!important;content:none!important}',
 
@@ -1192,7 +1182,7 @@
     'header .btn-header-vol:hover{transform:translateY(-2px)!important;box-shadow:0 12px 26px rgba(234,86,64,.34)!important}',
 
     /* ====================================================================
-       2. ТОЧНИЙ РЕДИЗАЙН ВКЛАДКИ «ПРО НАС» (#screen-about) ПІД МАКЕТ КОМАНДИ
+       ВКЛАДКА «ПРО НАС» (#screen-about) — ПІД ПОРТРЕТИ БЕЗ ФОНУ (PNG)
        ==================================================================== */
     '#screen-about .about-email-pill{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;background:#fff;border:1px solid rgba(18,29,44,.08);box-shadow:0 6px 18px rgba(18,29,44,.04);font-size:13.5px;font-weight:700;color:var(--dark);margin-top:6px;transition:transform .3s ease,border-color .3s ease}',
     '#screen-about .about-email-pill:hover{transform:translateY(-2px);border-color:rgba(234,86,64,.35)}',
@@ -1202,7 +1192,6 @@
     '#screen-about .values-cards-row > div:last-child b{color:#ff8a75!important;font-size:28px!important}',
     '#screen-about .values-cards-row > div:last-child span,#screen-about .values-cards-row > div:last-child small{color:rgba(255,255,255,.78)!important}',
 
-    /* Заголовок секції команди + стрілки навігації як на фото-референсі */
     '.about-team-head-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}',
     '.about-team-head-bar h2,.about-team-head-bar h3{margin:0!important}',
     '.about-team-nav{display:inline-flex;align-items:center;gap:10px}',
@@ -1210,29 +1199,26 @@
     '.team-arrow-btn:hover{background:#ea5640;transform:scale(1.08)}',
     '.team-arrow-btn svg{width:17px;height:17px}',
 
-    /* Картка команди: 1-в-1 як на референсі (портрет виступає зверху над кольоровим прямокутником,
-       Ч/Б фото без рамки, декоративні білі елементи, біла лінія знизу, круглі соцмережі) */
-    '#screen-about .team-member-card{position:relative!important;padding:0!important;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:16px!important;overflow:visible!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;min-height:360px!important;cursor:pointer;transition:transform .42s cubic-bezier(.22,1,.36,1)!important}',
+    /* Картка учасника: прозорий верх + кольорова плашка знизу (top: 52px),
+       портрет без фону (PNG) стоїть поверх плашки і виступає зверху */
+    '#screen-about .team-member-card{position:relative!important;padding:0!important;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:16px!important;overflow:visible!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;min-height:365px!important;cursor:pointer;transition:transform .42s cubic-bezier(.22,1,.36,1)!important}',
     '#screen-about .team-member-card::before{display:none!important}',
     '#screen-about .team-member-card.is-spotlit{transform:translateY(-8px) scale(1.02)!important}',
 
-    /* Кольорова плашка починається на 52px нижче верху картки, щоб голова портрета виступала над нею */
     '.tm-color-plate{position:absolute;left:0;right:0;top:52px;bottom:0;border-radius:14px;z-index:1;overflow:hidden;box-shadow:0 16px 32px rgba(18,29,44,.12);transition:box-shadow .4s ease,transform .4s ease}',
     '#screen-about .team-member-card:hover .tm-color-plate,#screen-about .team-member-card.is-spotlit .tm-color-plate{box-shadow:0 24px 44px rgba(234,86,64,.24)}',
     '#screen-about .team-member-card.tm-theme--coral .tm-color-plate{background:linear-gradient(165deg,#ff765c 0%,#ea5640 60%,#df442d 100%)}',
     '#screen-about .team-member-card.tm-theme--navy .tm-color-plate{background:linear-gradient(165deg,#2d456e 0%,#1b2a47 60%,#142038 100%)}',
 
-    /* Декоративні білі графічні елементи позаду портрета */
     '.tm-doodle-layer{position:absolute;inset:0;pointer-events:none;z-index:1}',
     '.tm-doodle-layer svg{width:100%;height:100%;opacity:.96;transition:transform .6s cubic-bezier(.22,1,.36,1)}',
     '#screen-about .team-member-card:hover .tm-doodle-layer svg{transform:scale(1.07) rotate(3deg)}',
 
-    /* Ч/Б портрет учасника, що виступає за верхній край плашки; на hover плавно стає кольоровим */
-    '.tm-photo-stage{position:relative;z-index:2;width:86%;height:262px;margin:0 auto;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}',
-    '#screen-about .team-member-card img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center top!important;border-radius:16px 16px 0 0!important;border:none!important;box-shadow:none!important;background:transparent!important;filter:grayscale(100%) contrast(1.08)!important;-webkit-mask-image:linear-gradient(to bottom,#000 86%,transparent 100%);mask-image:linear-gradient(to bottom,#000 86%,transparent 100%);transition:transform .48s cubic-bezier(.22,1,.36,1),filter .42s ease!important}',
+    /* Контейнер фото без обрізки і без градієнтного туману внизу — ідеально для вирізаного PNG */
+    '.tm-photo-stage{position:relative;z-index:2;width:92%;height:275px;margin:0 auto;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;overflow:visible}',
+    '#screen-about .team-member-card img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center bottom!important;border-radius:0!important;border:none!important;box-shadow:none!important;background:transparent!important;filter:grayscale(100%) contrast(1.08)!important;-webkit-mask-image:none!important;mask-image:none!important;transition:transform .48s cubic-bezier(.22,1,.36,1),filter .42s ease!important}',
     '#screen-about .team-member-card:hover img,#screen-about .team-member-card.is-spotlit img{filter:grayscale(0%) contrast(1.03)!important;transform:translateY(-6px) scale(1.03)!important}',
 
-    /* Нижній підпис із тонкою білою лінією зверху та круглими іконками справа */
     '.tm-editorial-footer{position:relative;z-index:3;margin:0 16px;padding:13px 2px 16px;border-top:1px solid rgba(255,255,255,.55);background:transparent!important;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}',
     '.tm-editorial-info .tm-name{display:block;margin:0 0 2px!important;font-size:16.5px!important;font-weight:800!important;color:#ffffff!important;letter-spacing:-.01em!important;line-height:1.2!important}',
     '.tm-editorial-info .tm-role{display:block;margin:0!important;font-size:12.5px!important;font-weight:500!important;color:rgba(255,255,255,.9)!important}',
@@ -1241,11 +1227,10 @@
     '.tm-soc-btn:hover{transform:translateY(-2px) scale(1.12);background:#121d2c;color:#ffffff}',
     '.tm-soc-btn svg{width:11px;height:11px}',
 
-    /* Інтерактивна картка-історія вибраного учасника команди */
     '.team-spotlight-bar{margin-top:18px;padding:14px 20px;border-radius:16px;background:rgba(255,255,255,.94);border:1px solid rgba(18,29,44,.07);box-shadow:0 10px 26px rgba(18,29,44,.05);display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:13.5px;transition:all .35s ease}',
     '.team-spotlight-bar b{color:var(--primary)}',
 
-    /* --- 3. НОВІ ФІШКИ: БЕЙДЖ БОНУСІВ НА КАРТКАХ ТА ШВИДКИЙ РІВЕНЬ У ШАПЦІ --- */
+    /* --- Бейдж бонусів на картках ініціатив --- */
     '.card-bonus-pill{position:absolute;top:12px;left:12px;z-index:4;padding:4px 10px;border-radius:999px;background:rgba(27,42,71,.86);backdrop-filter:blur(6px);color:#fff;font-size:11px;font-weight:800;letter-spacing:.02em;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.15)}',
     '.card-bonus-pill span{color:#ff9480}',
 
@@ -1335,7 +1320,6 @@
   ].join('\n');
   doc.head.appendChild(st5);
 
-  /* --- Очистка жовтого виділення з DOM у .hero-sub --- */
   if (heroSub) {
     heroSub.innerHTML = heroSub.textContent;
   }
@@ -1349,7 +1333,6 @@
       }
     });
 
-    /* Декоративні білі фігури як на скріні: 1 — органічні краплі + біла дуга; 2 — подвійне овальне кільце; 3 — білі пелюстки; 4 — 3D-зірка */
     var DOODLES = [
       '<svg viewBox="0 0 260 250" fill="none"><path d="M18 102c12-10 34-6 42 6s-4 28-18 32-34-4-36-18 0-10 12-20z" fill="rgba(255,255,255,0.22)"/><path d="M58 40c-8 14-6 36 6 44s30-2 36-16-6-32-20-36-14-6-22 8z" fill="rgba(255,255,255,0.18)"/><path d="M94 30c6 12 4 28-4 38" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/></svg>',
       '<svg viewBox="0 0 260 250" fill="none"><ellipse cx="206" cy="58" rx="34" ry="14" transform="rotate(38 206 58)" stroke="rgba(255,255,255,0.88)" stroke-width="3.5"/><ellipse cx="213" cy="66" rx="28" ry="10" transform="rotate(38 213 66)" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/></svg>',
@@ -1387,18 +1370,15 @@
       teamInfos.push({ name: nameTxt, role: roleTxt, card: card });
       card.innerHTML = '';
 
-      /* 1. Кольорова плашка з відступом зверху (top: 52px), щоб портрет виступав над нею */
       var colorPlate = el('div', 'tm-color-plate',
         '<div class="tm-doodle-layer">' + DOODLES[idx % DOODLES.length] + '</div>'
       );
       card.appendChild(colorPlate);
 
-      /* 2. Ч/Б портрет поверх плашки */
       var photoStage = el('div', 'tm-photo-stage');
       if (img) photoStage.appendChild(img);
       card.appendChild(photoStage);
 
-      /* 3. Нижня editorial-панель із білою розділювальною лінією зверху та 3 круглими соцмережами */
       var socHtml = SOC_SVGS.map(function (svg) {
         return '<a href="#contact" class="tm-soc-btn" aria-label="Звʼязатися" onclick="if(typeof navigateTo===\'function\'){navigateTo(\'screen-contact\');return false;}">' + svg + '</a>';
       }).join('');
@@ -1413,7 +1393,6 @@
       card.appendChild(footerBox);
     });
 
-    /* Додаємо заголовок з круглими стрілками навігації (як на фото праворуч внизу) та інтерактивну картку учасника */
     if (teamCards.length && teamCards[0].parentNode) {
       var gridContainer = teamCards[0].parentNode;
       var prevHeading = gridContainer.previousElementSibling;
@@ -1457,7 +1436,7 @@
     }
   }
 
-  /* --- Нова фішка: автоматичні бейджі бонусів на картках ініціатив --- */
+  /* --- Бейджі бонусів на картках ініціатив --- */
   function decorateInitiativeCards() {
     $$('.card-v').forEach(function (card) {
       if (card.dataset.bonusBadged === '1') return;
