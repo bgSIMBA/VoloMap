@@ -1,8 +1,8 @@
 /* ==========================================================================
-   VOLOMAP — index.js (CLEAN 3D & ARCHITECTURAL GLASS EDITION — 100% ФУНКЦІОНАЛУ)
-   Лаконічний дизайн у фірмовій гамі Navy + Coral, інтерактивні 3D-елементи
-   з глибиною та перспективою, чисте меню без жовтого підсвічування,
-   оновлена сторінка ініціативи, 3D-сітка фону та діагональний політ ракети.
+   VOLOMAP — index.js (CLEAN 3D, EDITORIAL TEAM CARDS & GLASS EDITION)
+   Повний функціонал сайту + перероблений розділ «Про нас» у стилі
+   кольорових editorial-карток команди з 3D-елементами, чисте меню
+   без жовтого підсвічування, 3D-фон та діагональний політ ракети.
    ========================================================================== */
 (function () {
   'use strict';
@@ -22,14 +22,13 @@
   }
   function fmt(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0'); }
 
-  /* Лаконічні 3D-частинки в єдиній палітрі Coral & Navy (без жовтого) */
+  /* Лаконічні 3D-частинки в єдиній палітрі Coral & Navy */
   var PARTICLE_SVGS = [
     '<svg viewBox="0 0 24 24" width="100%" height="100%"><defs><linearGradient id="cStar1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff8c78"/><stop offset="100%" stop-color="#ea5640"/></linearGradient></defs><path d="M12 2C12 8 16 12 22 12C16 12 12 16 12 22C12 16 8 12 2 12C8 12 12 8 12 2Z" fill="url(#cStar1)"/></svg>',
     '<svg viewBox="0 0 24 24" width="100%" height="100%"><defs><linearGradient id="nGem1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#47608a"/><stop offset="100%" stop-color="#1b2a47"/></linearGradient></defs><polygon points="12,3 20,12 12,21 4,12" fill="url(#nGem1)"/><polygon points="12,3 15.5,12 12,21 8.5,12" fill="rgba(255,255,255,0.28)"/></svg>',
     '<svg viewBox="0 0 24 24" width="100%" height="100%"><circle cx="12" cy="12" r="7" fill="none" stroke="#ea5640" stroke-width="2.5" opacity="0.85"/><circle cx="10" cy="10" r="2" fill="#fff"/></svg>'
   ];
 
-  /* Міні-іконки для футера */
   var SVG_ICO = {
     calmOn: '<svg class="f-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>',
     calmOff: '<svg class="f-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
@@ -156,7 +155,7 @@
   }
 
   /* ======================================================================
-     3. ЛАКОНІЧНІ 3D-ІСКРИ (пул із 24 елементів)
+     3. ЛАКОНІЧНІ 3D-ІСКРИ
      ====================================================================== */
   var pool = [], pi = 0;
   function spark(x, y, dx, dy, dur) {
@@ -309,7 +308,7 @@
   onScroll();
 
   /* ======================================================================
-     6. МИША: 3D-НАХИЛ КАРТОК І 3D-ПЕРСПЕКТИВА ФОНУ (БЕЗ ЖОВТОГО СВІТЛА)
+     6. МИША: 3D-НАХИЛ КАРТОК І 3D-ПЕРСПЕКТИВА ФОНУ
      ====================================================================== */
   var mouse = { x: -999, y: -999 };
   if (fine && !reduce) {
@@ -324,8 +323,7 @@
       if (!e || calm) return;
       glow.style.transform = 'translate3d(' + (e.clientX - 210) + 'px,' + (e.clientY - 210) + 'px,0)';
 
-      /* 3D-нахил карток і блоків деталей */
-      var card = e.target.closest && e.target.closest('.card-v, .discount-card, .team-member-card, .level-card, .cat-tile, .step, .invite-card, .bonus-invite-box, .detail-meta-box, .detail-side-card');
+      var card = e.target.closest && e.target.closest('.card-v, .discount-card, .team-member-card, .level-card, .cat-tile, .step, .invite-card, .bonus-invite-box, .detail-meta-box, .detail-side-card, .value-box');
       if (tiltEl && tiltEl !== card) { tiltEl.style.transform = ''; tiltEl.classList.remove('fx-tilt'); tiltEl = null; }
       if (card) {
         var r = card.getBoundingClientRect();
@@ -334,11 +332,10 @@
         card.style.setProperty('--mx', mx.toFixed(0) + 'px');
         card.style.setProperty('--my', my.toFixed(0) + 'px');
         card.classList.add('fx-tilt');
-        card.style.transform = 'perspective(1000px) rotateX(' + (-y * 4.5).toFixed(2) + 'deg) rotateY(' + (x * 5.2).toFixed(2) + 'deg) translateY(-4px)';
+        card.style.transform = 'perspective(1000px) rotateX(' + (-y * 4.5).toFixed(2) + 'deg) rotateY(' + (x * 5.2).toFixed(2) + 'deg) translateY(-5px)';
         tiltEl = card;
       }
 
-      /* Магнітні кнопки */
       var mag = e.target.closest && e.target.closest('.hero-btns .btn-coral, .hero-btns .btn-outline, .btn-header-vol, .cta-banner button, .newsletter .btn-coral');
       if (magEl && magEl !== mag) { magEl.style.translate = ''; magEl = null; }
       if (mag) {
@@ -347,7 +344,6 @@
         magEl = mag;
       }
 
-      /* 3D-паралакс архітектурної сітки фону */
       var archBg = $('.arch-3d-bg');
       if (archBg) {
         var px = (e.clientX / innerWidth - 0.5) * 18;
@@ -652,7 +648,7 @@
   }
 
   /* ======================================================================
-     10. ЧИСТИЙ 3D-ФОН: СІТКА ПЕРСПЕКТИВИ + ТОНКА НЕЙРОМЕРЕЖА ВОЛОНТЕРІВ
+     10. ЧИСТИЙ 3D-ФОН: СІТКА ПЕРСПЕКТИВИ + ТОНКА МЕРЕЖА ВОЛОНТЕРІВ
      ====================================================================== */
   if (!reduce) {
     var cv = el('canvas', 'net-bg');
@@ -696,13 +692,12 @@
       cx.fill(dp);
     })(0);
 
-    /* Очищаємо зайві плаваючі фігури поверх тексту, щоб нічого не заважало читати */
     var box = $('.bubbles');
     if (box) box.innerHTML = '';
   }
 
   /* ======================================================================
-     11. ІНТЕРАКТИВНІ ФІШКИ: рядок у hero, конфеті, «Поділитися», телефон, модалки
+     11. ІНТЕРАКТИВНІ ФІШКИ
      ====================================================================== */
   var st = el('style');
   st.textContent = [
@@ -840,7 +835,7 @@
   DYNAMIC_IDS.forEach(function (id) { var c = doc.getElementById(id); if (c) lz.observe(c, { childList: true }); });
 
   /* ======================================================================
-     11б. ГОДИННИК, ПІДКАЗКА «ГОРТАЙ», СЕРІЯ ДНІВ, ДОСЯГНЕННЯ
+     11б. ГОДИННИК, ПІДКАЗКА «ГОРТАЙ», СЕРІЯ ДНІВ
      ====================================================================== */
   var st2 = el('style');
   st2.textContent = [
@@ -906,7 +901,7 @@
   }, 18000);
 
   /* ======================================================================
-     12. ВІТАЛЬНА АНІМАЦІЯ + ЛАКОНІЧНИЙ 3D-АРХІТЕКТУРНИЙ ФОН (БЕЗ ЖОВТОГО)
+     12. ВІТАЛЬНА АНІМАЦІЯ + ЛАКОНІЧНИЙ 3D-АРХІТЕКТУРНИЙ ФОН
      ====================================================================== */
   var st3 = el('style');
   st3.textContent = [
@@ -937,7 +932,6 @@
     '.brand-logo.logo-pop .brand-icon-box img{animation:fxWiggle .9s ease}',
     '@media (max-width:760px){.wm{width:130px;height:140px}.welcome__brand{font-size:36px}}',
 
-    /* --- Новий сучасний 3D-фон: чиста перспектива, скляні 3D-сфери, без жовтих плям --- */
     '.arch-3d-bg{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;--px:0px;--py:0px;background:linear-gradient(180deg,#fcfaf7 0%,#f6f2ec 100%);transition:background 1.2s ease}',
     '.arch-3d-bg.is-night{background:linear-gradient(180deg,#121d2c 0%,#1a2840 100%)}',
     '.arch-3d-grid{position:absolute;inset:-8%;background-image:linear-gradient(to right,rgba(27,42,71,.045) 1px,transparent 1px),linear-gradient(to bottom,rgba(27,42,71,.045) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 75% 70% at 50% 42%,#000 35%,transparent 95%);-webkit-mask-image:radial-gradient(ellipse 75% 70% at 50% 42%,#000 35%,transparent 95%);transform:perspective(900px) rotateX(18deg) translate3d(var(--px),var(--py),0);transition:transform .25s ease-out}',
@@ -950,7 +944,6 @@
   ].join('\n');
   doc.head.appendChild(st3);
 
-  /* Видаляємо старий жовтий ландшафт, якщо був, і ставимо чистий 3D-фон */
   var oldLs = $('.landscape');
   if (oldLs) oldLs.remove();
   var archBg = el('div', 'arch-3d-bg',
@@ -1042,7 +1035,7 @@
   }
 
   /* ======================================================================
-     13. РАКЕТА В ФУТЕРІ, СТОРІНКА ІНІЦІАТИВИ (ДЕДЛАЙН, КАЛЕНДАР, ЛАЙТБОКС, ФІКС ПЛАШКИ)
+     13. РАКЕТА В ФУТЕРІ, СТОРІНКА ІНІЦІАТИВИ
      ====================================================================== */
   var st4 = el('style');
   st4.textContent = [
@@ -1143,7 +1136,6 @@
     doc.body.appendChild(lb);
   });
 
-  /* Фікс плаваючої плашки «Подати заявку»: показується ЛИШЕ коли відкрито #screen-detail */
   var applyBtn = doc.getElementById('btn-apply-detail');
   var detailScreen = doc.getElementById('screen-detail');
   if (applyBtn && dTitle && 'IntersectionObserver' in window) {
@@ -1165,15 +1157,11 @@
   }
 
   /* ======================================================================
-     14. ЛАКОНІЧНИЙ 3D-ДИЗАЙН: МЕНЮ БЕЗ ЖОВТОГО, 3D-ІКОНКИ В ЄДИНІЙ ГАМІ,
-         ОСУЧАСНЕНА СТОРІНКА ІНІЦІАТИВИ, ДІАГОНАЛЬНА 3D-РАКЕТА ТА ФУТЕР
+     14. ЛАКОНІЧНИЙ 3D-ДИЗАЙН + РЕДИЗАЙН «ПРО НАС» (EDITORIAL TEAM CARDS)
      ====================================================================== */
   var st5 = el('style');
   st5.textContent = [
-    /* --- Прибираємо жовте свічення за курсором --- */
     '.cursor-glow{background:radial-gradient(circle,rgba(234,86,64,.065) 0%,rgba(27,42,71,.03) 45%,transparent 72%)!important}',
-
-    /* --- Прогрес-бар читання (чистий Coral -> Navy) --- */
     '.top-scroll-progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,#ea5640,#1b2a47);transform-origin:left;transform:scaleX(0);pointer-events:none;z-index:100}',
 
     /* --- Інтерактивний заголовок на головній --- */
@@ -1182,7 +1170,7 @@
     '.hero-char{display:inline-block;transition:transform .36s cubic-bezier(.22,1,.36,1),color .28s ease}',
     '.hero-char:hover,.hero-char.is-bounced{transform:translateY(-6px) scale(1.1);color:var(--primary)}',
 
-    /* --- ЛАКОНІЧНЕ 3D-МЕНЮ (Єдина палітра: White + Navy + Coral, без кольорового хаосу й жовтого) --- */
+    /* --- Лаконічне 3D-меню --- */
     'header{background:rgba(255,253,250,.88)!important;backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important;border-bottom:1px solid rgba(18,29,44,.06)!important;box-shadow:0 4px 24px rgba(18,29,44,.03)!important;transition:background .35s ease,box-shadow .35s ease!important}',
     'header.fx-scrolled{background:rgba(255,255,255,.96)!important;box-shadow:0 10px 32px rgba(18,29,44,.06)!important}',
     'header .nav-wrapper{height:78px!important;display:flex!important;align-items:center!important;justify-content:space-between!important}',
@@ -1199,12 +1187,50 @@
     'header .btn-header-vol{border-radius:999px!important;padding:10px 22px!important;font-size:13.5px!important;font-weight:800!important;background:linear-gradient(135deg,#f46851 0%,#ea5640 100%)!important;box-shadow:0 8px 20px rgba(234,86,64,.24)!important;transition:transform .32s cubic-bezier(.22,1,.36,1),box-shadow .32s ease!important}',
     'header .btn-header-vol:hover{transform:translateY(-2px)!important;box-shadow:0 12px 26px rgba(234,86,64,.34)!important}',
 
-    /* --- 3D-картки ініціативи (#screen-detail): сучасний вигляд без "табличної" сухості --- */
+    /* ====================================================================
+       НОВИЙ ДИЗАЙН РОЗДІЛУ «ПРО НАС» (#screen-about) У СТИЛІ РЕФЕРЕНСУ:
+       Кольорові 3D-плашки, editorial Ч/Б фото з проявкою кольору на hover,
+       декоративні білі 3D-фігури на фоні, нижня плашка з лінією та соцмережами
+       ==================================================================== */
+    '#screen-about .about-email-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;background:#fff;border:1px solid rgba(18,29,44,.08);box-shadow:0 6px 18px rgba(18,29,44,.04);font-size:13.5px;font-weight:700;color:var(--dark);margin-top:6px;transition:transform .3s ease,border-color .3s ease}',
+    '#screen-about .about-email-pill:hover{transform:translateY(-2px);border-color:rgba(234,86,64,.35)}',
+    '#screen-about .values-cards-row .value-box{border-radius:22px!important;background:rgba(255,255,255,.94)!important;border:1px solid rgba(18,29,44,.07)!important;box-shadow:0 10px 26px rgba(18,29,44,.04)!important;transition:transform .4s cubic-bezier(.22,1,.36,1),box-shadow .4s ease,border-color .3s ease!important}',
+    '#screen-about .values-cards-row .value-box:hover{border-color:rgba(234,86,64,.28)!important;box-shadow:0 18px 36px rgba(18,29,44,.08)!important}',
+    '#screen-about .values-cards-row > div:last-child{background:linear-gradient(145deg,#16233b 0%,#223556 100%)!important;color:#fff!important;border:none!important;box-shadow:0 16px 34px rgba(18,29,44,.16)!important}',
+    '#screen-about .values-cards-row > div:last-child b{color:#ff8a75!important;font-size:28px!important}',
+    '#screen-about .values-cards-row > div:last-child span,#screen-about .values-cards-row > div:last-child small{color:rgba(255,255,255,.78)!important}',
+
+    /* --- Картки команди в трендовому editorial-стилі з 3D-декором --- */
+    '#screen-about .team-member-card{position:relative!important;padding:0!important;border-radius:22px!important;overflow:hidden!important;border:none!important;box-shadow:0 16px 36px rgba(18,29,44,.12)!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;min-height:310px!important;transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease!important}',
+    '#screen-about .team-member-card:hover{box-shadow:0 24px 48px rgba(234,86,64,.22)!important}',
+    /* Чергуємо преміальні фірмові градієнти (Coral та Deep Navy) */
+    '#screen-about .team-member-card.tm-theme--coral{background:linear-gradient(155deg,#ff765c 0%,#ea5640 58%,#c93b26 100%)!important}',
+    '#screen-about .team-member-card.tm-theme--navy{background:linear-gradient(155deg,#294066 0%,#1b2a47 58%,#101a2e 100%)!important}',
+
+    /* Декоративні векторні 3D-елементи позаду людини (як на референсі) */
+    '.tm-doodle-layer{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}',
+    '.tm-doodle-layer svg{width:100%;height:100%;opacity:.92;transition:transform .6s cubic-bezier(.22,1,.36,1)}',
+    '#screen-about .team-member-card:hover .tm-doodle-layer svg{transform:scale(1.08) rotate(3deg)}',
+
+    /* Контейнер фото: виходить із кольорового фону, editorial B&W -> Color on hover */
+    '.tm-photo-stage{position:relative;z-index:2;width:100%;height:225px;display:flex;align-items:flex-end;justify-content:center;padding:14px 14px 0;overflow:hidden}',
+    '#screen-about .team-member-card img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center top!important;border-radius:16px 16px 0 0!important;filter:grayscale(100%) contrast(1.08)!important;box-shadow:0 -8px 24px rgba(0,0,0,.18)!important;transition:transform .5s cubic-bezier(.22,1,.36,1),filter .45s ease!important}',
+    '#screen-about .team-member-card:hover img{filter:grayscale(0%) contrast(1.03)!important;transform:translateY(-5px) scale(1.03)!important}',
+
+    /* Нижня панель із тонкою білою розділювальною лінією, ім’ям, роллю та іконками соцмереж */
+    '.tm-editorial-footer{position:relative;z-index:3;padding:14px 18px 16px;border-top:1px solid rgba(255,255,255,.32);background:linear-gradient(180deg,rgba(15,23,42,.12) 0%,rgba(15,23,42,.34) 100%);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}',
+    '.tm-editorial-info b,.tm-editorial-info h4,.tm-editorial-info .tm-name{display:block;margin:0 0 2px!important;font-size:16px!important;font-weight:800!important;color:#ffffff!important;letter-spacing:-.01em!important;line-height:1.2!important}',
+    '.tm-editorial-info span,.tm-editorial-info p,.tm-editorial-info .tm-role{display:block;margin:0!important;font-size:12.5px!important;font-weight:500!important;color:rgba(255,255,255,.84)!important}',
+    '.tm-social-row{display:flex;align-items:center;gap:6px;flex-shrink:0}',
+    '.tm-soc-btn{width:24px;height:24px;border-radius:50%;background:#ffffff;color:#121d2c;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 3px 8px rgba(0,0,0,.16);transition:transform .3s cubic-bezier(.22,1,.36,1),background .25s ease,color .25s ease}',
+    '.tm-soc-btn:hover{transform:translateY(-2px) scale(1.12);background:#121d2c;color:#ffffff}',
+    '.tm-soc-btn svg{width:12px;height:12px}',
+
+    /* --- 3D-картки ініціативи (#screen-detail) --- */
     '#screen-detail .detail-meta-box,#screen-detail .detail-side-card,#screen-detail .side-info-row,#screen-detail [class*="side-card"],#screen-detail [class*="meta-item"]{border-radius:20px!important;background:rgba(255,255,255,.92)!important;backdrop-filter:blur(12px)!important;border:1px solid rgba(18,29,44,.07)!important;box-shadow:0 10px 26px rgba(18,29,44,.04)!important;transition:transform .38s cubic-bezier(.22,1,.36,1),box-shadow .38s ease,border-color .3s ease!important}',
     '#screen-detail .detail-meta-box:hover,#screen-detail .detail-side-card:hover,#screen-detail .side-info-row:hover{transform:translateY(-3px)!important;border-color:rgba(234,86,64,.24)!important;box-shadow:0 16px 34px rgba(18,29,44,.08)!important}',
-    '#screen-detail #d-title{letter-spacing:-.02em!important;line-height:1.18!important}',
 
-    /* --- 3D-капсули в єдиній естетичній гамі Coral & Deep Navy --- */
+    /* --- 3D-капсули в єдиній гамі Coral & Navy --- */
     '.cat-tile,.step,.card-v,.discount-card,.level-card,.invite-card,.bonus-invite-box{position:relative;overflow:hidden}',
     '.fx-tilt::before{content:"";position:absolute;inset:0;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(234,86,64,.08),transparent 70%);pointer-events:none;z-index:1}',
     '.cat-tile{border-radius:22px!important;background:rgba(255,255,255,.92)!important;border:1px solid rgba(18,29,44,.06)!important;transition:transform .42s cubic-bezier(.22,1,.36,1),box-shadow .42s ease,border-color .3s ease!important}',
@@ -1241,7 +1267,7 @@
     '.event-card.is-highlighted{transform:translateY(-6px) scale(1.015)!important;border-color:var(--primary)!important;box-shadow:0 18px 34px rgba(234,86,64,.18)!important}',
     '.event-card.is-dimmed{opacity:.52;transform:scale(.98)}',
 
-    /* --- 3D-РАКЕТА БЕЗ РАМКИ + ДІАГОНАЛЬНИЙ ПОЛІТ НАВХРЕСТ (БЕЗ ЖОВТОГО СВІТЛА) --- */
+    /* --- 3D-РАКЕТА БЕЗ РАМКИ + ДІАГОНАЛЬНИЙ ПОЛІТ НАВХРЕСТ --- */
     '.cta-banner--rocket{position:relative;overflow:visible!important}',
     '.rocket-stage{position:relative;perspective:1000px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;flex-shrink:0;z-index:10;background:transparent!important;border:none!important;box-shadow:none!important}',
     '.rocket-stage::before{content:"";position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28) 0%,rgba(255,155,135,.14) 48%,transparent 72%);animation:fxRocketAura 3.4s ease-in-out infinite;pointer-events:none}',
@@ -1286,6 +1312,81 @@
   ].join('\n');
   doc.head.appendChild(st5);
 
+  /* --- Переробка розділу «Про нас» (#screen-about) у стилі референсу --- */
+  var aboutScreen = doc.getElementById('screen-about');
+  if (aboutScreen) {
+    /* 1. Робимо красивий email-бейдж */
+    $$('p', aboutScreen).forEach(function (p) {
+      if (p.textContent.indexOf('volomapp@gmail.com') > -1 && !p.classList.contains('about-email-pill')) {
+        p.classList.add('about-email-pill');
+      }
+    });
+
+    /* 2. Декоративні дудли для 4 учасників команди (як у референсі) */
+    var DOODLES = [
+      /* 1: Органічні 3D-краплі та дуга зліва */
+      '<svg viewBox="0 0 260 240" fill="none"><path d="M22 115c12-10 34-6 42 6s-4 28-18 32-34-4-36-18 0-10 12-20z" fill="rgba(255,255,255,0.22)"/><path d="M62 55c-8 14-6 36 6 44s30-2 36-16-6-32-20-36-14-6-22 8z" fill="rgba(255,255,255,0.18)"/><path d="M98 44c6 12 4 28-4 38" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/></svg>',
+      /* 2: Подвійне 3D-кільце / скріпка справа */
+      '<svg viewBox="0 0 260 240" fill="none"><ellipse cx="205" cy="68" rx="34" ry="14" transform="rotate(38 205 68)" stroke="rgba(255,255,255,0.85)" stroke-width="3.5"/><ellipse cx="212" cy="76" rx="28" ry="10" transform="rotate(38 212 76)" stroke="rgba(255,255,255,0.45)" stroke-width="2.5"/></svg>',
+      /* 3: Білі пелюстки / листки справа */
+      '<svg viewBox="0 0 260 240" fill="none"><path d="M196 86c4-22 16-40 28-42 6 18 0 38-14 48-6 4-15 2-14-6z" fill="#ffffff"/><path d="M180 78c-6-16-4-34 4-42 10 12 12 30 6 42-3 5-8 5-10 0z" fill="rgba(255,255,255,0.45)"/><path d="M214 96c12-10 26-12 34-6-4 12-16 20-28 20-5 0-9-9-6-14z" fill="rgba(255,255,255,0.35)"/></svg>',
+      /* 4: 3D-іскра та геометрична дуга */
+      '<svg viewBox="0 0 260 240" fill="none"><path d="M44 48C44 64 56 76 72 76C56 76 44 88 44 104C44 88 32 76 16 76C32 76 44 64 44 48Z" fill="#ffffff"/><circle cx="215" cy="54" r="18" stroke="rgba(255,255,255,0.55)" stroke-width="4"/></svg>'
+    ];
+
+    var SOC_SVGS = [
+      '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 1.2.1 1.8.2 2.2.4.6.2 1 .5 1.4.9.4.4.7.8.9 1.4.2.4.3 1 .4 2.2.1 1.2.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 1.2-.2 1.8-.4 2.2-.2.6-.5 1-.9 1.4-.4.4-.8.7-1.4.9-.4.2-1 .3-2.2.4-1.2.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-1.2-.1-1.8-.2-2.2-.4-.6-.2-1-.5-1.4-.9-.4-.4-.7-.8-.9-1.4-.2-.4-.3-1-.4-2.2-.1-1.2-.1-1.6-.1-4.8s0-3.6.1-4.8c.1-1.2.2-1.8.4-2.2.2-.6.5-1 .9-1.4.4-.4.8-.7 1.4-.9.4-.2 1-.3 2.2-.4 1.2-.1 1.6-.1 4.8-.1zm0 5.8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 6.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2zm5.2-6.8a.9.9 0 1 1-1.8 0 .9.9 0 0 1 1.8 0z"/></svg>',
+      '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 4.3L2.8 11.5c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 11.1-7c.5-.3 1-.1.6.2l-9 8.1-.3 4.9c.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.2-1.6z"/></svg>',
+      '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3A2 2 0 0 1 21 5v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>'
+    ];
+
+    $$('.team-member-card', aboutScreen).forEach(function (card, idx) {
+      if (card.dataset.editorialReady === '1') return;
+      card.dataset.editorialReady = '1';
+
+      /* Чергуємо кольори плашок: Coral, Navy, Navy, Coral (шаховий порядок для 2x2) */
+      var isCoral = (idx === 0 || idx === 3);
+      card.classList.add(isCoral ? 'tm-theme--coral' : 'tm-theme--navy');
+
+      var img = $('img', card);
+      var nameEl = $('b, h3, h4, .member-name', card);
+      var roleEl = $('span, p, .member-role', card);
+      var nameTxt = nameEl ? nameEl.textContent.trim() : '';
+      var roleTxt = '';
+      $$('span, p, small, div', card).forEach(function (node) {
+        if (!roleTxt && node !== nameEl && !node.contains(img) && !node.contains(nameEl)) {
+          var t = node.textContent.trim();
+          if (t && t !== nameTxt && !/^\d+$/.test(t)) roleTxt = t;
+        }
+      });
+
+      card.innerHTML = '';
+
+      /* 1. Шар декоративних білих 3D-фігур */
+      var doodleLayer = el('div', 'tm-doodle-layer', DOODLES[idx % DOODLES.length]);
+      card.appendChild(doodleLayer);
+
+      /* 2. Сцена для фото */
+      var photoStage = el('div', 'tm-photo-stage');
+      if (img) photoStage.appendChild(img);
+      card.appendChild(photoStage);
+
+      /* 3. Нижня editorial-панель із лінією, ім'ям, роллю та 3 круглими іконками соцмереж */
+      var socHtml = SOC_SVGS.map(function (svg) {
+        return '<a href="#contact" class="tm-soc-btn" aria-label="Звʼязатися" onclick="if(typeof navigateTo===\'function\'){navigateTo(\'screen-contact\');return false;}">' + svg + '</a>';
+      }).join('');
+
+      var footerBox = el('div', 'tm-editorial-footer',
+        '<div class="tm-editorial-info">' +
+        '<b class="tm-name">' + nameTxt + '</b>' +
+        '<span class="tm-role">' + roleTxt + '</span>' +
+        '</div>' +
+        '<div class="tm-social-row">' + socHtml + '</div>'
+      );
+      card.appendChild(footerBox);
+    });
+  }
+
   /* --- Вставка багатошарової хвилі у футер --- */
   var footerEl = $('footer');
   if (footerEl && !$('.footer-luxury-wave', footerEl)) {
@@ -1300,7 +1401,7 @@
     footerEl.insertBefore(waveWrap, footerEl.firstChild);
   }
 
-  /* --- Верхнє меню в єдиному лаконічному стилі (без жовтого/фіолетового/зеленого) --- */
+  /* --- Верхнє меню в єдиному лаконічному стилі --- */
   var mainNav = doc.getElementById('main-nav');
   if (mainNav) {
     var NAV_3D_ICONS = {
@@ -1348,7 +1449,7 @@
     new MutationObserver(syncActiveNavPill).observe(mainNav, { subtree: true, attributes: true, attributeFilter: ['class'] });
   }
 
-  /* --- 3D-значки для "Напрямки допомоги" в єдиній естетичній гамі Coral & Navy --- */
+  /* --- 3D-значки для "Напрямки допомоги" --- */
   var CAT_3D_ICONS = [
     {
       cls: 'ico-3d--coral',
@@ -1381,7 +1482,7 @@
     }
   });
 
-  /* --- 3D-значки для "Як отримати бонуси?" в єдиній гамі --- */
+  /* --- 3D-значки для "Як отримати бонуси?" --- */
   var BONUS_STEP_3D = [
     {
       cls: 'ico-3d--coral',
@@ -1414,7 +1515,7 @@
     }
   });
 
-  /* --- 3D-медальйони у «Рівні волонтера» в єдиній гамі Coral & Navy --- */
+  /* --- 3D-медальйони у «Рівні волонтера» --- */
   var LEVEL_3D_SVGS = [
     {
       cls: 'lvl-3d--navy',
