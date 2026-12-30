@@ -17,7 +17,6 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="fx2.css">
   <link rel="stylesheet" href="fx5.css">
-
 </head>
 <body>
   <div class="bubbles" aria-hidden="true">
@@ -32,7 +31,6 @@
     <i style="left:91%;font-size:15px;animation-duration:26s;animation-delay:-5s">♥︎</i>
     <i style="left:97%;font-size:9px;animation-duration:22s;animation-delay:-16s">●</i>
   </div>
-
 
   <!-- HEADER -->
   <header>
@@ -60,7 +58,7 @@
   </header>
 
   <!-- ========================================================
-       1. ГОЛОВНА СТОРІНКА
+1. ГОЛОВНА СТОРІНКА
        ======================================================== -->
   <section id="screen-home" class="screen-view active">
     <!-- декор фону -->
@@ -86,6 +84,7 @@
       <i class="deco star" style="left:584px;top:55px">✦</i>
       <i class="deco star star--blue" style="left:624px;top:115px">✦</i>
     </div>
+
     <div class="container">
       <div class="hero-box">
         <div>
@@ -150,7 +149,7 @@
       <div class="cards-4-grid" id="popular-cards-box"></div>
     </div>
 
-    <!-- ===== НОВІ СЕКЦІЇ ГОЛОВНОЇ (цифри й імена — приклади) ===== -->
+    <!-- ===== НОВІ СЕКЦІЇ ГОЛОВНОЇ ===== -->
     <div class="container">
 
       <!-- Напрямки допомоги -->
@@ -169,7 +168,8 @@
       </div>
 
       <!-- Найближчі події -->
-      <div class="events-hero-banner">
+      <div class="home-section">
+        <div class="events-hero-banner">
           <div class="events-hero-banner__text">
             <span class="tag-badge">📅 Розклад волонтерства</span>
             <h2 class="home-section__title" style="margin: 10px 0 8px;">Найближчі події</h2>
@@ -178,6 +178,7 @@
           </div>
           <img src="calendar.png" alt="Календар подій VOLOMAP" class="float-3d-asset">
         </div>
+
         <div class="event-row">
           <div class="h-card event-card"><div class="event-card__date"><span class="event-card__day">14</span><span class="event-card__month">ГРУД</span></div><div class="event-card__info"><span class="tag-badge">Збір речей</span><div class="event-card__title">Збір теплих речей для ВПО</div><div class="event-card__meta">📍 Вінниця, Хмельницьке шосе<br>⏰ 10:00</div><button class="btn-navy" onclick="navigateTo('screen-map')">Іду →</button></div></div>
           <div class="h-card event-card"><div class="event-card__date"><span class="event-card__day">17</span><span class="event-card__month">ГРУД</span></div><div class="event-card__info"><span class="tag-badge">Навчання</span><div class="event-card__title">Зустріч волонтерів-новачків</div><div class="event-card__meta">📍 Онлайн (Zoom)<br>⏰ 18:00</div><button class="btn-navy" onclick="navigateTo('screen-map')">Іду →</button></div></div>
@@ -296,7 +297,8 @@
       </div>
 
       <!-- Банер-заклик -->
-      <div class="cta-banner cta-banner--rocket">
+      <div class="home-section" style="padding-bottom: 48px;">
+        <div class="cta-banner cta-banner--rocket">
           <div>
             <h2>Готовий зробити перший крок?</h2>
             <p>Приєднуйся до 8 902 волонтерів по всій Україні — реєстрація займає лише хвилину, а кожна година приносить бонуси.</p>
@@ -307,12 +309,13 @@
           </div>
           <img src="rocket.png" alt="Швидкий старт у VOLOMAP" class="cta-rocket-img">
         </div>
+      </div>
 
     </div>
   </section>
 
   <!-- ========================================================
-       2. МАПА ІНІЦІАТИВ
+2. МАПА ІНІЦІАТИВ
        ======================================================== -->
   <section id="screen-map" class="screen-view">
     <div class="container">
@@ -415,7 +418,7 @@
   </section>
 
   <!-- ========================================================
-       3. СТОРІНКА ІНІЦІАТИВИ
+3. СТОРІНКА ІНІЦІАТИВИ
        ======================================================== -->
   <section id="screen-detail" class="screen-view">
     <div class="container detail-layout">
@@ -473,7 +476,7 @@
   </section>
 
   <!-- ========================================================
-       4. ПОДАТИ ЗАЯВКУ
+4. ПОДАТИ ЗАЯВКУ
        ======================================================== -->
   <section id="screen-apply" class="screen-view">
     <div class="container">
@@ -536,7 +539,7 @@
   </section>
 
   <!-- ========================================================
-       5. ОСОБИСТИЙ КАБІНЕТ
+5. ОСОБИСТИЙ КАБІНЕТ
        ======================================================== -->
   <section id="screen-cabinet" class="screen-view">
     <div class="container">
@@ -878,7 +881,7 @@
   </section>
 
   <!-- ========================================================
-       6. БОНУСИ ПУБЛІЧНА СТОРІНКА
+6. БОНУСИ ПУБЛІЧНА СТОРІНКА
        ======================================================== -->
   <section id="screen-bonuses" class="screen-view">
     <div class="container bonuses-page-layout">
@@ -927,7 +930,7 @@
   </section>
 
   <!-- ========================================================
-       7. СПОНСОРИ
+7. СПОНСОРИ
        ======================================================== -->
   <section id="screen-sponsors" class="screen-view">
     <div class="container sponsors-layout">
@@ -960,7 +963,7 @@
   </section>
 
   <!-- ========================================================
-       8. ПРО НАС
+8. ПРО НАС
        ======================================================== -->
   <section id="screen-about" class="screen-view">
     <div class="container about-layout">
@@ -1031,7 +1034,7 @@
   </section>
 
   <!-- ========================================================
-       9. РЕЄСТРАЦІЯ
+9. РЕЄСТРАЦІЯ
        ======================================================== -->
   <section id="screen-register" class="screen-view">
     <div class="container register-split-box">
@@ -1098,7 +1101,7 @@
   </section>
 
   <!-- ========================================================
-       10. ВХІД
+10. ВХІД
        ======================================================== -->
   <section id="screen-login" class="screen-view">
     <div class="container">
@@ -1134,7 +1137,7 @@
   </section>
 
   <!-- ========================================================
-       11. ЗВ'ЯЗАТИСЯ З НАМИ
+11. ЗВ'ЯЗАТИСЯ З НАМИ
        ======================================================== -->
   <section id="screen-contact" class="screen-view">
     <div class="container contact-split-box">
@@ -1174,7 +1177,7 @@
   </section>
 
   <!-- ========================================================
-       12. МОДАЛЬНЕ ВІКНО: ЯК ЦЕ ПРАЦЮЄ
+12. МОДАЛЬНЕ ВІКНО: ЯК ЦЕ ПРАЦЮЄ
        ======================================================== -->
   <div class="modal-how-backdrop" id="modalHowItWorks">
     <div class="modal-how-card">
@@ -1260,13 +1263,11 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="initiative-tools.js"></script>
   <script src="script.js"></script>
- 
 
   <script src="index.js" defer></script>
   <script src="fx2.js" defer></script>
   <script src="fx3.js" defer></script>
   <script src="fx4.js" defer></script>
-  
 
   <!-- Firebase (авторизація, база даних) -->
   <script type="module" src="firebase-app.js"></script>
