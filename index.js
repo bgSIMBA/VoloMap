@@ -309,8 +309,8 @@
     '.tm-doodle-layer svg{width:100%;height:100%;opacity:.96;transition:transform .6s cubic-bezier(.22,1,.36,1)}',
     '#screen-about .team-member-card:hover .tm-doodle-layer svg{transform:scale(1.07) rotate(3deg)}',
 
-    '.tm-photo-stage{position:relative;z-index:2;width:92%;height:275px;margin:0 auto;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;overflow:visible}',
-    '#screen-about .team-member-card img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center bottom!important;border-radius:0!important;border:none!important;box-shadow:none!important;background:transparent!important;filter:grayscale(100%) contrast(1.08)!important;-webkit-mask-image:none!important;mask-image:none!important;transition:transform .48s cubic-bezier(.22,1,.36,1),filter .42s ease!important}',
+    '.tm-photo-stage{position:relative;z-index:2;width:92%;height:253px;margin-top:0;margin:0 auto;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;overflow:visible}',
+    '#screen-about .team-member-card img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 22%!important;border-radius:10px!important;border:none!important;box-shadow:none!important;background:transparent!important;filter:grayscale(100%) contrast(1.08)!important;-webkit-mask-image:none!important;mask-image:none!important;transition:transform .48s cubic-bezier(.22,1,.36,1),filter .42s ease!important}',
     '#screen-about .team-member-card:hover img,#screen-about .team-member-card.is-spotlit img{filter:grayscale(0%) contrast(1.03)!important;transform:translateY(-6px) scale(1.03)!important}',
 
     '.tm-editorial-footer{position:relative;z-index:3;margin:0 16px;padding:13px 2px 16px;border-top:1px solid rgba(255,255,255,.55);background:transparent!important;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}',
@@ -1551,6 +1551,8 @@
       );
       card.appendChild(footerBox);
     });
+    /* сповіщаємо firebase-app.js, що картки команди перебудовано (щоб повернути кнопки лайків) */
+    window.dispatchEvent(new CustomEvent('volomap:team-ready'));
   }
 
   /* ========================================================================
