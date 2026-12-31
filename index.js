@@ -123,7 +123,7 @@
 
     /* --- Відновлення іконок на плаваючих кнопках у кутку --- */
     '.deed-btn,.chat-fab,.help-fab,[class*="float-btn"],[class*="fab-btn"]{display:inline-flex!important;align-items:center!important;justify-content:center!important}',
-    '.deed-btn svg{width:22px!important;height:22px!important;color:#1b2a47!important}',
+    '.deed-btn svg{width:22px!important;height:22px!important;color:#1b2a47!important;pointer-events:none}',
     '.chat-fab svg,.help-fab svg{width:22px!important;height:22px!important;color:#ffffff!important}',
 
     /* --- Фікс прозорості картинок: усі ілюстрації та фото завжди чіткі --- */
@@ -398,7 +398,22 @@
     '@keyframes fxFloat3dBg{0%,100%{transform:translate3d(0,0,0) rotate(0deg)}50%{transform:translate3d(0,-14px,0) rotate(4deg)}}',
     '@keyframes fxSpinSlow{to{transform:rotate(360deg)}}',
 
-    '@media (max-width:960px){header #main-nav{display:none!important}header #main-nav.open{display:flex!important;flex-direction:column;border-radius:20px!important}.nav-magic-pill{display:none!important}}',
+    /* --- Мобільне меню: кнопка-«бургер» відкриває список пунктів (header.nav-open) --- */
+    '@media (max-width:960px){',
+    'header .nav-wrapper{height:64px!important;padding:0 14px!important;gap:10px!important;justify-content:flex-start!important;flex-wrap:nowrap!important}',
+    'header .nav-wrapper .brand-title{font-size:20px!important}',
+    'header .nav-wrapper .btn-header-vol{margin-left:auto!important;padding:9px 14px!important;font-size:12px!important}',
+    'header .nav-wrapper .nav-toggle{display:inline-flex!important;width:46px;height:46px}',
+    'header .nav-wrapper #main-nav{position:absolute!important;top:100%!important;left:0!important;right:0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:2px!important;padding:10px 12px 18px!important;border-radius:0 0 24px 24px!important;background:#fffdfa!important;border:0!important;border-top:1px solid rgba(18,29,44,.08)!important;box-shadow:0 20px 36px rgba(18,29,44,.16)!important;max-height:calc(100vh - 64px)!important;overflow-y:auto!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(-10px)!important;transition:opacity .22s ease,transform .22s ease,visibility .22s!important}',
+    'header.nav-open .nav-wrapper #main-nav{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important}',
+    'header .nav-wrapper #main-nav a{padding:15px 16px!important;font-size:16px!important;border-radius:14px!important;width:100%!important;justify-content:flex-start!important}',
+    'header .nav-wrapper #main-nav a.active{background:rgba(234,86,64,.10)!important}',
+    'header .nav-wrapper #main-nav .nav-magic-pill{display:none!important}',
+    '.nav-pill{display:none!important}',
+    '.fab{right:16px!important;bottom:18px!important}',
+    '.deed-btn{right:16px!important;bottom:86px!important}',
+    '.deed-card{right:16px!important;bottom:150px!important;width:min(270px,calc(100vw - 32px))!important}',
+    '}',
     'html.calm .float-3d-asset,html.calm .cal-photo-3d,html.calm .lvl-3d-badge,html.calm .ico-3d-pill,html.calm .step-3d-circle{animation:none!important}'
   ].join('\n');
   doc.head.appendChild(masterStyle);
@@ -902,7 +917,7 @@
   };
 
   doc.addEventListener('click', function (e) {
-    if (!deedCard.contains(e.target) && e.target !== deedBtn) deedCard.hidden = true;
+    if (!deedCard.contains(e.target) && !deedBtn.contains(e.target)) deedCard.hidden = true;
   });
 
   function fixFloatingActionIcons() {
