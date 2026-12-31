@@ -462,27 +462,39 @@ window.firebaseRocket = (n) => {
 };
 
 // ===== Лайки команди «Про нас»: 1 лайк від акаунта на кожного учасника =====
+// Кнопки малюються SVG-серцем (не смайликом) і відновлюються після перебудови карток у index.js.
 (function teamLikes() {
   const cards = () => Array.from(document.querySelectorAll('.team-member-card[data-member]'));
   if (!document.getElementById('team-like-css')) {
     const st = document.createElement('style'); st.id = 'team-like-css';
-    st.textContent = '.team-like-btn{margin:0 14px 14px;padding:7px 14px;border:1px solid var(--gray-border,#ddd);border-radius:999px;background:#fff;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;align-self:flex-start;transition:.2s}'
-      + '.team-like-btn:hover{border-color:var(--primary,#e65135)}.team-like-btn.liked{background:var(--primary,#e65135);border-color:var(--primary,#e65135);color:#fff}'
-      + '.team-member-card{display:flex;flex-direction:column}';
+    st.textContent =
+      '.team-member-card .team-like-btn{position:absolute;top:36px;right:20px;z-index:6;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border:0;border-radius:999px;background:rgba(255,255,255,.96);color:#1b2a47;font:800 13px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 6px 16px rgba(18,29,44,.22);pointer-events:auto;transition:transform .2s,background .2s,color .2s}'
+      + '.team-member-card .team-like-btn:hover{transform:translateY(-2px) scale(1.05)}'
+      + '.team-member-card .team-like-btn svg{width:16px;height:16px;display:block}'
+      + '.team-member-card .team-like-btn.liked{background:#ea5640;color:#fff}';
     document.head.appendChild(st);
   }
+  const HEART_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+  const HEART_ON = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
   const counts = {}; const mine = new Set();
+
   const paint = () => cards().forEach(c => {
     const id = c.dataset.member; let b = c.querySelector('.team-like-btn');
     if (!b) {
       b = document.createElement('button'); b.type = 'button'; b.className = 'team-like-btn';
-      b.addEventListener('click', () => like(id)); c.appendChild(b);
+      b.addEventListener('click', (e) => { e.stopPropagation(); like(id); });
+      c.appendChild(b);
     }
     const liked = mine.has(id);
-    b.classList.toggle('liked', liked);
-    b.textContent = (liked ? '❤️ ' : '🤍 ') + (counts[id] || 0);
-    b.title = liked ? 'Натисніть, щоб забрати лайк' : 'Поставити лайк';
+    const sig = (liked ? '1' : '0') + ':' + (counts[id] || 0);
+    if (b.dataset.sig !== sig) {          // не чіпаємо DOM без потреби (щоб не зациклити MutationObserver)
+      b.dataset.sig = sig;
+      b.classList.toggle('liked', liked);
+      b.innerHTML = (liked ? HEART_ON : HEART_OFF) + '<span>' + (counts[id] || 0) + '</span>';
+      b.title = liked ? 'Натисніть, щоб забрати лайк' : 'Поставити лайк';
+    }
   });
+
   async function load() {
     try {
       const s = await getDocs(collection(db, 'teamStats'));
@@ -497,6 +509,7 @@ window.firebaseRocket = (n) => {
     }
     paint();
   }
+
   async function like(id) {
     const msg = (t) => (window.showToast ? window.showToast(t) : alert(t));
     const u = auth.currentUser;
@@ -518,8 +531,16 @@ window.firebaseRocket = (n) => {
       mine.add(id); counts[id] = (counts[id] || 0) + 1; paint();
     } catch (e) { console.error(e); msg('Не вдалося поставити лайк'); }
   }
+
   onAuthStateChanged(auth, () => load());
   document.addEventListener('DOMContentLoaded', load);
+  window.addEventListener('volomap:team-ready', paint);          // index.js перебудував картки команди
+  const about = document.getElementById('screen-about');
+  if (about) {
+    new MutationObserver(() => { if (cards().some(c => !c.querySelector('.team-like-btn'))) paint(); })
+      .observe(about, { childList: true, subtree: true });
+  }
+  load();
 })();
 
 
